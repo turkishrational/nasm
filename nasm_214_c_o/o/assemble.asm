@@ -12185,30 +12185,30 @@ endp            get_broadcast_num
 
 proc            matches near            ; ...
 
-var_88          = dword ptr -88h
-var_84          = dword ptr -84h
-var_80          = dword ptr -80h
-var_7C          = dword ptr -7Ch
-var_72          = word ptr -72h
-var_70          = dword ptr -70h
-var_6C          = dword ptr -6Ch
-var_68          = dword ptr -68h
-var_64          = dword ptr -64h
-var_59          = byte ptr -59h
-var_58          = dword ptr -58h
-var_54          = word ptr -54h
-var_52          = word ptr -52h
-var_50          = dword ptr -50h
-var_4C          = dword ptr -4Ch
-var_48          = dword ptr -48h
-var_44          = dword ptr -44h
-var_40          = dword ptr -40h
-var_3C          = dword ptr -3Ch
-var_38          = dword ptr -38h
-var_34          = dword ptr -34h
-var_30          = dword ptr -30h
-var_2C          = dword ptr -2Ch
-var_28          = byte ptr -28h
+tmp4            = dword ptr -88h
+tmp4_h          = dword ptr -84h
+tmp3            = dword ptr -80h
+tmp3_h          = dword ptr -7Ch
+deco_brsize     = word ptr -72h
+insn_opsize     = dword ptr -70h
+insn_opsize_h   = dword ptr -6Ch
+template_opsize = dword ptr -68h
+template_opsize_h= dword ptr -64h
+brcast_num      = byte ptr -59h
+is_broadcast    = dword ptr -58h
+ideco           = word ptr -54h
+deco            = word ptr -52h
+type            = dword ptr -50h
+type_h          = dword ptr -4Ch
+tmp2            = dword ptr -48h
+tmp2_h          = dword ptr -44h
+tmp1            = dword ptr -40h
+oprs            = dword ptr -3Ch
+i               = dword ptr -38h
+opsizemissing   = dword ptr -34h
+asize           = dword ptr -30h
+asize_h         = dword ptr -2Ch
+_size           = byte ptr -28h
 itemp           = dword ptr  8
 instruction     = dword ptr  0Ch
 _bits           = dword ptr  10h
@@ -12216,39 +12216,39 @@ _bits           = dword ptr  10h
                 push    ebp             ; static enum match_result matches(const struct itemplate *itemp,
                                         ;                                  insn *instruction, int bits)
                 mov     ebp, esp
-                sub     esp, 136
-                nop
+                sub     esp, 136        ; opflags_t size[MAX_OPERANDS], asize;
+                nop                     ; int i, oprs;
                 mov     eax, 0
-                mov     [ebp+var_34], eax
-                mov     eax, [ebp+itemp]
-                mov     ecx, [ebp+instruction]
-                add     ecx, 32
+                mov     [ebp+opsizemissing], eax ; bool opsizemissing = false;
+                mov     eax, [ebp+itemp] ; /* Check the opcode */
+                mov     ecx, [ebp+instruction] ; if (itemp->opcode != instruction->opcode)
+                add     ecx, 32         ; instruction->opcode
                 mov     edx, [eax]
                 mov     eax, [ecx]
                 cmp     edx, eax
                 jz      m_1
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_1:                                    ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 4
+                mov     eax, [ebp+itemp] ; /* Count the operands */
+                add     eax, 4          ; if (itemp->operands != instruction->operands)
                 mov     ecx, [ebp+instruction]
-                add     ecx, 40
+                add     ecx, 40         ; instruction->operands
                 mov     edx, [eax]
                 mov     eax, [ecx]
                 cmp     edx, eax
                 jz      m_2
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_2:                                    ; ...
-                mov     eax, [ds:optimizing]
-                cmp     eax, 0
+                mov     eax, [ds:optimizing] ; /* Is it legal? */
+                cmp     eax, 0          ; if (!(optimizing.level > 0) && itemp_has(itemp, IF_OPT))
                 jg      m_3
-                mov     eax, 16
+                mov     eax, 16         ; IF_OPT = 16
                 push    eax
                 mov     eax, [ebp+itemp]
                 push    eax
@@ -12256,23 +12256,23 @@ m_2:                                    ; ...
                 add     esp, 8
                 cmp     eax, 0
                 jz      m_3
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_3:                                    ; ...
-                mov     eax, [ebp+instruction]
-                add     eax, 4
-                add     eax, 24
-                jmp     m_11
+                mov     eax, [ebp+instruction] ; /* {evex} available? */
+                add     eax, 4          ; instruction->prefixes[0] address
+                add     eax, 24         ; PPS_VEX = 6 /// 6*int_size = 24
+                jmp     m_11            ; switch (instruction->prefixes[PPS_VEX]) {
 ; ---------------------------------------------------------------------------
 
 m_4:                                    ; ...
-                mov     eax, 88
-                push    eax
+                mov     eax, 88         ; case P_EVEX:
+                push    eax             ; IF_EVEX = 88
                 mov     eax, [ebp+itemp]
                 push    eax
-                call    itemp_has
+                call    itemp_has       ; if (!itemp_has(itemp, IF_EVEX))
                 add     esp, 8
                 cmp     eax, 0
                 jz      m_5
@@ -12280,7 +12280,7 @@ m_4:                                    ; ...
 ; ---------------------------------------------------------------------------
 
 m_5:                                    ; ...
-                mov     eax, 10
+                mov     eax, 10         ; return MERR_ENCMISMATCH;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
@@ -12289,51 +12289,53 @@ m_6:                                    ; ...
 ; ---------------------------------------------------------------------------
 
 m_7:                                    ; ...
-                mov     eax, 57h
-                push    eax
+                mov     eax, 87         ; case P_VEX3:
+                                        ; case P_VEX2:
+                push    eax             ; IF_VEX = 87
                 mov     eax, [ebp+itemp]
                 push    eax
-                call    itemp_has
+                call    itemp_has       ; if (!(ins->rex & REX_V))
                 add     esp, 8
                 cmp     eax, 0
-                jz      m_8
-                jmp     m_9
+                jz      m_8             ; return MERR_ENCMISMATCH;
+                jmp     m_9             ; break;
 ; ---------------------------------------------------------------------------
 
 m_8:                                    ; ...
-                mov     eax, 0Ah
-                jmp     m_118
+                mov     eax, 10         ; MERR_ENCMISMATCH = 10
+                jmp     m_118           ; return MERR_ENCMISMATCH
 ; ---------------------------------------------------------------------------
 
 m_9:                                    ; ...
-                jmp     m_12
+                jmp     m_12            ; break;
 ; ---------------------------------------------------------------------------
 
 m_10:                                   ; ...
-                jmp     m_12
+                jmp     m_12            ; case default:
+                                        ; break
 ; ---------------------------------------------------------------------------
                 jmp     m_12
 ; ---------------------------------------------------------------------------
 
 m_11:                                   ; ...
-                mov     ecx, [eax]
-                cmp     ecx, 105h
+                mov     ecx, [eax]      ; switch (instruction->prefixes[PPS_VEX]) {
+                cmp     ecx, 105h       ; case P_EVEX: /// P_EVEX = 261
                 jz      short m_4
-                cmp     ecx, 106h
+                cmp     ecx, 106h       ; case P_VEX3: (262)
                 jz      short m_7
-                cmp     ecx, 107h
+                cmp     ecx, 107h       ; case P_VEX2: (263)
                 jz      short m_7
-                jmp     short m_10
+                jmp     short m_10      ; case default:
 ; ---------------------------------------------------------------------------
 
 m_12:                                   ; ...
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     eax, 0          ; /* Check that no spurious colons or TOs are present */
+                mov     [ebp+i], eax    ; for (i = 0; i < itemp->operands; i++)
 
 m_13:                                   ; ...
                 mov     eax, [ebp+itemp]
-                add     eax, 4
-                mov     ecx, [ebp+var_38]
+                add     eax, 4          ; itemp->operands (address)
+                mov     ecx, [ebp+i]
                 mov     edx, [eax]
                 cmp     ecx, edx
                 jge     m_18
@@ -12341,172 +12343,187 @@ m_13:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_14:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
-                jmp     short m_13
+                mov     [ebp+i], eax
+                jmp     short m_13      ; i++
 ; ---------------------------------------------------------------------------
 
 m_15:                                   ; ...
-                mov     eax, [ebp+instruction]
-                add     eax, 30h
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 6
-                add     eax, ecx
+                mov     eax, [ebp+instruction] ; if (instruction->oprs[i].type & ~itemp->opd[i] & (COLON | TO))
+                add     eax, 48         ; instruction->oprs
+                mov     ecx, [ebp+i]
+                shl     ecx, 6          ; operand structure size = 64
+                add     eax, ecx        ; instruction->oprs[i].type (address)
                 mov     ecx, [ebp+itemp]
-                add     ecx, 8
-                mov     edx, [ebp+var_38]
-                shl     edx, 3
+                add     ecx, 8          ; itemp->opd = itemplate + 8
+                mov     edx, [ebp+i]
+                shl     edx, 3          ; opflags_t size = 8 /// 8*i
                 add     ecx, edx
-                mov     edx, [ecx]
+                mov     edx, [ecx]      ; itemp->opd[i] (low 32bit)
                 add     ecx, 4
-                mov     [ebp+var_40], eax
-                mov     eax, [ecx]
+                mov     [ebp+tmp1], eax
+                mov     eax, [ecx]      ; itemp->opd[i] (high 32bit)
                 xor     edx, 0FFFFFFFFh
-                xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_40]
-                mov     ecx, [ecx]
-                mov     [ebp+var_48], edx
-                mov     [ebp+var_44], eax
-                mov     eax, [ebp+var_40]
+                xor     eax, 0FFFFFFFFh ; ~itemp->opd[i]
+                mov     ecx, [ebp+tmp1]
+                mov     ecx, [ecx]      ; instruction->oprs[i].type (low 32bit)
+                mov     [ebp+tmp2], edx
+                mov     [ebp+tmp2_h], eax
+                mov     eax, [ebp+tmp1]
                 add     eax, 4
-                mov     edx, [eax]
-                mov     eax, [ebp+var_48]
-                and     ecx, eax
-                mov     eax, [ebp+var_44]
-                and     edx, eax
-                and     ecx, 30h
-                mov     eax, 0
+                mov     edx, [eax]      ; instruction->oprs[i].type (high 32bit)
+                mov     eax, [ebp+tmp2]
+                and     ecx, eax        ; & (low)
+                mov     eax, [ebp+tmp2_h]
+                and     edx, eax        ; & (high)
+                and     ecx, 48         ; & (COLON | TO)
+                mov     eax, 0          ; (high 32bit = 0)
                 cmp     eax, 0
                 jnz     m_16
                 cmp     ecx, 0
                 jz      m_17
 
 m_16:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_17:                                   ; ...
-                jmp     short m_14
+                jmp     short m_14      ; (next for)
 ; ---------------------------------------------------------------------------
 
 m_18:                                   ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 40h
+                mov     eax, [ebp+itemp] ; #define itemp_smask(itemp) _itemp_smask((itemp)->iflag_idx)
+                                        ; #define _itemp_smask(idx) (insns_flags[(idx)].field[0] & IF_SMASK)
+                add     eax, 64         ; uint32_t iflag_idx;
+                                        ; itemplate structure offset 64
                 mov     ecx, [eax]
-                shl     ecx, 4
-                mov     eax, offset insns_flags
-                add     eax, ecx
+                shl     ecx, 4          ; * 16 (iflag_t structure size)
+                mov     eax, offset insns_flags ; extern const iflag_t insns_flags[265];
+                add     eax, ecx        ; #define IF_FIELD_COUNT 4
+                                        ; typedef struct {
+                                        ;     uint32_t field[IF_FIELD_COUNT];
+                                        ; } iflag_t;
                 mov     ecx, [eax]
-                and     ecx, 3FCh
+                and     ecx, 1020       ; #define IF_SMASK        \
+                                        ;     (IF_GENBIT(IF_SB)  |\ (4)
+                                        ;      IF_GENBIT(IF_SW)  |\ (8)
+                                        ;      IF_GENBIT(IF_SD)  |\ (16)
+                                        ;      IF_GENBIT(IF_SQ)  |\ (32)
+                                        ;      IF_GENBIT(IF_SO)  |\ (64)
+                                        ;      IF_GENBIT(IF_SY)  |\ (128)
+                                        ;      IF_GENBIT(IF_SZ)  |\ (256)
+                                        ;      IF_GENBIT(IF_SIZE))  (512) //// IF_SMASK = 1020 = 3FCh
+                                        ;
+                                        ; #define IF_GENBIT(bit) (UINT32_C(1) << (bit))
                 jmp     m_34
 ; ---------------------------------------------------------------------------
 
 m_19:                                   ; ...
-                mov     eax, 0
-                mov     ecx, 1
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_36
+                mov     eax, 0          ; case IF_GENBIT(IF_SB):
+                mov     ecx, 1          ; asize = BITS8;
+                mov     [ebp+asize], eax
+                mov     [ebp+asize_h], ecx
+                jmp     m_36            ; break;
 ; ---------------------------------------------------------------------------
 
 m_20:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case IF_GENBIT(IF_SW):
                 mov     ecx, 2
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
+                mov     [ebp+asize], eax ; asize = BITS16;
+                mov     [ebp+asize_h], ecx
                 jmp     m_36
 ; ---------------------------------------------------------------------------
 
 m_21:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case IF_GENBIT(IF_SD):
                 mov     ecx, 4
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_36
+                mov     [ebp+asize], eax ; asize = BITS32;
+                mov     [ebp+asize_h], ecx
+                jmp     m_36            ; break;
 ; ---------------------------------------------------------------------------
 
 m_22:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case IF_GENBIT(IF_SQ):
                 mov     ecx, 8
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_36
+                mov     [ebp+asize], eax ; asize = BITS64;
+                mov     [ebp+asize_h], ecx
+                jmp     m_36            ; break;
 ; ---------------------------------------------------------------------------
 
 m_23:                                   ; ...
-                mov     eax, 0
-                mov     ecx, 20h
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
+                mov     eax, 0          ; case IF_GENBIT(IF_SO):
+                mov     ecx, 32
+                mov     [ebp+asize], eax ; asize = BITS128;
+                mov     [ebp+asize_h], ecx
                 jmp     m_36
 ; ---------------------------------------------------------------------------
 
 m_24:                                   ; ...
-                mov     eax, 0
-                mov     ecx, 40h
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
+                mov     eax, 0          ; case IF_GENBIT(IF_SY):
+                mov     ecx, 64
+                mov     [ebp+asize], eax ; asize = BITS256;
+                mov     [ebp+asize_h], ecx
                 jmp     m_36
 ; ---------------------------------------------------------------------------
 
 m_25:                                   ; ...
-                mov     eax, 0
-                mov     ecx, 80h
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_36
+                mov     eax, 0          ; case IF_GENBIT(IF_SZ):
+                mov     ecx, 128
+                mov     [ebp+asize], eax ; asize = BITS512;
+                mov     [ebp+asize_h], ecx
+                jmp     m_36            ; break;
 ; ---------------------------------------------------------------------------
 
 m_26:                                   ; ...
-                jmp     m_31
+                jmp     m_31            ; case IF_GENBIT(IF_SIZE):
 ; ---------------------------------------------------------------------------
 
 m_27:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case 16:
                 mov     ecx, 2
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
+                mov     [ebp+asize], eax ; asize = BITS16;
+                mov     [ebp+asize_h], ecx
                 jmp     m_32
 ; ---------------------------------------------------------------------------
 
 m_28:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case 32:
                 mov     ecx, 4
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_32
+                mov     [ebp+asize], eax ; asize = BITS32;
+                mov     [ebp+asize_h], ecx
+                jmp     m_32            ; break;
 ; ---------------------------------------------------------------------------
 
 m_29:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case 64:
                 mov     ecx, 8
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_32
+                mov     [ebp+asize], eax ; asize = BITS64;
+                mov     [ebp+asize_h], ecx
+                jmp     m_32            ; break;
 ; ---------------------------------------------------------------------------
 
 m_30:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; case default:
                 mov     ecx, 0
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_32
+                mov     [ebp+asize], eax ; asize = 0;
+                mov     [ebp+asize_h], ecx
+                jmp     m_32            ; break;
 ; ---------------------------------------------------------------------------
                 jmp     m_32
 ; ---------------------------------------------------------------------------
 
 m_31:                                   ; ...
-                mov     eax, [ebp+_bits]
-                cmp     eax, 10h
-                jz      short m_27
-                cmp     eax, 20h
-                jz      short m_28
-                cmp     eax, 40h
-                jz      short m_29
-                jmp     short m_30
+                mov     eax, [ebp+_bits] ; case IF_GENBIT(IF_SIZE):
+                cmp     eax, 16         ; switch (bits) {
+                jz      short m_27      ; case 16:
+                cmp     eax, 32
+                jz      short m_28      ; case 32:
+                cmp     eax, 64
+                jz      short m_29      ; case 64:
+                jmp     short m_30      ; case default:
 ; ---------------------------------------------------------------------------
 
 m_32:                                   ; ...
@@ -12514,109 +12531,117 @@ m_32:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_33:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; default:
                 mov     ecx, 0
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], ecx
-                jmp     m_36
+                mov     [ebp+asize], eax ; asize = 0;
+                mov     [ebp+asize_h], ecx
+                jmp     m_36            ; break;
 ; ---------------------------------------------------------------------------
                 jmp     m_36
 ; ---------------------------------------------------------------------------
 
 m_34:                                   ; ...
-                cmp     ecx, 40h
+                cmp     ecx, 64         ; switch (itemp_smask(itemp)) {
                 ja      m_35
-                cmp     ecx, 40h
-                jnb     m_23
+                cmp     ecx, 64
+                jnb     m_23            ; case IF_GENBIT(IF_SO):
                 cmp     ecx, 4
-                jz      m_19
+                jz      m_19            ; case IF_GENBIT(IF_SB):
                 cmp     ecx, 8
-                jz      m_20
-                cmp     ecx, 10h
-                jz      m_21
-                cmp     ecx, 20h
-                jz      m_22
+                jz      m_20            ; case IF_GENBIT(IF_SW):
+                cmp     ecx, 16
+                jz      m_21            ; case IF_GENBIT(IF_SD):
+                cmp     ecx, 32
+                jz      m_22            ; case IF_GENBIT(IF_SQ):
                 jmp     short m_33
 ; ---------------------------------------------------------------------------
 
 m_35:                                   ; ...
-                cmp     ecx, 80h
-                jz      m_24
-                cmp     ecx, 100h
-                jz      m_25
-                cmp     ecx, 200h
-                jz      m_26
-                jmp     short m_33
+                cmp     ecx, 128
+                jz      m_24            ; case IF_GENBIT(IF_SY):
+                cmp     ecx, 256
+                jz      m_25            ; case IF_GENBIT(IF_SZ):
+                cmp     ecx, 512
+                jz      m_26            ; case IF_GENBIT(IF_SIZE):
+                jmp     short m_33      ; case default:
 ; ---------------------------------------------------------------------------
 
 m_36:                                   ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 40h
-                mov     ecx, [eax]
-                shl     ecx, 4
+                mov     eax, [ebp+itemp] ; if (itemp_armask(itemp)) {
+                add     eax, 64         ; #define itemp_armask(itemp) _itemp_armask((itemp)->iflag_idx)
+                                        ; #define _itemp_armask(idx) (insns_flags[(idx)].field[0] & IF_ARMASK)
+                mov     ecx, [eax]      ; #define IF_ARMASK       \
+                                        ;     (IF_GENBIT(IF_AR0) |\  (2048)
+                                        ;      IF_GENBIT(IF_AR1) |\  (4096)
+                                        ;      IF_GENBIT(IF_AR2) |\  (8192)
+                                        ;      IF_GENBIT(IF_AR3) |\  (16384)
+                                        ;      IF_GENBIT(IF_AR4))    (32768)
+                shl     ecx, 4          ; * 16 (iflag_t structure size)
                 mov     eax, offset insns_flags
                 add     eax, ecx
                 mov     ecx, [eax]
-                and     ecx, 0F800h
+                and     ecx, 0F800h     ; IF_ARMASK = 63488
                 cmp     ecx, 0
                 jz      m_37
-                mov     eax, [ebp+itemp]
-                add     eax, 40h
-                mov     ecx, [eax]
+                mov     eax, [ebp+itemp] ; /* S- flags only apply to a specific operand */
+                                        ; i = itemp_arg(itemp);
+                add     eax, 64         ; #define itemp_arg(itemp) _itemp_arg((itemp)->iflag_idx)
+                mov     ecx, [eax]      ; #define _itemp_arg(idx) ((_itemp_armask(idx) >> IF_AR0) - 1)
                 shl     ecx, 4
                 mov     eax, offset insns_flags
                 add     eax, ecx
                 mov     ecx, [eax]
-                and     ecx, 0F800h
-                shr     ecx, 0Bh
-                dec     ecx
-                mov     [ebp+var_38], ecx
-                mov     eax, 28h
+                and     ecx, 0F800h     ; IF_ARMASK = 63488
+                shr     ecx, 11         ; IF_ARS0 = 11
+                dec     ecx             ; -1
+                mov     [ebp+i], ecx    ; i = itemp_arg(itemp);
+                mov     eax, 40         ; opflags_t size[MAX_OPERANDS] = 40 /// MAX_OPERANDS = 5
                 push    eax
                 mov     eax, 0
                 push    eax
-                lea     eax, [ebp+var_28]
+                lea     eax, [ebp+_size]
                 push    eax
-                call    memset
+                call    memset          ; memset(size, 0, sizeof size);
                 add     esp, 12
-                mov     eax, [ebp+var_38]
-                shl     eax, 3
-                lea     ecx, [ebp+var_28]
+                mov     eax, [ebp+i]
+                shl     eax, 3          ; opflags_t size = 8
+                lea     ecx, [ebp+_size]
                 add     ecx, eax
-                mov     eax, [ebp+var_30]
-                mov     edx, [ebp+var_2C]
-                mov     [ecx], eax
+                mov     eax, [ebp+asize]
+                mov     edx, [ebp+asize_h]
+                mov     [ecx], eax      ; size[i] = asize;
                 add     ecx, 4
                 mov     [ecx], edx
                 jmp     m_41
 ; ---------------------------------------------------------------------------
 
 m_37:                                   ; ...
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     eax, 0          ; } else {
+                mov     [ebp+i], eax    ; /* S- flags apply to all operands */
+                                        ;  for (i = 0; i < MAX_OPERANDS; i++)
 
 m_38:                                   ; ...
-                mov     eax, [ebp+var_38]
-                cmp     eax, 5
+                mov     eax, [ebp+i]
+                cmp     eax, 5          ; MAX_OPERANDS = 5
                 jge     m_41
                 jmp     m_40
 ; ---------------------------------------------------------------------------
 
 m_39:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
-                jmp     short m_38
+                mov     [ebp+i], eax
+                jmp     short m_38      ; i++
 ; ---------------------------------------------------------------------------
 
 m_40:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]    ; size[i] = asize;
                 shl     eax, 3
-                lea     ecx, [ebp+var_28]
+                lea     ecx, [ebp+_size]
                 add     ecx, eax
-                mov     eax, [ebp+var_30]
-                mov     edx, [ebp+var_2C]
+                mov     eax, [ebp+asize]
+                mov     edx, [ebp+asize_h]
                 mov     [ecx], eax
                 add     ecx, 4
                 mov     [ecx], edx
@@ -12624,66 +12649,68 @@ m_40:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_41:                                   ; ...
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     eax, 0          ; /* Check that the operand flags all match up */
+                                        ; for (i = 0; i < itemp->operands; i++) {
+                mov     [ebp+i], eax
 
 m_42:                                   ; ...
                 mov     eax, [ebp+itemp]
                 add     eax, 4
-                mov     ecx, [ebp+var_38]
+                mov     ecx, [ebp+i]
                 mov     edx, [eax]
-                cmp     ecx, edx
+                cmp     ecx, edx        ; (if) i < itemp->operands
                 jge     m_79
                 jmp     m_44
 ; ---------------------------------------------------------------------------
 
 m_43:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
-                jmp     short m_42
+                mov     [ebp+i], eax
+                jmp     short m_42      ; i++
 ; ---------------------------------------------------------------------------
 
 m_44:                                   ; ...
-                mov     eax, [ebp+instruction]
-                add     eax, 30h
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 6
+                mov     eax, [ebp+instruction] ; opflags_t type = instruction->oprs[i].type;
+                add     eax, 48         ; instruction->oprs address
+                mov     ecx, [ebp+i]
+                shl     ecx, 6          ; operand structure size = 64
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                mov     [ebp+var_50], ecx
-                mov     [ebp+var_4C], edx
-                mov     eax, [ebp+instruction]
-                add     eax, 30h
-                mov     ecx, [ebp+var_38]
+                mov     [ebp+type], ecx
+                mov     [ebp+type_h], edx
+                mov     eax, [ebp+instruction] ; decoflags_t deco = instruction->oprs[i].decoflags;
+                add     eax, 48
+                mov     ecx, [ebp+i]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 3Ch
+                add     eax, 60         ; instruction->oprs[i].decoflags address
                 movzx   ecx, [word ptr eax]
-                mov     [ebp+var_52], cx
+                mov     [ebp+deco], cx
                 mov     eax, [ebp+itemp]
-                add     eax, 30h
-                mov     ecx, [ebp+var_38]
+                add     eax, 48
+                mov     ecx, [ebp+i]
                 shl     ecx, 1
                 add     eax, ecx
                 movzx   ecx, [word ptr eax]
-                mov     [ebp+var_54], cx
-                movzx   eax, [ebp+var_52]
+                mov     [ebp+ideco], cx ; decoflags_t ideco = itemp->deco[i];
+                movzx   eax, [ebp+deco] ; word
                 mov     ecx, eax
-                sar     ecx, 1Fh
-                and     eax, 20h
+                sar     ecx, 31         ; (extend 32 bit signed number to 64 bit signed)
+                and     eax, 32         ; BRDCAST_MASK = 32
                 mov     ecx, 0
-                mov     [ebp+var_58], eax
+                mov     [ebp+is_broadcast], eax ; bool is_broadcast = deco & BRDCAST_MASK;
                 mov     eax, 0
-                mov     [ebp+var_59], al
-                mov     eax, [ebp+var_4C]
-                and     eax, 7FFh
+                mov     [ebp+brcast_num], al ; uint8_t brcast_num = 0;
+                                        ; opflags_t template_opsize, insn_opsize;
+                mov     eax, [ebp+type_h] ; if (!(type & SIZE_MASK))
+                and     eax, 2047       ; 32 bit left shift of (11 bit left shift of 1 - 1)
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     m_45
+                jnz     m_45            ; if (!(type & SIZE_MASK))
                 cmp     ecx, 0
                 jz      m_46
 
@@ -12692,62 +12719,62 @@ m_45:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_46:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]    ; type |= size[i];
                 shl     eax, 3
-                lea     ecx, [ebp+var_28]
+                lea     ecx, [ebp+_size]
                 add     ecx, eax
                 mov     eax, [ecx]
                 add     ecx, 4
                 mov     edx, [ecx]
-                mov     ecx, [ebp+var_50]
+                mov     ecx, [ebp+type]
                 or      ecx, eax
-                mov     eax, [ebp+var_4C]
+                mov     eax, [ebp+type_h]
                 or      eax, edx
-                mov     [ebp+var_50], ecx
-                mov     [ebp+var_4C], eax
+                mov     [ebp+type], ecx
+                mov     [ebp+type_h], eax
 
 m_47:                                   ; ...
-                mov     eax, [ebp+var_4C]
-                and     eax, 7FFh
+                mov     eax, [ebp+type_h] ; insn_opsize = type & SIZE_MASK;
+                and     eax, 7FFh       ; SIZE_MASK = 2047 << 32
                 mov     ecx, 0
-                mov     [ebp+var_70], ecx
-                mov     [ebp+var_6C], eax
-                mov     eax, [ebp+var_58]
+                mov     [ebp+insn_opsize], ecx
+                mov     [ebp+insn_opsize_h], eax
+                mov     eax, [ebp+is_broadcast] ; if (!is_broadcast) {
                 cmp     eax, 0
                 jz      m_48
                 jmp     m_49
 ; ---------------------------------------------------------------------------
 
 m_48:                                   ; ...
-                mov     eax, [ebp+itemp]
+                mov     eax, [ebp+itemp] ; template_opsize = itemp->opd[i] & SIZE_MASK;
                 add     eax, 8
-                mov     ecx, [ebp+var_38]
+                mov     ecx, [ebp+i]
                 shl     ecx, 3
                 add     eax, ecx
-                mov     ecx, [eax]
+                mov     ecx, [eax]      ; (low 32-bit)
                 add     eax, 4
-                mov     edx, [eax]
-                and     edx, 7FFh
+                mov     edx, [eax]      ; (high 32-bit)
+                and     edx, 2047
                 mov     eax, 0
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], edx
+                mov     [ebp+template_opsize], eax
+                mov     [ebp+template_opsize_h], edx
                 jmp     m_58
 ; ---------------------------------------------------------------------------
 
 m_49:                                   ; ...
-                movzx   eax, [ebp+var_54]
+                movzx   eax, [ebp+ideco] ; } else {
                 mov     ecx, eax
-                sar     ecx, 1Fh
-                and     eax, 300h
+                sar     ecx, 31
+                and     eax, 300h       ; BRSIZE_MASK = 768 /// 8 bit shl of (2 bit shl of 1 - 1)
                 mov     ecx, 0
-                and     eax, 0FFFFh
+                and     eax, 0FFFFh     ; (low 16 bit)
                 mov     ecx, 0
-                mov     [ebp+var_72], ax
-                movzx   eax, [ebp+var_54]
-                xor     eax, 0FFFFFFFFh
+                mov     [ebp+deco_brsize], ax ; decoflags_t deco_brsize = ideco & BRSIZE_MASK;
+                movzx   eax, [ebp+ideco] ; if (~ideco & BRDCAST_MASK)
+                xor     eax, 0FFFFFFFFh ; not ideco
                 mov     ecx, eax
-                sar     ecx, 1Fh
-                and     eax, 20h
+                sar     ecx, 31
+                and     eax, 32         ; BRDCAST_MASK = 32
                 mov     ecx, 0
                 cmp     ecx, 0
                 jnz     m_50
@@ -12755,27 +12782,29 @@ m_49:                                   ; ...
                 jz      m_51
 
 m_50:                                   ; ...
-                mov     eax, 3
+                mov     eax, 3          ; return MERR_BRNOTHERE;  /// MERR_BRNOTHERE = 3
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_51:                                   ; ...
-                movzx   eax, [ebp+var_72]
-                cmp     eax, 0
+                movzx   eax, [ebp+deco_brsize] ; /* when broadcasting, the element size depends on
+                                        ; * the instruction type. decorator flag should match. */
+                cmp     eax, 0          ; if (deco_brsize) {
                 jz      m_57
-                movzx   eax, [ebp+var_72]
+                movzx   eax, [ebp+deco_brsize] ; template_opsize =
+                                        ;       (deco_brsize == BR_BITS32 ? BITS32 : BITS64);
                 mov     ecx, eax
-                sar     ecx, 1Fh
+                sar     ecx, 31
                 cmp     ecx, 0
                 jnz     m_52
-                cmp     eax, 100h
+                cmp     eax, 256        ; BR_BITS32 = 256
                 jnz     m_52
                 mov     eax, 1
-                jmp     short m_53
+                jmp     short m_53      ; true
 ; ---------------------------------------------------------------------------
 
 m_52:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
 
 m_53:                                   ; ...
                 cmp     eax, 0
@@ -12785,24 +12814,25 @@ m_53:                                   ; ...
 
 m_54:                                   ; ...
                 mov     eax, 0
-                mov     edx, 8
+                mov     edx, 8          ; 35 bit left shift of 1
                 jmp     m_56
 ; ---------------------------------------------------------------------------
 
 m_55:                                   ; ...
                 mov     eax, 0
-                mov     edx, 4
+                mov     edx, 4          ; 34 bit left shift of 1
 
 m_56:                                   ; ...
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], edx
-                mov     eax, [ebp+itemp]
-                add     eax, 8
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 3
+                mov     [ebp+template_opsize], eax
+                mov     [ebp+template_opsize_h], edx
+                mov     eax, [ebp+itemp] ; /* calculate the proper number : {1to<brcast_num>} */
+                add     eax, 8          ; brcast_num =
+                                        ;       get_broadcast_num(itemp->opd[i], template_opsize);
+                mov     ecx, [ebp+i]    ; itemplate->opd (address) = itemplate + 8
+                shl     ecx, 3          ; opflags_t opd[MAX_OPERANDS]; /// 8*i
                 add     eax, ecx
-                mov     ecx, [ebp+var_68]
-                mov     edx, [ebp+var_64]
+                mov     ecx, [ebp+template_opsize]
+                mov     edx, [ebp+template_opsize_h]
                 push    edx
                 push    ecx
                 mov     ecx, [eax]
@@ -12812,25 +12842,25 @@ m_56:                                   ; ...
                 push    ecx
                 call    get_broadcast_num
                 movzx   eax, al
-                add     esp, 10h
-                mov     [ebp+var_59], al
+                add     esp, 16
+                mov     [ebp+brcast_num], al
                 jmp     m_58
 ; ---------------------------------------------------------------------------
 
 m_57:                                   ; ...
-                mov     eax, 0
-                mov     ecx, 0
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], ecx
+                mov     eax, 0          ; } else {
+                mov     ecx, 0          ; template_opsize = 0;
+                mov     [ebp+template_opsize], eax
+                mov     [ebp+template_opsize_h], ecx
 
 m_58:                                   ; ...
-                movzx   eax, [ebp+var_54]
+                movzx   eax, [ebp+ideco] ; if (~ideco & deco & OPMASK_MASK)
                 xor     eax, 0FFFFFFFFh
-                movzx   ecx, [ebp+var_52]
+                movzx   ecx, [ebp+deco]
                 and     eax, ecx
                 mov     ecx, eax
-                sar     ecx, 1Fh
-                and     eax, 0Fh
+                sar     ecx, 31
+                and     eax, 0Fh        ; OPMASK_MASK = 15
                 mov     ecx, 0
                 cmp     ecx, 0
                 jnz     m_59
@@ -12838,18 +12868,19 @@ m_58:                                   ; ...
                 jz      m_60
 
 m_59:                                   ; ...
-                mov     eax, 5
+                mov     eax, 5          ; return MERR_MASKNOTHERE; /// MERR_MASKNOTHERE = 5
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_60:                                   ; ...
-                movzx   eax, [ebp+var_54]
+                movzx   eax, [ebp+ideco] ; if (~ideco & deco & (Z_MASK|STATICRND_MASK|SAE_MASK))
                 xor     eax, 0FFFFFFFFh
-                movzx   ecx, [ebp+var_52]
+                movzx   ecx, [ebp+deco]
                 and     eax, ecx
                 mov     ecx, eax
-                sar     ecx, 1Fh
-                and     eax, 0D0h
+                sar     ecx, 31
+                and     eax, 208        ; Z_MASK|STATICRND_MASK|SAE_MASK = 0D0h
+                                        ;   16        64          128
                 mov     ecx, 0
                 cmp     ecx, 0
                 jnz     m_61
@@ -12857,56 +12888,59 @@ m_60:                                   ; ...
                 jz      m_62
 
 m_61:                                   ; ...
-                mov     eax, 6
+                mov     eax, 6          ; return MERR_DECONOTHERE; /// MERR_DECONOTHERE = 6
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_62:                                   ; ...
-                mov     eax, [ebp+itemp]
+                mov     eax, [ebp+itemp] ; if (itemp->opd[i] & ~type & ~(SIZE_MASK|REGSET_MASK))
                 add     eax, 8
-                mov     ecx, [ebp+var_38]
+                mov     ecx, [ebp+i]
                 shl     ecx, 3
                 add     eax, ecx
-                mov     ecx, [ebp+var_50]
+                mov     ecx, [ebp+type]
                 xor     ecx, 0FFFFFFFFh
-                mov     edx, [ebp+var_4C]
+                mov     edx, [ebp+type_h]
                 xor     edx, 0FFFFFFFFh
-                mov     [ebp+var_80], ecx
-                mov     [ebp+var_7C], edx
+                mov     [ebp+tmp3], ecx
+                mov     [ebp+tmp3_h], edx
                 mov     edx, [eax]
                 add     eax, 4
                 mov     ecx, [eax]
-                mov     eax, [ebp+var_80]
+                mov     eax, [ebp+tmp3]
                 and     edx, eax
-                mov     eax, [ebp+var_7C]
-                and     ecx, eax
-                and     ecx, 0FFFF0000h
+                mov     eax, [ebp+tmp3_h]
+                and     ecx, eax        ; & ~type
+                and     ecx, 0FFFF0000h ; SIZE_MASK|REGSET_MASK
+                                        ;  07FFh:0 or F800h:0 = 0FFFFh:0
+                                        ; not 0FFFFh:0 = 0FFFF0000h:0FFFFFFFFh
+                                        ; & (~(SIZE_MASK|REGSET_MASK))
                 cmp     ecx, 0
                 jnz     m_63
                 cmp     edx, 0
                 jz      m_64
 
 m_63:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_64:                                   ; ...
-                mov     eax, [ebp+itemp]
+                mov     eax, [ebp+itemp] ; if (~itemp->opd[i] & type & REGSET_MASK)
                 add     eax, 8
-                mov     ecx, [ebp+var_38]
+                mov     ecx, [ebp+i]
                 shl     ecx, 3
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                xor     ecx, 0FFFFFFFFh
+                xor     ecx, 0FFFFFFFFh ; ~itemp->opd[i]
                 xor     edx, 0FFFFFFFFh
-                mov     eax, [ebp+var_50]
+                mov     eax, [ebp+type]
                 and     ecx, eax
-                mov     eax, [ebp+var_4C]
+                mov     eax, [ebp+type_h]
                 and     edx, eax
-                and     edx, 0F800h
+                and     edx, 0F800h     ; REGSET_MASK = 0F800h:0
                 mov     eax, 0
                 cmp     edx, 0
                 jnz     m_65
@@ -12914,9 +12948,9 @@ m_64:                                   ; ...
                 jz      m_70
 
 m_65:                                   ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 8
-                mov     ecx, [ebp+var_38]
+                mov     eax, [ebp+itemp] ; return (itemp->opd[i] & REGSET_MASK)
+                add     eax, 8          ; ? MERR_REGSETSIZE : MERR_REGSET;
+                mov     ecx, [ebp+i]
                 shl     ecx, 3
                 add     eax, ecx
                 mov     ecx, [eax]
@@ -12934,60 +12968,60 @@ m_66:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_67:                                   ; ...
-                mov     eax, 0Eh
+                mov     eax, 14         ; (return) MERR_REGSET = 14
                 jmp     m_69
 ; ---------------------------------------------------------------------------
 
 m_68:                                   ; ...
-                mov     eax, 0Dh
+                mov     eax, 13         ; (return) MERR_REGSETSIZE = 13
 
 m_69:                                   ; ...
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_70:                                   ; ...
-                mov     eax, [ebp+var_64]
+                mov     eax, [ebp+template_opsize_h] ; if (template_opsize) {
                 cmp     eax, 0
                 jnz     m_71
-                mov     eax, [ebp+var_68]
+                mov     eax, [ebp+template_opsize]
                 cmp     eax, 0
                 jz      m_78
 
 m_71:                                   ; ...
-                mov     eax, [ebp+var_64]
-                mov     ecx, [ebp+var_6C]
+                mov     eax, [ebp+template_opsize_h] ; if (template_opsize != insn_opsize) {
+                mov     ecx, [ebp+insn_opsize_h]
                 cmp     eax, ecx
                 jnz     m_72
-                mov     eax, [ebp+var_68]
-                mov     ecx, [ebp+var_70]
+                mov     eax, [ebp+template_opsize]
+                mov     ecx, [ebp+insn_opsize]
                 cmp     eax, ecx
                 jz      m_77
 
 m_72:                                   ; ...
-                mov     eax, [ebp+var_6C]
+                mov     eax, [ebp+insn_opsize_h] ; if (insn_opsize) {
                 cmp     eax, 0
                 jnz     m_73
-                mov     eax, [ebp+var_70]
+                mov     eax, [ebp+insn_opsize]
                 cmp     eax, 0
                 jz      m_74
 
 m_73:                                   ; ...
-                mov     eax, 0
+                mov     eax, 0          ; return MERR_INVALOP;
                 jmp     m_118
 ; ---------------------------------------------------------------------------
                 jmp     m_76
 ; ---------------------------------------------------------------------------
 
 m_74:                                   ; ...
-                mov     eax, [ebp+var_50]
-                mov     ecx, [ebp+var_4C]
+                mov     eax, [ebp+type] ; } else if (!is_class(REGISTER, type)) {
+                mov     ecx, [ebp+type_h]
                 push    ecx
                 push    eax
                 mov     eax, 1
-                mov     ecx, 0
+                mov     ecx, 0          ; REGISTER = 1 (64 bit)
                 push    ecx
                 push    eax
-                call    is_class
+                call    is_class        ; is_class(REGISTER, type)
                 add     esp, 16
                 cmp     eax, 0
                 jz      m_75
@@ -12995,58 +13029,67 @@ m_74:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_75:                                   ; ...
-                mov     eax, 1
-                mov     [ebp+var_34], eax
+                mov     eax, 1          ; opsizemissing = true;
+                mov     [ebp+opsizemissing], eax
 
 m_76:                                   ; ...
                 jmp     m_78
 ; ---------------------------------------------------------------------------
 
 m_77:                                   ; ...
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0
+                mov     eax, [ebp+is_broadcast] ; } else if (is_broadcast &&
+                cmp     eax, 0          ; (brcast_num !=
+                                        ;   (2U << ((deco & BRNUM_MASK) >> BRNUM_SHIFT)))) {
                 jz      m_78
-                movzx   eax, [ebp+var_52]
+                movzx   eax, [ebp+deco] ; word
                 mov     ecx, eax
                 sar     ecx, 31
-                and     eax, 0C00h
+                and     eax, 3072       ; BRNUM_MASK= 3072 = 0C00h = 001100000000b
                 mov     ecx, 0
                 mov     edx, ecx
-                shr     edx, 0Ah
-                shl     ecx, 16h
-                shr     eax, 0Ah
+                shr     edx, 10         ; BRNUM_SHIFT = 10
+                shl     ecx, 22         ; (the lower 22 bits of the high 32-bit value
+                                        ;  become the upper 22 bits of the low 32-bit value
+                                        ;  after being shifted 10 bits to the right)
+                shr     eax, 10         ; movzx ecx, word [ebp+deco]
+                                        ; and ecx, 3072
+                                        ; shr ecx, 10
+                                        ; mov eax, 2
+                                        ; shl eax, cl
                 or      ecx, eax
                 mov     eax, 2
                 shl     eax, cl
-                movzx   ecx, [ebp+var_59]
+                movzx   ecx, [ebp+brcast_num]
                 cmp     ecx, eax
                 jz      m_78
-                mov     eax, 4
-                jmp     m_118
+                mov     eax, 4          ; /* broadcasting opsize matches but the number of
+                                        ;    repeated memory element does not match. */
+                jmp     m_118           ; return MERR_BRNUMMISMATCH; /// MERR_BRNUMMISMATCH = 4
 ; ---------------------------------------------------------------------------
 
 m_78:                                   ; ...
-                jmp     m_43
+                jmp     m_43            ; (next for)
 ; ---------------------------------------------------------------------------
 
 m_79:                                   ; ...
-                mov     eax, [ebp+var_34]
+                mov     eax, [ebp+opsizemissing] ; if (opsizemissing)
                 cmp     eax, 0
                 jz      m_80
-                mov     eax, 1
+                mov     eax, 1          ; return MERR_OPSIZEMISSING; /// MERR_OPSIZEMISSING = 1
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_80:                                   ; ...
-                mov     eax, 0
-                push    eax
+                mov     eax, 0          ; /* Check operand sizes */
+                                        ; IF_SM = 0
+                push    eax             ; if (itemp_has(itemp, IF_SM) || itemp_has(itemp, IF_SM2)) {
                 mov     eax, [ebp+itemp]
                 push    eax
                 call    itemp_has
                 add     esp, 8
                 cmp     eax, 0
                 jnz     m_81
-                mov     eax, 1
+                mov     eax, 1          ; IF_SM2 = 1
                 push    eax
                 mov     eax, [ebp+itemp]
                 push    eax
@@ -13058,7 +13101,7 @@ m_80:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_81:                                   ; ...
-                mov     eax, 1
+                mov     eax, 1          ; oprs = (itemp_has(itemp, IF_SM2) ? 2 : itemp->operands);
                 push    eax
                 mov     eax, [ebp+itemp]
                 push    eax
@@ -13072,7 +13115,7 @@ m_81:                                   ; ...
 m_82:                                   ; ...
                 mov     eax, [ebp+itemp]
                 add     eax, 4
-                mov     ecx, [eax]
+                mov     ecx, [eax]      ; itemp->operands
                 jmp     m_84
 ; ---------------------------------------------------------------------------
 
@@ -13081,81 +13124,81 @@ m_83:                                   ; ...
                 mov     ecx, eax
 
 m_84:                                   ; ...
-                mov     [ebp+var_3C], ecx
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     [ebp+oprs], ecx
+                mov     eax, 0          ; for (i = 0; i < oprs; i++) {
+                mov     [ebp+i], eax
 
 m_85:                                   ; ...
-                mov     eax, [ebp+var_38]
-                mov     ecx, [ebp+var_3C]
+                mov     eax, [ebp+i]
+                mov     ecx, [ebp+oprs]
                 cmp     eax, ecx
                 jge     m_94
                 jmp     m_87
 ; ---------------------------------------------------------------------------
 
 m_86:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
-                jmp     short m_85
+                mov     [ebp+i], eax
+                jmp     short m_85      ; i++
 ; ---------------------------------------------------------------------------
 
 m_87:                                   ; ...
                 mov     eax, [ebp+itemp]
-                add     eax, 8
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 3
+                add     eax, 8          ; itemp->opd[0] (address)
+                mov     ecx, [ebp+i]
+                shl     ecx, 3          ; i*8
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                and     edx, 7FFh
+                and     edx, 7FFh       ; SIZE_MASK = 2047
                 mov     eax, 0
-                mov     [ebp+var_30], eax
-                mov     [ebp+var_2C], edx
-                mov     eax, [ebp+var_2C]
-                cmp     eax, 0
+                mov     [ebp+asize], eax ; asize = itemp->opd[i] & SIZE_MASK;
+                mov     [ebp+asize_h], edx
+                mov     eax, [ebp+asize_h]
+                cmp     eax, 0          ; if (asize) {
                 jnz     m_88
-                mov     eax, [ebp+var_30]
+                mov     eax, [ebp+asize]
                 cmp     eax, 0
                 jz      m_93
 
 m_88:                                   ; ...
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     eax, 0          ; for (i = 0; i < oprs; i++)
+                mov     [ebp+i], eax
 
 m_89:                                   ; ...
-                mov     eax, [ebp+var_38]
-                mov     ecx, [ebp+var_3C]
+                mov     eax, [ebp+i]
+                mov     ecx, [ebp+oprs]
                 cmp     eax, ecx
                 jge     m_92
                 jmp     m_91
 ; ---------------------------------------------------------------------------
 
 m_90:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
-                jmp     short m_89
+                mov     [ebp+i], eax
+                jmp     short m_89      ; i++
 ; ---------------------------------------------------------------------------
 
 m_91:                                   ; ...
-                mov     eax, [ebp+var_38]
-                shl     eax, 3
-                lea     ecx, [ebp+var_28]
+                mov     eax, [ebp+i]
+                shl     eax, 3          ; i*8
+                lea     ecx, [ebp+_size]
                 add     ecx, eax
-                mov     eax, [ebp+var_30]
-                mov     edx, [ebp+var_2C]
-                mov     [ecx], eax
+                mov     eax, [ebp+asize]
+                mov     edx, [ebp+asize_h]
+                mov     [ecx], eax      ; size[i] = asize;
                 add     ecx, 4
                 mov     [ecx], edx
-                jmp     short m_90
+                jmp     short m_90      ; (next for)
 ; ---------------------------------------------------------------------------
 
 m_92:                                   ; ...
-                jmp     m_94
+                jmp     m_94            ; break;
 ; ---------------------------------------------------------------------------
 
 m_93:                                   ; ...
@@ -13167,19 +13210,19 @@ m_94:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_95:                                   ; ...
-                mov     eax, [ebp+itemp]
+                mov     eax, [ebp+itemp] ; } else {
                 add     eax, 4
                 mov     ecx, [eax]
-                mov     [ebp+var_3C], ecx
+                mov     [ebp+oprs], ecx ; oprs = itemp->operands;
 
 m_96:                                   ; ...
-                mov     eax, 0
-                mov     [ebp+var_38], eax
+                mov     eax, 0          ; for (i = 0; i < itemp->operands; i++) {
+                mov     [ebp+i], eax
 
 m_97:                                   ; ...
                 mov     eax, [ebp+itemp]
                 add     eax, 4
-                mov     ecx, [ebp+var_38]
+                mov     ecx, [ebp+i]
                 mov     edx, [eax]
                 cmp     ecx, edx
                 jge     m_104
@@ -13187,23 +13230,23 @@ m_97:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 m_98:                                   ; ...
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+i]
                 mov     ecx, eax
                 inc     eax
-                mov     [ebp+var_38], eax
+                mov     [ebp+i], eax    ; i++
                 jmp     short m_97
 ; ---------------------------------------------------------------------------
 
 m_99:                                   ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 8
-                mov     ecx, [ebp+var_38]
+                mov     eax, [ebp+itemp] ; if (!(itemp->opd[i] & SIZE_MASK) &&
+                add     eax, 8          ; (instruction->oprs[i].type & SIZE_MASK & ~size[i]))
+                mov     ecx, [ebp+i]
                 shl     ecx, 3
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                and     edx, 7FFh
+                and     edx, 2047
                 mov     eax, 0
                 cmp     edx, 0
                 jnz     m_100
@@ -13216,29 +13259,29 @@ m_100:                                  ; ...
 
 m_101:                                  ; ...
                 mov     eax, [ebp+instruction]
-                add     eax, 30h
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 6
-                add     eax, ecx
+                add     eax, 48         ; instruction->oprs[0].type (address)
+                mov     ecx, [ebp+i]
+                shl     ecx, 6          ; i*64 ; operand structure size = 64
+                add     eax, ecx        ; instruction->oprs[i].type (address)
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                and     edx, 7FFh
+                and     edx, 2047       ; SIZE_MASK = 2047
                 mov     eax, 0
-                mov     ecx, [ebp+var_38]
-                shl     ecx, 3
-                mov     [ebp+var_88], eax
-                mov     [ebp+var_84], edx
-                lea     edx, [ebp+var_28]
+                mov     ecx, [ebp+i]
+                shl     ecx, 3          ; i*8
+                mov     [ebp+tmp4], eax
+                mov     [ebp+tmp4_h], edx
+                lea     edx, [ebp+_size]
                 add     edx, ecx
-                mov     eax, [edx]
+                mov     eax, [edx]      ; size[i] (low 32-bit)
                 add     edx, 4
-                mov     ecx, [edx]
-                xor     eax, 0FFFFFFFFh
+                mov     ecx, [edx]      ; size[i] (high 32-bit)
+                xor     eax, 0FFFFFFFFh ; ~size[i]
                 xor     ecx, 0FFFFFFFFh
-                mov     edx, [ebp+var_88]
+                mov     edx, [ebp+tmp4]
                 and     edx, eax
-                mov     eax, [ebp+var_84]
+                mov     eax, [ebp+tmp4_h]
                 and     eax, ecx
                 cmp     eax, 0
                 jnz     m_102
@@ -13246,7 +13289,7 @@ m_101:                                  ; ...
                 jz      m_103
 
 m_102:                                  ; ...
-                mov     eax, 2
+                mov     eax, 2          ; return MERR_OPSIZEMISMATCH; /// MERR_OPSIZEMISMATCH = 2
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
@@ -13255,10 +13298,10 @@ m_103:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_104:                                  ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 40h
-                mov     ecx, [eax]
-                shl     ecx, 4
+                mov     eax, [ebp+itemp] ; /* Check template is okay at the set cpu level */
+                add     eax, 64         ; if (iflag_cmp_cpu_level(&insns_flags[itemp->iflag_idx], &cpu) > 0)
+                mov     ecx, [eax]      ; uint32_t iflag_idx; (at offset 64)
+                shl     ecx, 4          ; extern const iflag_t insns_flags[265]; /// iflags_t size = 16
                 mov     eax, offset insns_flags
                 add     eax, ecx
                 mov     ecx, offset cpu
@@ -13268,13 +13311,13 @@ m_104:                                  ; ...
                 add     esp, 8
                 cmp     eax, 0
                 jle     m_105
-                mov     eax, 7
+                mov     eax, 7          ; return MERR_BADCPU; /// MERR_BADCPU = 7
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_105:                                  ; ...
-                mov     eax, [ebp+_bits]
-                cmp     eax, 40h
+                mov     eax, [ebp+_bits] ; /* Verify the appropriate long mode flag. */
+                cmp     eax, 64         ; if (itemp_has(itemp, (bits == 64 ? IF_NOLONG : IF_LONG)))
                 mov     eax, 0
                 setz    al
                 cmp     eax, 0
@@ -13283,12 +13326,12 @@ m_105:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_106:                                  ; ...
-                mov     eax, 25h
+                mov     eax, 37         ; IF_LONG = 37
                 jmp     m_108
 ; ---------------------------------------------------------------------------
 
 m_107:                                  ; ...
-                mov     eax, 24h
+                mov     eax, 36         ; IF_NOLONG = 36
 
 m_108:                                  ; ...
                 push    eax
@@ -13298,22 +13341,22 @@ m_108:                                  ; ...
                 add     esp, 8
                 cmp     eax, 0
                 jz      m_109
-                mov     eax, 8
-                jmp     m_118
+                mov     eax, 8          ; MERR_BADMODE = 8
+                jmp     m_118           ; return MERR_BADMODE;
 ; ---------------------------------------------------------------------------
 
 m_109:                                  ; ...
-                mov     eax, 26h
-                push    eax
+                mov     eax, 38         ; /* If we have a HLE prefix, look for the NOHLE flag */
+                push    eax             ; IF_NOHLE = 38
                 mov     eax, [ebp+itemp]
                 push    eax
-                call    itemp_has
+                call    itemp_has       ; if (itemp_has(itemp, IF_NOHLE) &&
                 add     esp, 8
                 cmp     eax, 0
                 jz      m_111
-                mov     eax, 101h
-                push    eax
-                mov     eax, 1
+                mov     eax, 257        ; (has_prefix(instruction, PPS_REP, P_XACQUIRE) ||
+                push    eax             ; P_XACQUIRE = 257
+                mov     eax, 1          ; PPS_REP = 1
                 push    eax
                 mov     eax, [ebp+instruction]
                 push    eax
@@ -13321,8 +13364,8 @@ m_109:                                  ; ...
                 add     esp, 12
                 cmp     eax, 0
                 jnz     m_110
-                mov     eax, 102h
-                push    eax
+                mov     eax, 258        ; has_prefix(instruction, PPS_REP, P_XRELEASE)))
+                push    eax             ; P_XRELEASE = 258
                 mov     eax, 1
                 push    eax
                 mov     eax, [ebp+instruction]
@@ -13335,26 +13378,27 @@ m_109:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_110:                                  ; ...
-                mov     eax, 9
+                mov     eax, 9          ; return MERR_BADHLE; /// MERR_BADHLE = 9
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_111:                                  ; ...
-                mov     eax, [ebp+itemp]
-                add     eax, 3Ch
+                mov     eax, [ebp+itemp] ; /* Check if special handling needed for Jumps */
+                add     eax, 60         ; if ((itemp->code[0] & ~1) == 0370)
                 mov     ecx, [eax]
                 movzx   eax, [byte ptr ecx]
-                and     eax, 0FFFFFFFEh
-                cmp     eax, 0F8h
+                and     eax, 0FFFFFFFEh ; ~1
+                cmp     eax, 0F8h       ; 0370o ; 248
                 jnz     m_112
-                mov     eax, 0Fh
+                mov     eax, 15         ; return MOK_JUMP; /// MOK_JUMP = 15
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_112:                                  ; ...
-                mov     eax, 28h
-                push    eax
-                mov     eax, [ebp+itemp]
+                mov     eax, 40         ; /* Check if BND prefix is allowed.
+                                        ;  * Other 0xF2 (REPNE/REPNZ) prefix is prohibited. */
+                push    eax             ; IF_BND = 40
+                mov     eax, [ebp+itemp] ; if (!itemp_has(itemp, IF_BND) &&
                 push    eax
                 call    itemp_has
                 add     esp, 8
@@ -13364,9 +13408,9 @@ m_112:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_113:                                  ; ...
-                mov     eax, 103h
-                push    eax
-                mov     eax, 1
+                mov     eax, 259        ; (has_prefix(instruction, PPS_REP, P_BND) ||
+                push    eax             ; P_BND = 259
+                mov     eax, 1          ; PPS_REP = 1
                 push    eax
                 mov     eax, [ebp+instruction]
                 push    eax
@@ -13374,8 +13418,8 @@ m_113:                                  ; ...
                 add     esp, 12
                 cmp     eax, 0
                 jnz     m_114
-                mov     eax, 104h
-                push    eax
+                mov     eax, 260        ; has_prefix(instruction, PPS_REP, P_NOBND)))
+                push    eax             ; P_NOBND = 260
                 mov     eax, 1
                 push    eax
                 mov     eax, [ebp+instruction]
@@ -13388,14 +13432,14 @@ m_113:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_114:                                  ; ...
-                mov     eax, 0Bh
+                mov     eax, 11         ; return MERR_BADBND; /// MERR_BADBND = 11
                 jmp     m_118
 ; ---------------------------------------------------------------------------
                 jmp     m_117
 ; ---------------------------------------------------------------------------
 
 m_115:                                  ; ...
-                mov     eax, 28h
+                mov     eax, 40         ; else if (itemp_has(itemp, IF_BND) &&
                 push    eax
                 mov     eax, [ebp+itemp]
                 push    eax
@@ -13403,8 +13447,8 @@ m_115:                                  ; ...
                 add     esp, 8
                 cmp     eax, 0
                 jz      m_117
-                mov     eax, 0FCh
-                push    eax
+                mov     eax, 252        ; (has_prefix(instruction, PPS_REP, P_REPNE) ||
+                push    eax             ; P_REPNE = 252
                 mov     eax, 1
                 push    eax
                 mov     eax, [ebp+instruction]
@@ -13413,8 +13457,8 @@ m_115:                                  ; ...
                 add     esp, 12
                 cmp     eax, 0
                 jnz     m_116
-                mov     eax, 0FDh
-                push    eax
+                mov     eax, 253        ; has_prefix(instruction, PPS_REP, P_REPNZ)))
+                push    eax             ; P_REPNZ = 253
                 mov     eax, 1
                 push    eax
                 mov     eax, [ebp+instruction]
@@ -13427,12 +13471,13 @@ m_115:                                  ; ...
 ; ---------------------------------------------------------------------------
 
 m_116:                                  ; ...
-                mov     eax, 12
+                mov     eax, 12         ; return MERR_BADREPNE; /// MERR_BADREPNE = 12
                 jmp     m_118
 ; ---------------------------------------------------------------------------
 
 m_117:                                  ; ...
-                mov     eax, 16
+                mov     eax, 16         ; MOK_GOOD = 16 /* Matching unconditionally OK */
+                                        ; return MOK_GOOD;
 
 m_118:                                  ; ...
                 leave
@@ -13610,7 +13655,7 @@ pea_3:                                  ; ...
                 call    is_class
                 add     esp, 10h
                 cmp     eax, 0
-                jz      loc_8008376
+                jz      pea_10
                 mov     eax, [ebp+arg_0]
                 add     eax, 0Ch
                 mov     ecx, [eax]
@@ -13618,15 +13663,15 @@ pea_3:                                  ; ...
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      loc_8008256
-                jmp     loc_800825B
+                jz      pea_4
+                jmp     pea_5
 ; ---------------------------------------------------------------------------
 
-loc_8008256:                            ; ...
-                jmp     loc_8009DDC
+pea_4:                                  ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_800825B:                            ; ...
+pea_5:                                  ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 0Ch
                 mov     ecx, [eax]
@@ -13641,15 +13686,15 @@ loc_800825B:                            ; ...
                 call    is_reg_class
                 add     esp, 10h
                 cmp     eax, 0
-                jz      loc_800828C
-                jmp     loc_8008291
+                jz      pea_6
+                jmp     pea_7
 ; ---------------------------------------------------------------------------
 
-loc_800828C:                            ; ...
-                jmp     loc_8009DDC
+pea_6:                                  ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008291:                            ; ...
+pea_7:                                  ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 3Ch
                 movzx   ecx, [word ptr eax]
@@ -13658,18 +13703,18 @@ loc_8008291:                            ; ...
                 and     ecx, 20h
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_80082B9
+                jnz     pea_8
                 cmp     ecx, 0
-                jz      loc_80082C8
+                jz      pea_9
 
-loc_80082B9:                            ; ...
+pea_8:                                  ; ...
                 mov     eax, [ebp+arg_1C]
                 mov     ecx, offset L_105 ; "broadcast not allowed with register ope"...
                 mov     [eax], ecx
-                jmp     loc_8009DDC
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80082C8:                            ; ...
+pea_9:                                  ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 12h
                 mov     ecx, 0C9h
@@ -13726,10 +13771,10 @@ loc_80082C8:                            ; ...
                 or      ecx, eax
                 mov     eax, [ebp+var_20]
                 mov     [eax], cl
-                jmp     loc_8009D9F
+                jmp     pea_238
 ; ---------------------------------------------------------------------------
 
-loc_8008376:                            ; ...
+pea_10:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 3Ch
                 movzx   ecx, [word ptr eax]
@@ -13738,40 +13783,40 @@ loc_8008376:                            ; ...
                 and     ecx, 0C0h
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_80083A1
+                jnz     pea_11
                 cmp     ecx, 0
-                jz      loc_80083B0
+                jz      pea_12
 
-loc_80083A1:                            ; ...
+pea_11:                                 ; ...
                 mov     eax, [ebp+arg_1C]
                 mov     ecx, offset L_106 ; "embedded rounding is available only wit"...
                 mov     [eax], ecx
-                jmp     loc_8009DDC
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80083B0:                            ; ...
+pea_12:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 0Ch
                 mov     ecx, [eax]
                 cmp     ecx, 0FFFFFFFFh
-                jnz     loc_80086A0
+                jnz     pea_34
                 mov     eax, [ebp+arg_0]
                 add     eax, 10h
                 mov     ecx, [eax]
                 cmp     ecx, 0FFFFFFFFh
-                jz      loc_80083E8
+                jz      pea_13
                 mov     eax, [ebp+arg_0]
                 add     eax, 14h
                 mov     ecx, [eax]
                 cmp     ecx, 0
-                jz      loc_80083E8
-                jmp     loc_80086A0
+                jz      pea_13
+                jmp     pea_34
 ; ---------------------------------------------------------------------------
 
-loc_80083E8:                            ; ...
+pea_13:                                 ; ...
                 mov     eax, [ebp+arg_8]
                 cmp     eax, 40h
-                jnz     loc_8008493
+                jnz     pea_15
                 mov     eax, [ebp+arg_0]
                 mov     ecx, [eax]
                 add     eax, 4
@@ -13779,24 +13824,24 @@ loc_80083E8:                            ; ...
                 and     ecx, 8000Ch
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_8008493
+                jnz     pea_15
                 cmp     ecx, 8000Ch
-                jnz     loc_8008493
+                jnz     pea_15
                 mov     eax, [ebp+arg_0]
                 add     eax, 20h
                 mov     ecx, [eax]
                 cmp     ecx, 0FFFFFFFFh
-                jz      loc_8008448
+                jz      pea_14
                 mov     eax, [ebp+arg_0]
                 add     eax, 38h
                 mov     ecx, [eax]
                 and     ecx, 8
                 cmp     ecx, 0
-                jnz     loc_8008448
-                jmp     loc_8008493
+                jnz     pea_14
+                jmp     pea_15
 ; ---------------------------------------------------------------------------
 
-loc_8008448:                            ; ...
+pea_14:                                 ; ...
                 mov     eax, offset L_107 ; "absolute address can not be RIP-relativ"...
                 push    eax
                 mov     eax, 102h
@@ -13824,10 +13869,10 @@ loc_8008448:                            ; ...
                 add     eax, 4
                 mov     [eax], edx
 
-loc_8008493:                            ; ...
+pea_15:                                 ; ...
                 mov     eax, [ebp+arg_8]
                 cmp     eax, 40h
-                jnz     loc_80084EF
+                jnz     pea_18
                 mov     eax, [ebp+arg_0]
                 mov     ecx, [eax]
                 add     eax, 4
@@ -13837,34 +13882,34 @@ loc_8008493:                            ; ...
                 and     ecx, 8000Ch
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_80084CC
+                jnz     pea_16
                 cmp     ecx, 0
-                jz      loc_80084D1
+                jz      pea_17
 
-loc_80084CC:                            ; ...
-                jmp     loc_80084EF
+pea_16:                                 ; ...
+                jmp     pea_18
 ; ---------------------------------------------------------------------------
 
-loc_80084D1:                            ; ...
+pea_17:                                 ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 40h
                 cmp     eax, 0
-                jz      loc_80084EF
+                jz      pea_18
                 mov     eax, [ebp+arg_1C]
                 mov     ecx, offset L_108 ; "RIP-relative addressing is prohibited f"...
                 mov     [eax], ecx
-                jmp     loc_8009DDC
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80084EF:                            ; ...
+pea_18:                                 ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 1
                 cmp     eax, 0
-                jnz     loc_8008558
+                jnz     pea_23
                 mov     eax, [ebp+var_C]
                 and     eax, 2
                 cmp     eax, 0
-                jz      loc_8008553
+                jz      pea_22
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [ebp+var_8]
@@ -13873,31 +13918,31 @@ loc_80084EF:                            ; ...
                 setnz   cl
                 mov     [ebp+var_2C], eax
                 cmp     ecx, 0
-                jz      loc_8008532
-                jmp     loc_800853C
+                jz      pea_19
+                jmp     pea_20
 ; ---------------------------------------------------------------------------
 
-loc_8008532:                            ; ...
+pea_19:                                 ; ...
                 mov     eax, 10h
-                jmp     loc_8008541
+                jmp     pea_21
 ; ---------------------------------------------------------------------------
 
-loc_800853C:                            ; ...
+pea_20:                                 ; ...
                 mov     eax, 20h
 
-loc_8008541:                            ; ...
+pea_21:                                 ; ...
                 mov     ecx, [ebp+var_2C]
                 mov     ecx, [ecx]
                 cmp     ecx, eax
-                jz      loc_8008553
-                jmp     loc_8008558
+                jz      pea_22
+                jmp     pea_23
 ; ---------------------------------------------------------------------------
 
-loc_8008553:                            ; ...
-                jmp     loc_800856C
+pea_22:                                 ; ...
+                jmp     pea_24
 ; ---------------------------------------------------------------------------
 
-loc_8008558:                            ; ...
+pea_23:                                 ; ...
                 mov     eax, offset L_109 ; "displacement size ignored on absolute a"...
                 push    eax
                 mov     eax, 82h
@@ -13905,10 +13950,10 @@ loc_8008558:                            ; ...
                 call    nasm_error
                 add     esp, 8
 
-loc_800856C:                            ; ...
+pea_24:                                 ; ...
                 mov     eax, [ebp+arg_8]
                 cmp     eax, 40h
-                jnz     loc_80085F2
+                jnz     pea_26
                 mov     eax, [ebp+arg_0]
                 mov     ecx, [eax]
                 add     eax, 4
@@ -13918,11 +13963,11 @@ loc_800856C:                            ; ...
                 and     ecx, 8000Ch
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_80085A5
+                jnz     pea_25
                 cmp     ecx, 0
-                jz      loc_80085F2
+                jz      pea_26
 
-loc_80085A5:                            ; ...
+pea_25:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 1
@@ -13946,10 +13991,10 @@ loc_80085A5:                            ; ...
                 add     eax, 13h
                 mov     ecx, 0
                 mov     [eax], cl
-                jmp     loc_800869B
+                jmp     pea_33
 ; ---------------------------------------------------------------------------
 
-loc_80085F2:                            ; ...
+pea_26:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 0
@@ -13962,19 +14007,19 @@ loc_80085F2:                            ; ...
                 setnz   cl
                 mov     [ebp+var_30], eax
                 cmp     ecx, 0
-                jz      loc_8008624
-                jmp     loc_800862E
+                jz      pea_27
+                jmp     pea_28
 ; ---------------------------------------------------------------------------
 
-loc_8008624:                            ; ...
+pea_27:                                 ; ...
                 mov     eax, 2
-                jmp     loc_8008633
+                jmp     pea_29
 ; ---------------------------------------------------------------------------
 
-loc_800862E:                            ; ...
+pea_28:                                 ; ...
                 mov     eax, 4
 
-loc_8008633:                            ; ...
+pea_29:                                 ; ...
                 mov     ecx, [ebp+var_30]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_4]
@@ -13989,19 +14034,19 @@ loc_8008633:                            ; ...
                 mov     [ebp+var_34], eax
                 mov     [ebp+var_38], ecx
                 cmp     edx, 0
-                jz      loc_8008669
-                jmp     loc_8008673
+                jz      pea_30
+                jmp     pea_31
 ; ---------------------------------------------------------------------------
 
-loc_8008669:                            ; ...
+pea_30:                                 ; ...
                 mov     eax, 6
-                jmp     loc_8008678
+                jmp     pea_32
 ; ---------------------------------------------------------------------------
 
-loc_8008673:                            ; ...
+pea_31:                                 ; ...
                 mov     eax, 5
 
-loc_8008678:                            ; ...
+pea_32:                                 ; ...
                 and     eax, 7
                 mov     ecx, [ebp+var_38]
                 or      ecx, eax
@@ -14015,11 +14060,11 @@ loc_8008678:                            ; ...
                 setz    cl
                 mov     [eax], cl
 
-loc_800869B:                            ; ...
-                jmp     loc_8009D9F
+pea_33:                                 ; ...
+                jmp     pea_238
 ; ---------------------------------------------------------------------------
 
-loc_80086A0:                            ; ...
+pea_34:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 10h
                 mov     ecx, [eax]
@@ -14046,17 +14091,17 @@ loc_80086A0:                            ; ...
                 mov     [ebp+var_50], ecx
                 mov     eax, [ebp+var_44]
                 cmp     eax, 0
-                jnz     loc_80086F6
+                jnz     pea_35
                 mov     eax, 0FFFFFFFFh
                 mov     [ebp+var_3C], eax
 
-loc_80086F6:                            ; ...
+pea_35:                                 ; ...
                 mov     eax, [ebp+var_3C]
                 push    eax
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      loc_800873C
+                jz      pea_36
                 mov     eax, [ebp+var_3C]
                 shl     eax, 2
                 mov     ecx, offset nasm_regvals
@@ -14072,10 +14117,10 @@ loc_80086F6:                            ; ...
                 mov     edx, [ecx]
                 mov     [ebp+var_70], eax
                 mov     [ebp+var_6C], edx
-                jmp     loc_8008754
+                jmp     pea_37
 ; ---------------------------------------------------------------------------
 
-loc_800873C:                            ; ...
+pea_36:                                 ; ...
                 mov     eax, 0FFFFFFFFh
                 mov     [ebp+var_58], eax
                 mov     eax, 0
@@ -14083,13 +14128,13 @@ loc_800873C:                            ; ...
                 mov     [ebp+var_70], eax
                 mov     [ebp+var_6C], ecx
 
-loc_8008754:                            ; ...
+pea_37:                                 ; ...
                 mov     eax, [ebp+var_40]
                 push    eax
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      loc_800879A
+                jz      pea_38
                 mov     eax, [ebp+var_40]
                 shl     eax, 2
                 mov     ecx, offset nasm_regvals
@@ -14105,10 +14150,10 @@ loc_8008754:                            ; ...
                 mov     edx, [ecx]
                 mov     [ebp+var_78], eax
                 mov     [ebp+var_74], edx
-                jmp     loc_80087B2
+                jmp     pea_39
 ; ---------------------------------------------------------------------------
 
-loc_800879A:                            ; ...
+pea_38:                                 ; ...
                 mov     eax, 0FFFFFFFFh
                 mov     [ebp+var_5C], eax
                 mov     eax, 0
@@ -14116,7 +14161,7 @@ loc_800879A:                            ; ...
                 mov     [ebp+var_78], eax
                 mov     [ebp+var_74], ecx
 
-loc_80087B2:                            ; ...
+pea_39:                                 ; ...
                 mov     eax, [ebp+var_70]
                 mov     ecx, [ebp+var_78]
                 or      eax, ecx
@@ -14127,11 +14172,11 @@ loc_80087B2:                            ; ...
                 mov     ecx, 0
                 and     eax, 0FFFFFFFAh
                 cmp     ecx, 0
-                jnz     loc_80087E2
+                jnz     pea_40
                 cmp     eax, 0
-                jz      loc_8008DE0
+                jz      pea_100
 
-loc_80087E2:                            ; ...
+pea_40:                                 ; ...
                 mov     eax, 0
                 mov     ecx, 0Ch
                 mov     [ebp+var_80], eax
@@ -14144,41 +14189,41 @@ loc_80087E2:                            ; ...
                 mov     [ebp+var_84], ecx
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_800883E
+                jz      pea_43
                 mov     eax, [ebp+var_78]
                 and     eax, 7005h
                 mov     ecx, 0
                 and     eax, 0FFFFFFFAh
                 cmp     ecx, 0
-                jnz     loc_8008834
+                jnz     pea_41
                 cmp     eax, 0
-                jz      loc_8008839
+                jz      pea_42
 
-loc_8008834:                            ; ...
-                jmp     loc_800883E
+pea_41:                                 ; ...
+                jmp     pea_43
 ; ---------------------------------------------------------------------------
 
-loc_8008839:                            ; ...
-                jmp     loc_800889E
+pea_42:                                 ; ...
+                jmp     pea_46
 ; ---------------------------------------------------------------------------
 
-loc_800883E:                            ; ...
+pea_43:                                 ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 0
-                jnz     loc_8008857
+                jnz     pea_44
                 mov     eax, 1
                 mov     [ebp+var_44], eax
-                jmp     loc_8008868
+                jmp     pea_45
 ; ---------------------------------------------------------------------------
 
-loc_8008857:                            ; ...
+pea_44:                                 ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jz      loc_8008868
-                jmp     loc_8009DDC
+                jz      pea_45
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008868:                            ; ...
+pea_45:                                 ; ...
                 mov     eax, [ebp+var_5C]
                 mov     [ebp+var_54], eax
                 mov     eax, [ebp+var_58]
@@ -14198,10 +14243,10 @@ loc_8008868:                            ; ...
                 mov     [ebp+var_70], eax
                 mov     [ebp+var_6C], ecx
 
-loc_800889E:                            ; ...
+pea_46:                                 ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_800894B
+                jz      pea_53
                 mov     eax, [ebp+var_78]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_74]
@@ -14209,15 +14254,15 @@ loc_800889E:                            ; ...
                 and     eax, 105h
                 mov     ecx, 0
                 cmp     ecx, 0
-                jnz     loc_80088D3
+                jnz     pea_47
                 cmp     eax, 0
-                jz      loc_80088D8
+                jz      pea_48
 
-loc_80088D3:                            ; ...
-                jmp     loc_8009DDC
+pea_47:                                 ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80088D8:                            ; ...
+pea_48:                                 ; ...
                 mov     eax, [ebp+var_78]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_74]
@@ -14225,11 +14270,11 @@ loc_80088D8:                            ; ...
                 and     eax, 105h
                 and     ecx, 8
                 cmp     ecx, 0
-                jnz     loc_80088FF
+                jnz     pea_49
                 cmp     eax, 0
-                jz      loc_800892B
+                jz      pea_51
 
-loc_80088FF:                            ; ...
+pea_49:                                 ; ...
                 mov     eax, [ebp+var_78]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_74]
@@ -14237,15 +14282,15 @@ loc_80088FF:                            ; ...
                 and     eax, 105h
                 and     ecx, 4
                 cmp     ecx, 0
-                jnz     loc_8008926
+                jnz     pea_50
                 cmp     eax, 0
-                jz      loc_800892B
+                jz      pea_51
 
-loc_8008926:                            ; ...
-                jmp     loc_8008946
+pea_50:                                 ; ...
+                jmp     pea_52
 ; ---------------------------------------------------------------------------
 
-loc_800892B:                            ; ...
+pea_51:                                 ; ...
                 mov     eax, [ebp+var_80]
                 mov     ecx, [ebp+var_78]
                 and     eax, ecx
@@ -14254,83 +14299,83 @@ loc_800892B:                            ; ...
                 and     ecx, edx
                 mov     [ebp+var_80], eax
                 mov     [ebp+var_7C], ecx
-                jmp     loc_800894B
+                jmp     pea_53
 ; ---------------------------------------------------------------------------
 
-loc_8008946:                            ; ...
-                jmp     loc_8009DDC
+pea_52:                                 ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_800894B:                            ; ...
+pea_53:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 10h
-                jz      loc_8008972
+                jz      pea_54
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 40h
-                jz      loc_8008972
-                jmp     loc_8008977
+                jz      pea_54
+                jmp     pea_55
 ; ---------------------------------------------------------------------------
 
-loc_8008972:                            ; ...
-                jmp     loc_8009DDC
+pea_54:                                 ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008977:                            ; ...
+pea_55:                                 ; ...
                 mov     eax, [ebp+var_8]
                 cmp     eax, 10h
-                jz      loc_80089EE
+                jz      pea_62
                 mov     eax, [ebp+var_8]
                 cmp     eax, 20h
-                jnz     loc_80089B6
+                jnz     pea_58
                 mov     eax, [ebp+var_7C]
                 and     eax, 4
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     loc_80089AC
+                jnz     pea_56
                 cmp     ecx, 0
-                jz      loc_80089B1
+                jz      pea_57
 
-loc_80089AC:                            ; ...
-                jmp     loc_80089B6
+pea_56:                                 ; ...
+                jmp     pea_58
 ; ---------------------------------------------------------------------------
 
-loc_80089B1:                            ; ...
-                jmp     loc_80089EE
+pea_57:                                 ; ...
+                jmp     pea_62
 ; ---------------------------------------------------------------------------
 
-loc_80089B6:                            ; ...
+pea_58:                                 ; ...
                 mov     eax, [ebp+var_8]
                 cmp     eax, 40h
-                jnz     loc_80089E9
+                jnz     pea_61
                 mov     eax, [ebp+var_7C]
                 and     eax, 8
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     loc_80089DF
+                jnz     pea_59
                 cmp     ecx, 0
-                jz      loc_80089E4
+                jz      pea_60
 
-loc_80089DF:                            ; ...
-                jmp     loc_80089E9
+pea_59:                                 ; ...
+                jmp     pea_61
 ; ---------------------------------------------------------------------------
 
-loc_80089E4:                            ; ...
-                jmp     loc_80089EE
+pea_60:                                 ; ...
+                jmp     pea_62
 ; ---------------------------------------------------------------------------
 
-loc_80089E9:                            ; ...
-                jmp     loc_80089F3
+pea_61:                                 ; ...
+                jmp     pea_63
 ; ---------------------------------------------------------------------------
 
-loc_80089EE:                            ; ...
-                jmp     loc_8009DDC
+pea_62:                                 ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80089F3:                            ; ...
+pea_63:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 mov     ecx, [ebp+var_70]
                 and     ecx, 4005h
@@ -14338,44 +14383,44 @@ loc_80089F3:                            ; ...
                 and     ecx, 0FFFFFFFAh
                 mov     [ebp+var_98], eax
                 cmp     edx, 0
-                jnz     loc_8008A1F
+                jnz     pea_64
                 cmp     ecx, 0
-                jz      loc_8008A24
+                jz      pea_65
 
-loc_8008A1F:                            ; ...
-                jmp     loc_8008A60
+pea_64:                                 ; ...
+                jmp     pea_70
 ; ---------------------------------------------------------------------------
 
-loc_8008A24:                            ; ...
+pea_65:                                 ; ...
                 mov     eax, [ebp+var_70]
                 and     eax, 2005h
                 mov     ecx, 0
                 and     eax, 0FFFFFFFAh
                 cmp     ecx, 0
-                jnz     loc_8008A47
+                jnz     pea_66
                 cmp     eax, 0
-                jz      loc_8008A4C
+                jz      pea_67
 
-loc_8008A47:                            ; ...
-                jmp     loc_8008A56
+pea_66:                                 ; ...
+                jmp     pea_68
 ; ---------------------------------------------------------------------------
 
-loc_8008A4C:                            ; ...
+pea_67:                                 ; ...
                 mov     eax, 2
-                jmp     loc_8008A5B
+                jmp     pea_69
 ; ---------------------------------------------------------------------------
 
-loc_8008A56:                            ; ...
+pea_68:                                 ; ...
                 mov     eax, 3
 
-loc_8008A5B:                            ; ...
-                jmp     loc_8008A65
+pea_69:                                 ; ...
+                jmp     pea_71
 ; ---------------------------------------------------------------------------
 
-loc_8008A60:                            ; ...
+pea_70:                                 ; ...
                 mov     eax, 4
 
-loc_8008A65:                            ; ...
+pea_71:                                 ; ...
                 mov     ecx, [ebp+var_98]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_4]
@@ -14436,123 +14481,123 @@ loc_8008A65:                            ; ...
                 mov     eax, [ebp+var_58]
                 and     eax, 7
                 mov     [ebp+var_90], eax
-                jmp     loc_8008B7D
+                jmp     pea_77
 ; ---------------------------------------------------------------------------
 
-loc_8008B33:                            ; ...
+pea_72:                                 ; ...
                 mov     eax, 0
                 mov     [ebp+var_8C], eax
-                jmp     loc_8008B96
+                jmp     pea_78
 ; ---------------------------------------------------------------------------
 
-loc_8008B43:                            ; ...
+pea_73:                                 ; ...
                 mov     eax, 1
                 mov     [ebp+var_8C], eax
-                jmp     loc_8008B96
+                jmp     pea_78
 ; ---------------------------------------------------------------------------
 
-loc_8008B53:                            ; ...
+pea_74:                                 ; ...
                 mov     eax, 2
                 mov     [ebp+var_8C], eax
-                jmp     loc_8008B96
+                jmp     pea_78
 ; ---------------------------------------------------------------------------
 
-loc_8008B63:                            ; ...
+pea_75:                                 ; ...
                 mov     eax, 3
                 mov     [ebp+var_8C], eax
-                jmp     loc_8008B96
+                jmp     pea_78
 ; ---------------------------------------------------------------------------
 
-loc_8008B73:                            ; ...
-                jmp     loc_8009DDC
+pea_76:                                 ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
-                jmp     loc_8008B96
+                jmp     pea_78
 ; ---------------------------------------------------------------------------
 
-loc_8008B7D:                            ; ...
+pea_77:                                 ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jz      short loc_8008B33
+                jz      short pea_72
                 cmp     eax, 2
-                jz      short loc_8008B43
+                jz      short pea_73
                 cmp     eax, 4
-                jz      short loc_8008B53
+                jz      short pea_74
                 cmp     eax, 8
-                jz      short loc_8008B63
-                jmp     short loc_8008B73
+                jz      short pea_75
+                jmp     short pea_76
 ; ---------------------------------------------------------------------------
 
-loc_8008B96:                            ; ...
+pea_78:                                 ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8008BBD
+                jnz     pea_79
                 mov     eax, 5
                 mov     [ebp+var_94], eax
                 mov     eax, 0
                 mov     [ebp+var_88], eax
-                jmp     loc_8008D32
+                jmp     pea_94
 ; ---------------------------------------------------------------------------
 
-loc_8008BBD:                            ; ...
+pea_79:                                 ; ...
                 mov     eax, [ebp+var_5C]
                 and     eax, 7
                 mov     [ebp+var_94], eax
                 mov     eax, [ebp+var_94]
                 cmp     eax, 5
-                jz      loc_8008C28
+                jz      pea_82
                 mov     eax, [ebp+var_84]
                 cmp     eax, 0
-                jnz     loc_8008C28
+                jnz     pea_82
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8008C28
+                jnz     pea_82
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8008C04
-                jmp     loc_8008C28
+                jz      pea_80
+                jmp     pea_82
 ; ---------------------------------------------------------------------------
 
-loc_8008C04:                            ; ...
+pea_80:                                 ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 3
                 cmp     eax, 0
-                jz      loc_8008C18
-                jmp     loc_8008C28
+                jz      pea_81
+                jmp     pea_82
 ; ---------------------------------------------------------------------------
 
-loc_8008C18:                            ; ...
+pea_81:                                 ; ...
                 mov     eax, 0
                 mov     [ebp+var_88], eax
-                jmp     loc_8008D32
+                jmp     pea_94
 ; ---------------------------------------------------------------------------
 
-loc_8008C28:                            ; ...
+pea_82:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 2
                 cmp     ecx, 0
-                jz      loc_8008C41
-                jmp     loc_8008D27
+                jz      pea_83
+                jmp     pea_93
 ; ---------------------------------------------------------------------------
 
-loc_8008C41:                            ; ...
+pea_83:                                 ; ...
                 mov     eax, [ebp+arg_18]
                 add     eax, 184h
                 mov     ecx, [eax]
                 and     ecx, 400h
                 cmp     ecx, 0
-                jz      loc_8008C9D
+                jz      pea_85
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8008D09
+                jnz     pea_91
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8008C78
-                jmp     loc_8008D09
+                jz      pea_84
+                jmp     pea_91
 ; ---------------------------------------------------------------------------
 
-loc_8008C78:                            ; ...
+pea_84:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 14h
                 push    eax
@@ -14563,69 +14608,69 @@ loc_8008C78:                            ; ...
                 call    is_disp8n
                 add     esp, 0Ch
                 cmp     eax, 0
-                jz      loc_8008D09
-                jmp     loc_8008D02
+                jz      pea_91
+                jmp     pea_90
 ; ---------------------------------------------------------------------------
 
-loc_8008C9D:                            ; ...
+pea_85:                                 ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 1
                 cmp     ecx, 0
-                jnz     loc_8008CF8
+                jnz     pea_88
                 mov     eax, [ebp+var_84]
                 cmp     eax, 0FFFFFF80h
-                jl      loc_8008CF1
+                jl      pea_87
                 mov     eax, [ebp+var_84]
                 cmp     eax, 7Fh
-                jg      loc_8008CF1
+                jg      pea_87
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8008CF1
+                jnz     pea_87
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8008CEC
-                jmp     loc_8008CF1
+                jz      pea_86
+                jmp     pea_87
 ; ---------------------------------------------------------------------------
 
-loc_8008CEC:                            ; ...
-                jmp     loc_8008CF8
+pea_86:                                 ; ...
+                jmp     pea_88
 ; ---------------------------------------------------------------------------
 
-loc_8008CF1:                            ; ...
+pea_87:                                 ; ...
                 mov     eax, 0
-                jmp     short loc_8008CFD
+                jmp     short pea_89
 ; ---------------------------------------------------------------------------
 
-loc_8008CF8:                            ; ...
+pea_88:                                 ; ...
                 mov     eax, 1
 
-loc_8008CFD:                            ; ...
-                jmp     loc_8008D0E
+pea_89:                                 ; ...
+                jmp     pea_92
 ; ---------------------------------------------------------------------------
 
-loc_8008D02:                            ; ...
+pea_90:                                 ; ...
                 mov     eax, 1
-                jmp     short loc_8008D0E
+                jmp     short pea_92
 ; ---------------------------------------------------------------------------
 
-loc_8008D09:                            ; ...
+pea_91:                                 ; ...
                 mov     eax, 0
 
-loc_8008D0E:                            ; ...
+pea_92:                                 ; ...
                 cmp     eax, 0
-                jz      loc_8008D27
+                jz      pea_93
                 mov     eax, 1
                 mov     [ebp+var_88], eax
-                jmp     loc_8008D32
+                jmp     pea_94
 ; ---------------------------------------------------------------------------
 
-loc_8008D27:                            ; ...
+pea_93:                                 ; ...
                 mov     eax, 2
                 mov     [ebp+var_88], eax
 
-loc_8008D32:                            ; ...
+pea_94:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 1
@@ -14635,32 +14680,32 @@ loc_8008D32:                            ; ...
                 mov     ecx, [ebp+var_5C]
                 cmp     ecx, 0FFFFFFFFh
                 mov     [ebp+var_A8], eax
-                jz      loc_8008D6D
+                jz      pea_95
                 mov     eax, [ebp+var_88]
                 cmp     eax, 2
-                jz      loc_8008D6D
+                jz      pea_95
                 mov     eax, 0
-                jmp     short loc_8008D72
+                jmp     short pea_96
 ; ---------------------------------------------------------------------------
 
-loc_8008D6D:                            ; ...
+pea_95:                                 ; ...
                 mov     eax, 1
 
-loc_8008D72:                            ; ...
+pea_96:                                 ; ...
                 cmp     eax, 0
-                jz      loc_8008D80
-                jmp     loc_8008D8B
+                jz      pea_97
+                jmp     pea_98
 ; ---------------------------------------------------------------------------
 
-loc_8008D80:                            ; ...
+pea_97:                                 ; ...
                 mov     eax, [ebp+var_88]
-                jmp     loc_8008D90
+                jmp     pea_99
 ; ---------------------------------------------------------------------------
 
-loc_8008D8B:                            ; ...
+pea_98:                                 ; ...
                 mov     eax, 4
 
-loc_8008D90:                            ; ...
+pea_99:                                 ; ...
                 mov     ecx, [ebp+var_A8]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_4]
@@ -14683,10 +14728,10 @@ loc_8008D90:                            ; ...
                 mov     edx, [ebp+var_94]
                 or      ecx, edx
                 mov     [eax], cl
-                jmp     loc_8009D9F
+                jmp     pea_238
 ; ---------------------------------------------------------------------------
 
-loc_8008DE0:                            ; ...
+pea_100:                                ; ...
                 mov     eax, [ebp+var_70]
                 mov     ecx, [ebp+var_78]
                 or      eax, ecx
@@ -14696,11 +14741,11 @@ loc_8008DE0:                            ; ...
                 and     ecx, 0Ch
                 mov     eax, 0
                 cmp     ecx, 0
-                jnz     loc_8008E0A
+                jnz     pea_101
                 cmp     eax, 0
-                jz      loc_80098FA
+                jz      pea_193
 
-loc_8008E0A:                            ; ...
+pea_101:                                ; ...
                 mov     eax, 0
                 mov     ecx, 0Ch
                 mov     [ebp+var_B0], eax
@@ -14713,7 +14758,7 @@ loc_8008E0A:                            ; ...
                 mov     [ebp+var_B4], ecx
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8008EBE
+                jz      pea_106
                 mov     eax, [ebp+var_70]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_6C]
@@ -14721,11 +14766,11 @@ loc_8008E0A:                            ; ...
                 and     eax, 105h
                 and     ecx, 8
                 cmp     ecx, 0
-                jnz     loc_8008E66
+                jnz     pea_102
                 cmp     eax, 0
-                jz      loc_8008E92
+                jz      pea_104
 
-loc_8008E66:                            ; ...
+pea_102:                                ; ...
                 mov     eax, [ebp+var_70]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_6C]
@@ -14733,15 +14778,15 @@ loc_8008E66:                            ; ...
                 and     eax, 105h
                 and     ecx, 4
                 cmp     ecx, 0
-                jnz     loc_8008E8D
+                jnz     pea_103
                 cmp     eax, 0
-                jz      loc_8008E92
+                jz      pea_104
 
-loc_8008E8D:                            ; ...
-                jmp     loc_8008EB9
+pea_103:                                ; ...
+                jmp     pea_105
 ; ---------------------------------------------------------------------------
 
-loc_8008E92:                            ; ...
+pea_104:                                ; ...
                 mov     eax, [ebp+var_B0]
                 mov     ecx, [ebp+var_70]
                 and     eax, ecx
@@ -14750,17 +14795,17 @@ loc_8008E92:                            ; ...
                 and     ecx, edx
                 mov     [ebp+var_B0], eax
                 mov     [ebp+var_AC], ecx
-                jmp     loc_8008EBE
+                jmp     pea_106
 ; ---------------------------------------------------------------------------
 
-loc_8008EB9:                            ; ...
-                jmp     loc_8009DDC
+pea_105:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008EBE:                            ; ...
+pea_106:                                ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8008F58
+                jz      pea_111
                 mov     eax, [ebp+var_78]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_74]
@@ -14768,15 +14813,15 @@ loc_8008EBE:                            ; ...
                 and     eax, 105h
                 mov     ecx, 0
                 cmp     ecx, 0
-                jnz     loc_8008EF3
+                jnz     pea_107
                 cmp     eax, 0
-                jz      loc_8008EF8
+                jz      pea_108
 
-loc_8008EF3:                            ; ...
-                jmp     loc_8009DDC
+pea_107:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008EF8:                            ; ...
+pea_108:                                ; ...
                 mov     eax, [ebp+var_B0]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_AC]
@@ -14788,15 +14833,15 @@ loc_8008EF8:                            ; ...
                 and     ecx, 7FFh
                 mov     eax, 0
                 cmp     ecx, 0
-                jnz     loc_8008F31
+                jnz     pea_109
                 cmp     eax, 0
-                jz      loc_8008F36
+                jz      pea_110
 
-loc_8008F31:                            ; ...
-                jmp     loc_8009DDC
+pea_109:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008F36:                            ; ...
+pea_110:                                ; ...
                 mov     eax, [ebp+var_B0]
                 mov     ecx, [ebp+var_78]
                 and     eax, ecx
@@ -14806,115 +14851,115 @@ loc_8008F36:                            ; ...
                 mov     [ebp+var_B0], eax
                 mov     [ebp+var_AC], ecx
 
-loc_8008F58:                            ; ...
+pea_111:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 10h
-                jz      loc_8008F7F
+                jz      pea_112
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 40h
-                jz      loc_8008F7F
-                jmp     loc_8008F84
+                jz      pea_112
+                jmp     pea_113
 ; ---------------------------------------------------------------------------
 
-loc_8008F7F:                            ; ...
-                jmp     loc_8009DDC
+pea_112:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8008F84:                            ; ...
+pea_113:                                ; ...
                 mov     eax, [ebp+var_8]
                 cmp     eax, 10h
-                jz      loc_8009001
+                jz      pea_120
                 mov     eax, [ebp+var_8]
                 cmp     eax, 20h
-                jnz     loc_8008FC6
+                jnz     pea_116
                 mov     eax, [ebp+var_AC]
                 and     eax, 4
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     loc_8008FBC
+                jnz     pea_114
                 cmp     ecx, 0
-                jz      loc_8008FC1
+                jz      pea_115
 
-loc_8008FBC:                            ; ...
-                jmp     loc_8008FC6
+pea_114:                                ; ...
+                jmp     pea_116
 ; ---------------------------------------------------------------------------
 
-loc_8008FC1:                            ; ...
-                jmp     loc_8009001
+pea_115:                                ; ...
+                jmp     pea_120
 ; ---------------------------------------------------------------------------
 
-loc_8008FC6:                            ; ...
+pea_116:                                ; ...
                 mov     eax, [ebp+var_8]
                 cmp     eax, 40h
-                jnz     loc_8008FFC
+                jnz     pea_119
                 mov     eax, [ebp+var_AC]
                 and     eax, 8
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     loc_8008FF2
+                jnz     pea_117
                 cmp     ecx, 0
-                jz      loc_8008FF7
+                jz      pea_118
 
-loc_8008FF2:                            ; ...
-                jmp     loc_8008FFC
+pea_117:                                ; ...
+                jmp     pea_119
 ; ---------------------------------------------------------------------------
 
-loc_8008FF7:                            ; ...
-                jmp     loc_8009001
+pea_118:                                ; ...
+                jmp     pea_120
 ; ---------------------------------------------------------------------------
 
-loc_8008FFC:                            ; ...
-                jmp     loc_8009006
+pea_119:                                ; ...
+                jmp     pea_121
 ; ---------------------------------------------------------------------------
 
-loc_8009001:                            ; ...
-                jmp     loc_8009DDC
+pea_120:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009006:                            ; ...
+pea_121:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jnz     loc_80090B1
+                jnz     pea_125
                 mov     eax, [ebp+var_5C]
                 mov     ecx, [ebp+var_58]
                 cmp     eax, ecx
-                jz      loc_80090B1
+                jz      pea_125
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_80090B1
+                jz      pea_125
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_80090B1
+                jz      pea_125
                 mov     eax, [ebp+var_4C]
                 mov     ecx, [ebp+var_40]
                 cmp     eax, ecx
-                jnz     loc_8009057
+                jnz     pea_122
                 mov     eax, [ebp+var_50]
                 cmp     eax, 2
-                jnz     loc_8009057
-                jmp     loc_800907B
+                jnz     pea_122
+                jmp     pea_124
 ; ---------------------------------------------------------------------------
 
-loc_8009057:                            ; ...
+pea_122:                                ; ...
                 mov     eax, [ebp+var_4C]
                 mov     ecx, [ebp+var_3C]
                 cmp     eax, ecx
-                jnz     loc_8009076
+                jnz     pea_123
                 mov     eax, [ebp+var_50]
                 cmp     eax, 1
-                jnz     loc_8009076
-                jmp     loc_800907B
+                jnz     pea_123
+                jmp     pea_124
 ; ---------------------------------------------------------------------------
 
-loc_8009076:                            ; ...
-                jmp     loc_80090B1
+pea_123:                                ; ...
+                jmp     pea_125
 ; ---------------------------------------------------------------------------
 
-loc_800907B:                            ; ...
+pea_124:                                ; ...
                 mov     eax, [ebp+var_5C]
                 mov     [ebp+var_54], eax
                 mov     eax, [ebp+var_58]
@@ -14934,24 +14979,24 @@ loc_800907B:                            ; ...
                 mov     [ebp+var_70], eax
                 mov     [ebp+var_6C], ecx
 
-loc_80090B1:                            ; ...
+pea_125:                                ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009112
+                jnz     pea_127
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jnz     loc_8009112
+                jnz     pea_127
                 mov     eax, [ebp+var_4C]
                 mov     ecx, [ebp+var_3C]
                 cmp     eax, ecx
-                jnz     loc_80090E8
+                jnz     pea_126
                 mov     eax, [ebp+var_50]
                 cmp     eax, 2
-                jnz     loc_80090E8
-                jmp     loc_8009112
+                jnz     pea_126
+                jmp     pea_127
 ; ---------------------------------------------------------------------------
 
-loc_80090E8:                            ; ...
+pea_126:                                ; ...
                 mov     eax, [ebp+var_58]
                 mov     [ebp+var_5C], eax
                 mov     eax, [ebp+var_70]
@@ -14965,21 +15010,21 @@ loc_80090E8:                            ; ...
                 mov     [ebp+var_70], eax
                 mov     [ebp+var_6C], ecx
 
-loc_8009112:                            ; ...
+pea_127:                                ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 40h
                 cmp     eax, 0
-                jz      loc_80091B3
+                jz      pea_130
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009179
+                jnz     pea_128
                 mov     eax, [ebp+var_4C]
                 mov     ecx, [ebp+var_40]
                 cmp     eax, ecx
-                jnz     loc_8009179
+                jnz     pea_128
                 mov     eax, [ebp+var_50]
                 cmp     eax, 2
-                jnz     loc_8009179
+                jnz     pea_128
                 mov     eax, [ebp+var_5C]
                 mov     [ebp+var_58], eax
                 mov     eax, [ebp+var_78]
@@ -14995,13 +15040,13 @@ loc_8009112:                            ; ...
                 mov     eax, 1
                 mov     [ebp+var_44], eax
 
-loc_8009179:                            ; ...
+pea_128:                                ; ...
                 mov     eax, [ebp+var_50]
                 cmp     eax, 3
-                jnz     loc_80091AE
+                jnz     pea_129
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_80091AE
+                jnz     pea_129
                 mov     eax, [ebp+var_58]
                 mov     [ebp+var_5C], eax
                 mov     eax, [ebp+var_70]
@@ -15013,48 +15058,48 @@ loc_8009179:                            ; ...
                 add     eax, 0FFFFFFFFh
                 mov     [ebp+var_44], eax
 
-loc_80091AE:                            ; ...
-                jmp     loc_80092B8
+pea_129:                                ; ...
+                jmp     pea_135
 ; ---------------------------------------------------------------------------
 
-loc_80091B3:                            ; ...
+pea_130:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 2
-                jnz     loc_80091F0
+                jnz     pea_132
                 mov     eax, [ebp+var_58]
                 cmp     eax, 4
-                jz      loc_80091F0
+                jz      pea_132
                 mov     eax, [ebp+var_C]
                 and     eax, 4
                 cmp     eax, 0
-                jz      loc_80091EB
+                jz      pea_131
                 mov     eax, [ebp+var_50]
                 cmp     eax, 3
-                jz      loc_80091EB
-                jmp     loc_80091F0
+                jz      pea_131
+                jmp     pea_132
 ; ---------------------------------------------------------------------------
 
-loc_80091EB:                            ; ...
-                jmp     loc_8009219
+pea_131:                                ; ...
+                jmp     pea_133
 ; ---------------------------------------------------------------------------
 
-loc_80091F0:                            ; ...
+pea_132:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 3
-                jz      loc_8009219
+                jz      pea_133
                 mov     eax, [ebp+var_44]
                 cmp     eax, 5
-                jz      loc_8009219
+                jz      pea_133
                 mov     eax, [ebp+var_44]
                 cmp     eax, 9
-                jz      loc_8009219
-                jmp     loc_8009242
+                jz      pea_133
+                jmp     pea_134
 ; ---------------------------------------------------------------------------
 
-loc_8009219:                            ; ...
+pea_133:                                ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009242
+                jnz     pea_134
                 mov     eax, [ebp+var_58]
                 mov     [ebp+var_5C], eax
                 mov     eax, [ebp+var_70]
@@ -15066,25 +15111,25 @@ loc_8009219:                            ; ...
                 add     eax, 0FFFFFFFFh
                 mov     [ebp+var_44], eax
 
-loc_8009242:                            ; ...
+pea_134:                                ; ...
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_80092B8
+                jnz     pea_135
                 mov     eax, [ebp+var_5C]
                 and     eax, 7
                 cmp     eax, 4
-                jz      loc_80092B8
+                jz      pea_135
                 mov     eax, [ebp+var_C]
                 and     eax, 4
                 cmp     eax, 0
-                jz      loc_80092B8
+                jz      pea_135
                 mov     eax, [ebp+var_4C]
                 mov     ecx, [ebp+var_40]
                 cmp     eax, ecx
-                jnz     loc_80092B8
+                jnz     pea_135
                 mov     eax, [ebp+var_50]
                 cmp     eax, 2
-                jnz     loc_80092B8
+                jnz     pea_135
                 mov     eax, [ebp+var_5C]
                 mov     [ebp+var_58], eax
                 mov     eax, [ebp+var_78]
@@ -15100,13 +15145,13 @@ loc_8009242:                            ; ...
                 mov     eax, 1
                 mov     [ebp+var_44], eax
 
-loc_80092B8:                            ; ...
+pea_135:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jnz     loc_8009306
+                jnz     pea_136
                 mov     eax, [ebp+var_58]
                 cmp     eax, 4
-                jnz     loc_8009306
+                jnz     pea_136
                 mov     eax, [ebp+var_58]
                 mov     [ebp+var_54], eax
                 mov     eax, [ebp+var_5C]
@@ -15126,37 +15171,37 @@ loc_80092B8:                            ; ...
                 mov     [ebp+var_78], eax
                 mov     [ebp+var_74], ecx
 
-loc_8009306:                            ; ...
+pea_136:                                ; ...
                 mov     eax, [ebp+var_58]
                 cmp     eax, 4
-                jz      loc_8009358
+                jz      pea_138
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jz      loc_8009353
+                jz      pea_137
                 mov     eax, [ebp+var_44]
                 cmp     eax, 2
-                jz      loc_8009353
+                jz      pea_137
                 mov     eax, [ebp+var_44]
                 cmp     eax, 4
-                jz      loc_8009353
+                jz      pea_137
                 mov     eax, [ebp+var_44]
                 cmp     eax, 8
-                jz      loc_8009353
+                jz      pea_137
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009353
-                jmp     loc_8009358
+                jz      pea_137
+                jmp     pea_138
 ; ---------------------------------------------------------------------------
 
-loc_8009353:                            ; ...
-                jmp     loc_800935D
+pea_137:                                ; ...
+                jmp     pea_139
 ; ---------------------------------------------------------------------------
 
-loc_8009358:                            ; ...
-                jmp     loc_8009DDC
+pea_138:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_800935D:                            ; ...
+pea_139:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 12h
                 mov     ecx, 2
@@ -15195,81 +15240,81 @@ loc_800935D:                            ; ...
                 mov     [eax], cl
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009618
+                jnz     pea_161
                 mov     eax, [ebp+var_5C]
                 and     eax, 7
                 cmp     eax, 4
-                jz      loc_8009618
+                jz      pea_161
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009411
+                jnz     pea_140
                 mov     eax, 5
                 mov     [ebp+var_C4], eax
                 mov     eax, 0
                 mov     [ebp+var_C0], eax
-                jmp     loc_8009586
+                jmp     pea_155
 ; ---------------------------------------------------------------------------
 
-loc_8009411:                            ; ...
+pea_140:                                ; ...
                 mov     eax, [ebp+var_5C]
                 and     eax, 7
                 mov     [ebp+var_C4], eax
                 mov     eax, [ebp+var_C4]
                 cmp     eax, 5
-                jz      loc_800947C
+                jz      pea_143
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 0
-                jnz     loc_800947C
+                jnz     pea_143
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_800947C
+                jnz     pea_143
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009458
-                jmp     loc_800947C
+                jz      pea_141
+                jmp     pea_143
 ; ---------------------------------------------------------------------------
 
-loc_8009458:                            ; ...
+pea_141:                                ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 3
                 cmp     eax, 0
-                jz      loc_800946C
-                jmp     loc_800947C
+                jz      pea_142
+                jmp     pea_143
 ; ---------------------------------------------------------------------------
 
-loc_800946C:                            ; ...
+pea_142:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_C0], eax
-                jmp     loc_8009586
+                jmp     pea_155
 ; ---------------------------------------------------------------------------
 
-loc_800947C:                            ; ...
+pea_143:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 2
                 cmp     ecx, 0
-                jz      loc_8009495
-                jmp     loc_800957B
+                jz      pea_144
+                jmp     pea_154
 ; ---------------------------------------------------------------------------
 
-loc_8009495:                            ; ...
+pea_144:                                ; ...
                 mov     eax, [ebp+arg_18]
                 add     eax, 184h
                 mov     ecx, [eax]
                 and     ecx, 400h
                 cmp     ecx, 0
-                jz      loc_80094F1
+                jz      pea_146
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_800955D
+                jnz     pea_152
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_80094CC
-                jmp     loc_800955D
+                jz      pea_145
+                jmp     pea_152
 ; ---------------------------------------------------------------------------
 
-loc_80094CC:                            ; ...
+pea_145:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 14h
                 push    eax
@@ -15278,71 +15323,71 @@ loc_80094CC:                            ; ...
                 mov     eax, [ebp+arg_0]
                 push    eax
                 call    is_disp8n
-                add     esp, 0Ch
+                add     esp, 12
                 cmp     eax, 0
-                jz      loc_800955D
-                jmp     loc_8009556
+                jz      pea_152
+                jmp     pea_151
 ; ---------------------------------------------------------------------------
 
-loc_80094F1:                            ; ...
+pea_146:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 1
                 cmp     ecx, 0
-                jnz     loc_800954C
+                jnz     pea_149
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 0FFFFFF80h
-                jl      loc_8009545
+                jl      pea_148
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 7Fh
-                jg      loc_8009545
+                jg      pea_148
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009545
+                jnz     pea_148
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009540
-                jmp     loc_8009545
+                jz      pea_147
+                jmp     pea_148
 ; ---------------------------------------------------------------------------
 
-loc_8009540:                            ; ...
-                jmp     loc_800954C
+pea_147:                                ; ...
+                jmp     pea_149
 ; ---------------------------------------------------------------------------
 
-loc_8009545:                            ; ...
+pea_148:                                ; ...
                 mov     eax, 0
-                jmp     short loc_8009551
+                jmp     short pea_150
 ; ---------------------------------------------------------------------------
 
-loc_800954C:                            ; ...
+pea_149:                                ; ...
                 mov     eax, 1
 
-loc_8009551:                            ; ...
-                jmp     loc_8009562
+pea_150:                                ; ...
+                jmp     pea_153
 ; ---------------------------------------------------------------------------
 
-loc_8009556:                            ; ...
+pea_151:                                ; ...
                 mov     eax, 1
-                jmp     short loc_8009562
+                jmp     short pea_153
 ; ---------------------------------------------------------------------------
 
-loc_800955D:                            ; ...
+pea_152:                                ; ...
                 mov     eax, 0
 
-loc_8009562:                            ; ...
+pea_153:                                ; ...
                 cmp     eax, 0
-                jz      loc_800957B
+                jz      pea_154
                 mov     eax, 1
                 mov     [ebp+var_C0], eax
-                jmp     loc_8009586
+                jmp     pea_155
 ; ---------------------------------------------------------------------------
 
-loc_800957B:                            ; ...
+pea_154:                                ; ...
                 mov     eax, 2
                 mov     [ebp+var_C0], eax
 
-loc_8009586:                            ; ...
+pea_155:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 0
@@ -15352,32 +15397,32 @@ loc_8009586:                            ; ...
                 mov     ecx, [ebp+var_5C]
                 cmp     ecx, 0FFFFFFFFh
                 mov     [ebp+var_C8], eax
-                jz      loc_80095C1
+                jz      pea_156
                 mov     eax, [ebp+var_C0]
                 cmp     eax, 2
-                jz      loc_80095C1
+                jz      pea_156
                 mov     eax, 0
-                jmp     short loc_80095C6
+                jmp     short pea_157
 ; ---------------------------------------------------------------------------
 
-loc_80095C1:                            ; ...
+pea_156:                                ; ...
                 mov     eax, 1
 
-loc_80095C6:                            ; ...
+pea_157:                                ; ...
                 cmp     eax, 0
-                jz      loc_80095D4
-                jmp     loc_80095DF
+                jz      pea_158
+                jmp     pea_159
 ; ---------------------------------------------------------------------------
 
-loc_80095D4:                            ; ...
+pea_158:                                ; ...
                 mov     eax, [ebp+var_C0]
-                jmp     loc_80095E4
+                jmp     pea_160
 ; ---------------------------------------------------------------------------
 
-loc_80095DF:                            ; ...
+pea_159:                                ; ...
                 mov     eax, 4
 
-loc_80095E4:                            ; ...
+pea_160:                                ; ...
                 mov     ecx, [ebp+var_C8]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_4]
@@ -15392,143 +15437,143 @@ loc_80095E4:                            ; ...
                 and     edx, 7
                 or      ecx, edx
                 mov     [eax], cl
-                jmp     loc_80098F5
+                jmp     pea_192
 ; ---------------------------------------------------------------------------
 
-loc_8009618:                            ; ...
+pea_161:                                ; ...
                 mov     eax, [ebp+var_58]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_800963C
+                jnz     pea_162
                 mov     eax, 4
                 mov     [ebp+var_D4], eax
                 mov     eax, 1
                 mov     [ebp+var_44], eax
-                jmp     loc_8009648
+                jmp     pea_163
 ; ---------------------------------------------------------------------------
 
-loc_800963C:                            ; ...
+pea_162:                                ; ...
                 mov     eax, [ebp+var_58]
                 and     eax, 7
                 mov     [ebp+var_D4], eax
 
-loc_8009648:                            ; ...
-                jmp     loc_8009697
+pea_163:                                ; ...
+                jmp     pea_169
 ; ---------------------------------------------------------------------------
 
-loc_800964D:                            ; ...
+pea_164:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_D0], eax
-                jmp     loc_80096B0
+                jmp     pea_170
 ; ---------------------------------------------------------------------------
 
-loc_800965D:                            ; ...
+pea_165:                                ; ...
                 mov     eax, 1
                 mov     [ebp+var_D0], eax
-                jmp     loc_80096B0
+                jmp     pea_170
 ; ---------------------------------------------------------------------------
 
-loc_800966D:                            ; ...
+pea_166:                                ; ...
                 mov     eax, 2
                 mov     [ebp+var_D0], eax
-                jmp     loc_80096B0
+                jmp     pea_170
 ; ---------------------------------------------------------------------------
 
-loc_800967D:                            ; ...
+pea_167:                                ; ...
                 mov     eax, 3
                 mov     [ebp+var_D0], eax
-                jmp     loc_80096B0
+                jmp     pea_170
 ; ---------------------------------------------------------------------------
 
-loc_800968D:                            ; ...
-                jmp     loc_8009DDC
+pea_168:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
-                jmp     loc_80096B0
+                jmp     pea_170
 ; ---------------------------------------------------------------------------
 
-loc_8009697:                            ; ...
+pea_169:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jz      short loc_800964D
+                jz      short pea_164
                 cmp     eax, 2
-                jz      short loc_800965D
+                jz      short pea_165
                 cmp     eax, 4
-                jz      short loc_800966D
+                jz      short pea_166
                 cmp     eax, 8
-                jz      short loc_800967D
-                jmp     short loc_800968D
+                jz      short pea_167
+                jmp     short pea_168
 ; ---------------------------------------------------------------------------
 
-loc_80096B0:                            ; ...
+pea_170:                                ; ...
                 mov     eax, [ebp+var_5C]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_80096D7
+                jnz     pea_171
                 mov     eax, 5
                 mov     [ebp+var_D8], eax
                 mov     eax, 0
                 mov     [ebp+var_CC], eax
-                jmp     loc_800984C
+                jmp     pea_186
 ; ---------------------------------------------------------------------------
 
-loc_80096D7:                            ; ...
+pea_171:                                ; ...
                 mov     eax, [ebp+var_5C]
                 and     eax, 7
                 mov     [ebp+var_D8], eax
                 mov     eax, [ebp+var_D8]
                 cmp     eax, 5
-                jz      loc_8009742
+                jz      pea_174
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 0
-                jnz     loc_8009742
+                jnz     pea_174
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009742
+                jnz     pea_174
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_800971E
-                jmp     loc_8009742
+                jz      pea_172
+                jmp     pea_174
 ; ---------------------------------------------------------------------------
 
-loc_800971E:                            ; ...
+pea_172:                                ; ...
                 mov     eax, [ebp+var_C]
                 and     eax, 3
                 cmp     eax, 0
-                jz      loc_8009732
-                jmp     loc_8009742
+                jz      pea_173
+                jmp     pea_174
 ; ---------------------------------------------------------------------------
 
-loc_8009732:                            ; ...
+pea_173:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_CC], eax
-                jmp     loc_800984C
+                jmp     pea_186
 ; ---------------------------------------------------------------------------
 
-loc_8009742:                            ; ...
+pea_174:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 2
                 cmp     ecx, 0
-                jz      loc_800975B
-                jmp     loc_8009841
+                jz      pea_175
+                jmp     pea_185
 ; ---------------------------------------------------------------------------
 
-loc_800975B:                            ; ...
+pea_175:                                ; ...
                 mov     eax, [ebp+arg_18]
                 add     eax, 184h
                 mov     ecx, [eax]
                 and     ecx, 400h
                 cmp     ecx, 0
-                jz      loc_80097B7
+                jz      pea_177
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009823
+                jnz     pea_183
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009792
-                jmp     loc_8009823
+                jz      pea_176
+                jmp     pea_183
 ; ---------------------------------------------------------------------------
 
-loc_8009792:                            ; ...
+pea_176:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 14h
                 push    eax
@@ -15537,71 +15582,71 @@ loc_8009792:                            ; ...
                 mov     eax, [ebp+arg_0]
                 push    eax
                 call    is_disp8n
-                add     esp, 0Ch
+                add     esp, 12
                 cmp     eax, 0
-                jz      loc_8009823
-                jmp     loc_800981C
+                jz      pea_183
+                jmp     pea_182
 ; ---------------------------------------------------------------------------
 
-loc_80097B7:                            ; ...
+pea_177:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 1
                 cmp     ecx, 0
-                jnz     loc_8009812
+                jnz     pea_180
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 0FFFFFF80h
-                jl      loc_800980B
+                jl      pea_179
                 mov     eax, [ebp+var_B4]
                 cmp     eax, 7Fh
-                jg      loc_800980B
+                jg      pea_179
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_800980B
+                jnz     pea_179
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009806
-                jmp     loc_800980B
+                jz      pea_178
+                jmp     pea_179
 ; ---------------------------------------------------------------------------
 
-loc_8009806:                            ; ...
-                jmp     loc_8009812
+pea_178:                                ; ...
+                jmp     pea_180
 ; ---------------------------------------------------------------------------
 
-loc_800980B:                            ; ...
+pea_179:                                ; ...
                 mov     eax, 0
-                jmp     short loc_8009817
+                jmp     short pea_181
 ; ---------------------------------------------------------------------------
 
-loc_8009812:                            ; ...
+pea_180:                                ; ...
                 mov     eax, 1
 
-loc_8009817:                            ; ...
-                jmp     loc_8009828
+pea_181:                                ; ...
+                jmp     pea_184
 ; ---------------------------------------------------------------------------
 
-loc_800981C:                            ; ...
+pea_182:                                ; ...
                 mov     eax, 1
-                jmp     short loc_8009828
+                jmp     short pea_184
 ; ---------------------------------------------------------------------------
 
-loc_8009823:                            ; ...
+pea_183:                                ; ...
                 mov     eax, 0
 
-loc_8009828:                            ; ...
+pea_184:                                ; ...
                 cmp     eax, 0
-                jz      loc_8009841
+                jz      pea_185
                 mov     eax, 1
                 mov     [ebp+var_CC], eax
-                jmp     loc_800984C
+                jmp     pea_186
 ; ---------------------------------------------------------------------------
 
-loc_8009841:                            ; ...
+pea_185:                                ; ...
                 mov     eax, 2
                 mov     [ebp+var_CC], eax
 
-loc_800984C:                            ; ...
+pea_186:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 1
@@ -15611,32 +15656,32 @@ loc_800984C:                            ; ...
                 mov     ecx, [ebp+var_5C]
                 cmp     ecx, 0FFFFFFFFh
                 mov     [ebp+var_DC], eax
-                jz      loc_8009887
+                jz      pea_187
                 mov     eax, [ebp+var_CC]
                 cmp     eax, 2
-                jz      loc_8009887
+                jz      pea_187
                 mov     eax, 0
-                jmp     short loc_800988C
+                jmp     short pea_188
 ; ---------------------------------------------------------------------------
 
-loc_8009887:                            ; ...
+pea_187:                                ; ...
                 mov     eax, 1
 
-loc_800988C:                            ; ...
+pea_188:                                ; ...
                 cmp     eax, 0
-                jz      loc_800989A
-                jmp     loc_80098A5
+                jz      pea_189
+                jmp     pea_190
 ; ---------------------------------------------------------------------------
 
-loc_800989A:                            ; ...
+pea_189:                                ; ...
                 mov     eax, [ebp+var_CC]
-                jmp     loc_80098AA
+                jmp     pea_191
 ; ---------------------------------------------------------------------------
 
-loc_80098A5:                            ; ...
+pea_190:                                ; ...
                 mov     eax, 4
 
-loc_80098AA:                            ; ...
+pea_191:                                ; ...
                 mov     ecx, [ebp+var_DC]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_4]
@@ -15660,11 +15705,11 @@ loc_80098AA:                            ; ...
                 or      ecx, edx
                 mov     [eax], cl
 
-loc_80098F5:                            ; ...
-                jmp     loc_8009D9F
+pea_192:                                ; ...
+                jmp     pea_238
 ; ---------------------------------------------------------------------------
 
-loc_80098FA:                            ; ...
+pea_193:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 28h
                 mov     ecx, [eax]
@@ -15678,91 +15723,91 @@ loc_80098FA:                            ; ...
                 mov     [ebp+var_E6], cx
                 mov     eax, [ebp+var_8]
                 cmp     eax, 40h
-                jnz     loc_800992F
-                jmp     loc_8009DDC
+                jnz     pea_194
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_800992F:                            ; ...
+pea_194:                                ; ...
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009970
+                jz      pea_195
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0Ah
-                jz      loc_8009970
+                jz      pea_195
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0Ch
-                jz      loc_8009970
+                jz      pea_195
                 mov     eax, [ebp+var_40]
                 cmp     eax, 7Ch
-                jz      loc_8009970
+                jz      pea_195
                 mov     eax, [ebp+var_40]
                 cmp     eax, 22h
-                jz      loc_8009970
-                jmp     loc_80099B6
+                jz      pea_195
+                jmp     pea_197
 ; ---------------------------------------------------------------------------
 
-loc_8009970:                            ; ...
+pea_195:                                ; ...
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_80099B1
+                jz      pea_196
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0Ah
-                jz      loc_80099B1
+                jz      pea_196
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0Ch
-                jz      loc_80099B1
+                jz      pea_196
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 7Ch
-                jz      loc_80099B1
+                jz      pea_196
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 22h
-                jz      loc_80099B1
-                jmp     loc_80099B6
+                jz      pea_196
+                jmp     pea_197
 ; ---------------------------------------------------------------------------
 
-loc_80099B1:                            ; ...
-                jmp     loc_80099BB
+pea_196:                                ; ...
+                jmp     pea_198
 ; ---------------------------------------------------------------------------
 
-loc_80099B6:                            ; ...
-                jmp     loc_8009DDC
+pea_197:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80099BB:                            ; ...
+pea_198:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 20h
-                jz      loc_80099E2
+                jz      pea_199
                 mov     eax, [ebp+arg_0]
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 40h
-                jz      loc_80099E2
-                jmp     loc_80099E7
+                jz      pea_199
+                jmp     pea_200
 ; ---------------------------------------------------------------------------
 
-loc_80099E2:                            ; ...
-                jmp     loc_8009DDC
+pea_199:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_80099E7:                            ; ...
+pea_200:                                ; ...
                 mov     eax, [ebp+var_44]
                 cmp     eax, 1
-                jz      loc_8009A04
+                jz      pea_201
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009A04
-                jmp     loc_8009DDC
+                jz      pea_201
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009A04:                            ; ...
+pea_201:                                ; ...
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009A34
+                jnz     pea_202
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009A34
+                jz      pea_202
                 mov     eax, [ebp+var_40]
                 mov     [ebp+var_EC], eax
                 mov     eax, [ebp+var_3C]
@@ -15770,20 +15815,20 @@ loc_8009A04:                            ; ...
                 mov     eax, [ebp+var_EC]
                 mov     [ebp+var_3C], eax
 
-loc_8009A34:                            ; ...
+pea_202:                                ; ...
                 mov     eax, [ebp+var_40]
                 cmp     eax, 7Ch
-                jz      loc_8009A51
+                jz      pea_203
                 mov     eax, [ebp+var_40]
                 cmp     eax, 22h
-                jz      loc_8009A51
-                jmp     loc_8009A75
+                jz      pea_203
+                jmp     pea_204
 ; ---------------------------------------------------------------------------
 
-loc_8009A51:                            ; ...
+pea_203:                                ; ...
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009A75
+                jz      pea_204
                 mov     eax, [ebp+var_40]
                 mov     [ebp+var_F0], eax
                 mov     eax, [ebp+var_3C]
@@ -15791,205 +15836,205 @@ loc_8009A51:                            ; ...
                 mov     eax, [ebp+var_F0]
                 mov     [ebp+var_3C], eax
 
-loc_8009A75:                            ; ...
+pea_204:                                ; ...
                 mov     eax, [ebp+var_40]
                 mov     ecx, [ebp+var_3C]
                 cmp     eax, ecx
-                jnz     loc_8009A88
-                jmp     loc_8009DDC
+                jnz     pea_205
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009A88:                            ; ...
+pea_205:                                ; ...
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009ADA
+                jz      pea_207
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009ADA
+                jz      pea_207
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0Ah
-                jz      loc_8009AD5
+                jz      pea_206
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0Ch
-                jz      loc_8009AD5
+                jz      pea_206
                 mov     eax, [ebp+var_40]
                 cmp     eax, 7Ch
-                jz      loc_8009AD5
+                jz      pea_206
                 mov     eax, [ebp+var_40]
                 cmp     eax, 22h
-                jz      loc_8009AD5
-                jmp     loc_8009ADA
+                jz      pea_206
+                jmp     pea_207
 ; ---------------------------------------------------------------------------
 
-loc_8009AD5:                            ; ...
-                jmp     loc_8009DDC
+pea_206:                                ; ...
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009ADA:                            ; ...
+pea_207:                                ; ...
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009AEB
-                jmp     loc_8009DDC
+                jnz     pea_208
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009AEB:                            ; ...
+pea_208:                                ; ...
                 mov     eax, 0FFFFFFFFh
                 mov     [ebp+var_E4], eax
                 mov     eax, [ebp+var_3C]
                 cmp     eax, 0FFFFFFFFh
-                jz      loc_8009B7C
+                jz      pea_215
                 mov     eax, [ebp+var_3C]
                 shl     eax, 8
                 mov     ecx, [ebp+var_40]
                 add     eax, ecx
-                jmp     loc_8009B57
+                jmp     pea_213
 ; ---------------------------------------------------------------------------
 
-loc_8009B12:                            ; ...
+pea_209:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009B77
+                jmp     pea_214
 ; ---------------------------------------------------------------------------
 
-loc_8009B22:                            ; ...
+pea_210:                                ; ...
                 mov     eax, 1
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009B77
+                jmp     pea_214
 ; ---------------------------------------------------------------------------
 
-loc_8009B32:                            ; ...
+pea_211:                                ; ...
                 mov     eax, 2
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009B77
+                jmp     pea_214
 ; ---------------------------------------------------------------------------
 
-loc_8009B42:                            ; ...
+pea_212:                                ; ...
                 mov     eax, 3
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009B77
+                jmp     pea_214
 ; ---------------------------------------------------------------------------
-                jmp     loc_8009B77
+                jmp     pea_214
 ; ---------------------------------------------------------------------------
 
-loc_8009B57:                            ; ...
+pea_213:                                ; ...
                 cmp     eax, 220Ah
-                jz      short loc_8009B42
+                jz      short pea_212
                 cmp     eax, 220Ch
-                jz      short loc_8009B22
+                jz      short pea_210
                 cmp     eax, 7C0Ah
-                jz      short loc_8009B32
+                jz      short pea_211
                 cmp     eax, 7C0Ch
-                jz      short loc_8009B12
+                jz      short pea_209
 
-loc_8009B77:                            ; ...
-                jmp     loc_8009BDD
+pea_214:                                ; ...
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
 
-loc_8009B7C:                            ; ...
-                jmp     loc_8009BC6
+pea_215:                                ; ...
+                jmp     pea_220
 ; ---------------------------------------------------------------------------
 
-loc_8009B81:                            ; ...
+pea_216:                                ; ...
                 mov     eax, 4
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009BDD
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
 
-loc_8009B91:                            ; ...
+pea_217:                                ; ...
                 mov     eax, 5
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009BDD
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
 
-loc_8009BA1:                            ; ...
+pea_218:                                ; ...
                 mov     eax, 6
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009BDD
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
 
-loc_8009BB1:                            ; ...
+pea_219:                                ; ...
                 mov     eax, 7
                 mov     [ebp+var_E4], eax
-                jmp     loc_8009BDD
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
-                jmp     loc_8009BDD
+                jmp     pea_221
 ; ---------------------------------------------------------------------------
 
-loc_8009BC6:                            ; ...
+pea_220:                                ; ...
                 mov     eax, [ebp+var_40]
                 cmp     eax, 0Ah
-                jz      short loc_8009BA1
+                jz      short pea_218
                 cmp     eax, 0Ch
-                jz      short loc_8009BB1
+                jz      short pea_219
                 cmp     eax, 22h
-                jz      short loc_8009B91
+                jz      short pea_217
                 cmp     eax, 7Ch
-                jz      short loc_8009B81
+                jz      short pea_216
 
-loc_8009BDD:                            ; ...
+pea_221:                                ; ...
                 mov     eax, [ebp+var_E4]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009BF1
-                jmp     loc_8009DDC
+                jnz     pea_222
+                jmp     pea_239
 ; ---------------------------------------------------------------------------
 
-loc_8009BF1:                            ; ...
+pea_222:                                ; ...
                 movsx   eax, [ebp+var_E6]
                 cmp     eax, 0
-                jnz     loc_8009C51
+                jnz     pea_225
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009C51
+                jnz     pea_225
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009C1E
-                jmp     loc_8009C51
+                jz      pea_223
+                jmp     pea_225
 ; ---------------------------------------------------------------------------
 
-loc_8009C1E:                            ; ...
+pea_223:                                ; ...
                 mov     eax, [ebp+var_E4]
                 cmp     eax, 6
-                jz      loc_8009C51
+                jz      pea_225
                 mov     eax, [ebp+var_C]
                 and     eax, 3
                 cmp     eax, 0
-                jz      loc_8009C41
-                jmp     loc_8009C51
+                jz      pea_224
+                jmp     pea_225
 ; ---------------------------------------------------------------------------
 
-loc_8009C41:                            ; ...
+pea_224:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_E0], eax
-                jmp     loc_8009D5D
+                jmp     pea_237
 ; ---------------------------------------------------------------------------
 
-loc_8009C51:                            ; ...
+pea_225:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 2
                 cmp     ecx, 0
-                jz      loc_8009C6A
-                jmp     loc_8009D52
+                jz      pea_226
+                jmp     pea_236
 ; ---------------------------------------------------------------------------
 
-loc_8009C6A:                            ; ...
+pea_226:                                ; ...
                 mov     eax, [ebp+arg_18]
                 add     eax, 184h
                 mov     ecx, [eax]
                 and     ecx, 400h
                 cmp     ecx, 0
-                jz      loc_8009CC6
+                jz      pea_228
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009D34
+                jnz     pea_234
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009CA1
-                jmp     loc_8009D34
+                jz      pea_227
+                jmp     pea_234
 ; ---------------------------------------------------------------------------
 
-loc_8009CA1:                            ; ...
+pea_227:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 14h
                 push    eax
@@ -15998,71 +16043,71 @@ loc_8009CA1:                            ; ...
                 mov     eax, [ebp+arg_0]
                 push    eax
                 call    is_disp8n
-                add     esp, 0Ch
+                add     esp, 12
                 cmp     eax, 0
-                jz      loc_8009D34
-                jmp     loc_8009D2D
+                jz      pea_234
+                jmp     pea_233
 ; ---------------------------------------------------------------------------
 
-loc_8009CC6:                            ; ...
+pea_228:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 34h
                 mov     ecx, [eax]
                 and     ecx, 1
                 cmp     ecx, 0
-                jnz     loc_8009D23
+                jnz     pea_231
                 movsx   eax, [ebp+var_E6]
                 cmp     eax, 0FFFFFF80h
-                jl      loc_8009D1C
+                jl      pea_230
                 movsx   eax, [ebp+var_E6]
                 cmp     eax, 7Fh
-                jg      loc_8009D1C
+                jg      pea_230
                 mov     eax, [ebp+var_48]
                 cmp     eax, 0FFFFFFFFh
-                jnz     loc_8009D1C
+                jnz     pea_230
                 mov     eax, [ebp+var_4]
                 cmp     eax, 0
-                jz      loc_8009D17
-                jmp     loc_8009D1C
+                jz      pea_229
+                jmp     pea_230
 ; ---------------------------------------------------------------------------
 
-loc_8009D17:                            ; ...
-                jmp     loc_8009D23
+pea_229:                                ; ...
+                jmp     pea_231
 ; ---------------------------------------------------------------------------
 
-loc_8009D1C:                            ; ...
+pea_230:                                ; ...
                 mov     eax, 0
-                jmp     short loc_8009D28
+                jmp     short pea_232
 ; ---------------------------------------------------------------------------
 
-loc_8009D23:                            ; ...
+pea_231:                                ; ...
                 mov     eax, 1
 
-loc_8009D28:                            ; ...
-                jmp     loc_8009D39
+pea_232:                                ; ...
+                jmp     pea_235
 ; ---------------------------------------------------------------------------
 
-loc_8009D2D:                            ; ...
+pea_233:                                ; ...
                 mov     eax, 1
-                jmp     short loc_8009D39
+                jmp     short pea_235
 ; ---------------------------------------------------------------------------
 
-loc_8009D34:                            ; ...
+pea_234:                                ; ...
                 mov     eax, 0
 
-loc_8009D39:                            ; ...
+pea_235:                                ; ...
                 cmp     eax, 0
-                jz      loc_8009D52
+                jz      pea_236
                 mov     eax, 1
                 mov     [ebp+var_E0], eax
-                jmp     loc_8009D5D
+                jmp     pea_237
 ; ---------------------------------------------------------------------------
 
-loc_8009D52:                            ; ...
+pea_236:                                ; ...
                 mov     eax, 2
                 mov     [ebp+var_E0], eax
 
-loc_8009D5D:                            ; ...
+pea_237:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 4
                 mov     ecx, 0
@@ -16084,7 +16129,7 @@ loc_8009D5D:                            ; ...
                 or      ecx, edx
                 mov     [eax], cl
 
-loc_8009D9F:                            ; ...
+pea_238:                                ; ...
                 mov     eax, [ebp+arg_4]
                 add     eax, 0Ch
                 mov     ecx, [ebp+arg_4]
@@ -16102,16 +16147,16 @@ loc_8009D9F:                            ; ...
                 mov     [ebp+var_F8], eax
                 mov     eax, [ebp+var_F8]
                 mov     eax, [eax]
-                jmp     locret_8009DE8
+                jmp     pea_240
 ; ---------------------------------------------------------------------------
 
-loc_8009DDC:                            ; ...
+pea_239:                                ; ...
                 mov     eax, [ebp+arg_4]
                 mov     ecx, 0
                 mov     [eax], ecx
                 mov     eax, ecx
 
-locret_8009DE8:                         ; ...
+pea_240:                                ; ...
                 leave
                 retn
 endp            process_ea
@@ -16146,114 +16191,114 @@ arg_4           = dword ptr  0Ch
                 mov     eax, 0
                 setz    al
                 cmp     eax, 0
-                jz      loc_8009E10
-                jmp     loc_8009E1A
+                jz      adsp_1
+                jmp     adsp_2
 ; ---------------------------------------------------------------------------
 
-loc_8009E10:                            ; ...
+adsp_1:                                 ; ...
                 mov     eax, 30h
-                jmp     loc_8009E1F
+                jmp     adsp_3
 ; ---------------------------------------------------------------------------
 
-loc_8009E1A:                            ; ...
+adsp_2:                                 ; ...
                 mov     eax, 60h
 
-loc_8009E1F:                            ; ...
+adsp_3:                                 ; ...
                 mov     [ebp+var_8], eax
                 mov     eax, [ebp+arg_0]
                 add     eax, 4
                 add     eax, 14h
-                jmp     loc_8009E9C
+                jmp     adsp_12
 ; ---------------------------------------------------------------------------
 
-loc_8009E30:                            ; ...
+adsp_4:                                 ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 10h
                 mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E3E:                            ; ...
+adsp_5:                                 ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 20h
                 mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E4C:                            ; ...
+adsp_6:                                 ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 40h
                 mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E5A:                            ; ...
+adsp_7:                                 ; ...
                 mov     eax, [ebp+arg_4]
                 cmp     eax, 20h
                 mov     eax, 0
                 setz    al
                 cmp     eax, 0
-                jz      loc_8009E76
-                jmp     loc_8009E80
+                jz      adsp_8
+                jmp     adsp_9
 ; ---------------------------------------------------------------------------
 
-loc_8009E76:                            ; ...
+adsp_8:                                 ; ...
                 mov     eax, 20h
-                jmp     loc_8009E85
+                jmp     adsp_10
 ; ---------------------------------------------------------------------------
 
-loc_8009E80:                            ; ...
+adsp_9:                                 ; ...
                 mov     eax, 10h
 
-loc_8009E85:                            ; ...
+adsp_10:                                ; ...
                 mov     ecx, [ebp+var_8]
                 and     ecx, eax
                 mov     [ebp+var_8], ecx
-                jmp     loc_8009EC0
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E92:                            ; ...
-                jmp     loc_8009EC0
+adsp_11:                                ; ...
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
-                jmp     loc_8009EC0
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E9C:                            ; ...
+adsp_12:                                ; ...
                 mov     ecx, [eax]
                 cmp     ecx, 0F1h
-                jz      short loc_8009E30
+                jz      short adsp_4
                 cmp     ecx, 0F2h
-                jz      short loc_8009E3E
+                jz      short adsp_5
                 cmp     ecx, 0F3h
-                jz      short loc_8009E4C
+                jz      short adsp_6
                 cmp     ecx, 0F4h
-                jz      short loc_8009E5A
-                jmp     short loc_8009E92
+                jz      short adsp_7
+                jmp     short adsp_11
 ; ---------------------------------------------------------------------------
 
-loc_8009EC0:                            ; ...
+adsp_13:                                ; ...
                 mov     eax, 0
                 mov     [ebp+var_4], eax
 
-loc_8009EC8:                            ; ...
+adsp_14:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 28h
                 mov     ecx, [ebp+var_4]
                 mov     edx, [eax]
                 cmp     ecx, edx
-                jge     loc_800A1FF
-                jmp     loc_8009EEB
+                jge     adsp_51
+                jmp     adsp_16
 ; ---------------------------------------------------------------------------
 
-loc_8009EE0:                            ; ...
+adsp_15:                                ; ...
                 mov     eax, [ebp+var_4]
                 mov     ecx, eax
                 inc     eax
                 mov     [ebp+var_4], eax
-                jmp     short loc_8009EC8
+                jmp     short adsp_14
 ; ---------------------------------------------------------------------------
 
-loc_8009EEB:                            ; ...
+adsp_16:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16271,7 +16316,7 @@ loc_8009EEB:                            ; ...
                 call    is_class
                 add     esp, 10h
                 cmp     eax, 0
-                jz      loc_800A1FA
+                jz      adsp_50
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16283,19 +16328,19 @@ loc_8009EEB:                            ; ...
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      loc_8009F49
-                jmp     loc_8009F5E
+                jz      adsp_17
+                jmp     adsp_18
 ; ---------------------------------------------------------------------------
 
-loc_8009F49:                            ; ...
+adsp_17:                                ; ...
                 mov     eax, 0
                 mov     ecx, 0
                 mov     [ebp+var_18], eax
                 mov     [ebp+var_14], ecx
-                jmp     loc_8009F88
+                jmp     adsp_19
 ; ---------------------------------------------------------------------------
 
-loc_8009F5E:                            ; ...
+adsp_18:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16312,7 +16357,7 @@ loc_8009F5E:                            ; ...
                 mov     [ebp+var_18], ecx
                 mov     [ebp+var_14], edx
 
-loc_8009F88:                            ; ...
+adsp_19:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16324,19 +16369,19 @@ loc_8009F88:                            ; ...
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      loc_8009FB2
-                jmp     loc_8009FC7
+                jz      adsp_20
+                jmp     adsp_21
 ; ---------------------------------------------------------------------------
 
-loc_8009FB2:                            ; ...
+adsp_20:                                ; ...
                 mov     eax, 0
                 mov     ecx, 0
                 mov     [ebp+var_20], eax
                 mov     [ebp+var_1C], ecx
-                jmp     loc_8009FF1
+                jmp     adsp_22
 ; ---------------------------------------------------------------------------
 
-loc_8009FC7:                            ; ...
+adsp_21:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16353,7 +16398,7 @@ loc_8009FC7:                            ; ...
                 mov     [ebp+var_20], ecx
                 mov     [ebp+var_1C], edx
 
-loc_8009FF1:                            ; ...
+adsp_22:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16362,37 +16407,37 @@ loc_8009FF1:                            ; ...
                 add     eax, 14h
                 mov     ecx, [eax]
                 cmp     ecx, 0
-                jnz     loc_800A01D
+                jnz     adsp_23
                 mov     eax, 0
                 mov     ecx, 0
                 mov     [ebp+var_18], eax
                 mov     [ebp+var_14], ecx
 
-loc_800A01D:                            ; ...
+adsp_23:                                ; ...
                 mov     eax, [ebp+var_14]
                 cmp     eax, 0
-                jnz     loc_800A035
+                jnz     adsp_24
                 mov     eax, [ebp+var_18]
                 cmp     eax, 0
-                jz      loc_800A03A
+                jz      adsp_25
 
-loc_800A035:                            ; ...
-                jmp     loc_800A0BC
+adsp_24:                                ; ...
+                jmp     adsp_32
 ; ---------------------------------------------------------------------------
 
-loc_800A03A:                            ; ...
+adsp_25:                                ; ...
                 mov     eax, [ebp+var_1C]
                 cmp     eax, 0
-                jnz     loc_800A052
+                jnz     adsp_26
                 mov     eax, [ebp+var_20]
                 cmp     eax, 0
-                jz      loc_800A057
+                jz      adsp_27
 
-loc_800A052:                            ; ...
-                jmp     loc_800A0BC
+adsp_26:                                ; ...
+                jmp     adsp_32
 ; ---------------------------------------------------------------------------
 
-loc_800A057:                            ; ...
+adsp_27:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16403,38 +16448,38 @@ loc_800A057:                            ; ...
                 mov     [ebp+var_24], ecx
                 mov     eax, [ebp+arg_4]
                 cmp     eax, 40h
-                jz      loc_800A08A
+                jz      adsp_28
                 mov     eax, [ebp+var_24]
                 cmp     eax, 8
-                jle     loc_800A08A
-                jmp     loc_800A0AC
+                jle     adsp_28
+                jmp     adsp_30
 ; ---------------------------------------------------------------------------
 
-loc_800A08A:                            ; ...
+adsp_28:                                ; ...
                 mov     eax, [ebp+arg_4]
                 cmp     eax, 40h
-                jnz     loc_800A0A7
+                jnz     adsp_29
                 mov     eax, [ebp+var_24]
                 cmp     eax, 10h
-                jnz     loc_800A0A7
-                jmp     loc_800A0AC
+                jnz     adsp_29
+                jmp     adsp_30
 ; ---------------------------------------------------------------------------
 
-loc_800A0A7:                            ; ...
-                jmp     loc_800A0B7
+adsp_29:                                ; ...
+                jmp     adsp_31
 ; ---------------------------------------------------------------------------
 
-loc_800A0AC:                            ; ...
+adsp_30:                                ; ...
                 mov     eax, [ebp+var_8]
                 mov     ecx, [ebp+var_24]
                 and     eax, ecx
                 mov     [ebp+var_8], eax
 
-loc_800A0B7:                            ; ...
-                jmp     loc_800A1FA
+adsp_31:                                ; ...
+                jmp     adsp_50
 ; ---------------------------------------------------------------------------
 
-loc_800A0BC:                            ; ...
+adsp_32:                                ; ...
                 mov     eax, [ebp+var_20]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_1C]
@@ -16442,20 +16487,20 @@ loc_800A0BC:                            ; ...
                 and     eax, 105h
                 and     ecx, 2
                 cmp     ecx, 0
-                jnz     loc_800A0E3
+                jnz     adsp_33
                 cmp     eax, 0
-                jz      loc_800A0E8
+                jz      adsp_34
 
-loc_800A0E3:                            ; ...
-                jmp     loc_800A0F1
+adsp_33:                                ; ...
+                jmp     adsp_35
 ; ---------------------------------------------------------------------------
 
-loc_800A0E8:                            ; ...
+adsp_34:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 10h
                 mov     [ebp+var_8], eax
 
-loc_800A0F1:                            ; ...
+adsp_35:                                ; ...
                 mov     eax, [ebp+var_20]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_1C]
@@ -16463,20 +16508,20 @@ loc_800A0F1:                            ; ...
                 and     eax, 105h
                 and     ecx, 4
                 cmp     ecx, 0
-                jnz     loc_800A118
+                jnz     adsp_36
                 cmp     eax, 0
-                jz      loc_800A11D
+                jz      adsp_37
 
-loc_800A118:                            ; ...
-                jmp     loc_800A126
+adsp_36:                                ; ...
+                jmp     adsp_38
 ; ---------------------------------------------------------------------------
 
-loc_800A11D:                            ; ...
+adsp_37:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 20h
                 mov     [ebp+var_8], eax
 
-loc_800A126:                            ; ...
+adsp_38:                                ; ...
                 mov     eax, [ebp+var_20]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_1C]
@@ -16484,20 +16529,20 @@ loc_800A126:                            ; ...
                 and     eax, 105h
                 and     ecx, 8
                 cmp     ecx, 0
-                jnz     loc_800A14D
+                jnz     adsp_39
                 cmp     eax, 0
-                jz      loc_800A152
+                jz      adsp_40
 
-loc_800A14D:                            ; ...
-                jmp     loc_800A15B
+adsp_39:                                ; ...
+                jmp     adsp_41
 ; ---------------------------------------------------------------------------
 
-loc_800A152:                            ; ...
+adsp_40:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 40h
                 mov     [ebp+var_8], eax
 
-loc_800A15B:                            ; ...
+adsp_41:                                ; ...
                 mov     eax, [ebp+var_18]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_14]
@@ -16505,20 +16550,20 @@ loc_800A15B:                            ; ...
                 and     eax, 105h
                 and     ecx, 2
                 cmp     ecx, 0
-                jnz     loc_800A182
+                jnz     adsp_42
                 cmp     eax, 0
-                jz      loc_800A187
+                jz      adsp_43
 
-loc_800A182:                            ; ...
-                jmp     loc_800A190
+adsp_42:                                ; ...
+                jmp     adsp_44
 ; ---------------------------------------------------------------------------
 
-loc_800A187:                            ; ...
+adsp_43:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 10h
                 mov     [ebp+var_8], eax
 
-loc_800A190:                            ; ...
+adsp_44:                                ; ...
                 mov     eax, [ebp+var_18]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_14]
@@ -16526,20 +16571,20 @@ loc_800A190:                            ; ...
                 and     eax, 105h
                 and     ecx, 4
                 cmp     ecx, 0
-                jnz     loc_800A1B7
+                jnz     adsp_45
                 cmp     eax, 0
-                jz      loc_800A1BC
+                jz      adsp_46
 
-loc_800A1B7:                            ; ...
-                jmp     loc_800A1C5
+adsp_45:                                ; ...
+                jmp     adsp_47
 ; ---------------------------------------------------------------------------
 
-loc_800A1BC:                            ; ...
+adsp_46:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 20h
                 mov     [ebp+var_8], eax
 
-loc_800A1C5:                            ; ...
+adsp_47:                                ; ...
                 mov     eax, [ebp+var_18]
                 xor     eax, 0FFFFFFFFh
                 mov     ecx, [ebp+var_14]
@@ -16547,59 +16592,59 @@ loc_800A1C5:                            ; ...
                 and     eax, 105h
                 and     ecx, 8
                 cmp     ecx, 0
-                jnz     loc_800A1EC
+                jnz     adsp_48
                 cmp     eax, 0
-                jz      loc_800A1F1
+                jz      adsp_49
 
-loc_800A1EC:                            ; ...
-                jmp     loc_800A1FA
+adsp_48:                                ; ...
+                jmp     adsp_50
 ; ---------------------------------------------------------------------------
 
-loc_800A1F1:                            ; ...
+adsp_49:                                ; ...
                 mov     eax, [ebp+var_8]
                 and     eax, 40h
                 mov     [ebp+var_8], eax
 
-loc_800A1FA:                            ; ...
-                jmp     loc_8009EE0
+adsp_50:                                ; ...
+                jmp     adsp_15
 ; ---------------------------------------------------------------------------
 
-loc_800A1FF:                            ; ...
+adsp_51:                                ; ...
                 mov     eax, [ebp+var_8]
                 mov     ecx, [ebp+arg_4]
                 and     eax, ecx
                 cmp     eax, 0
-                jz      loc_800A220
+                jz      adsp_52
                 mov     eax, [ebp+arg_0]
                 add     eax, 2Ch
                 mov     ecx, [ebp+arg_4]
                 mov     [eax], ecx
-                jmp     loc_800A2F2
+                jmp     adsp_63
 ; ---------------------------------------------------------------------------
 
-loc_800A220:                            ; ...
+adsp_52:                                ; ...
                 mov     eax, [ebp+arg_4]
                 cmp     eax, 20h
                 mov     eax, 0
                 setz    al
                 cmp     eax, 0
-                jz      loc_800A23C
-                jmp     loc_800A246
+                jz      adsp_53
+                jmp     adsp_54
 ; ---------------------------------------------------------------------------
 
-loc_800A23C:                            ; ...
+adsp_53:                                ; ...
                 mov     eax, 20h
-                jmp     loc_800A24B
+                jmp     adsp_55
 ; ---------------------------------------------------------------------------
 
-loc_800A246:                            ; ...
+adsp_54:                                ; ...
                 mov     eax, 10h
 
-loc_800A24B:                            ; ...
+adsp_55:                                ; ...
                 mov     ecx, [ebp+var_8]
                 and     ecx, eax
                 cmp     ecx, 0
-                jz      loc_800A2D3
+                jz      adsp_62
                 mov     eax, [ebp+arg_0]
                 add     eax, 4
                 add     eax, 14h
@@ -16609,19 +16654,19 @@ loc_800A24B:                            ; ...
                 setz    cl
                 mov     [ebp+var_28], eax
                 cmp     ecx, 0
-                jz      loc_800A281
-                jmp     loc_800A28B
+                jz      adsp_56
+                jmp     adsp_57
 ; ---------------------------------------------------------------------------
 
-loc_800A281:                            ; ...
+adsp_56:                                ; ...
                 mov     eax, 0F2h
-                jmp     loc_800A290
+                jmp     adsp_58
 ; ---------------------------------------------------------------------------
 
-loc_800A28B:                            ; ...
+adsp_57:                                ; ...
                 mov     eax, 0F1h
 
-loc_800A290:                            ; ...
+adsp_58:                                ; ...
                 mov     ecx, [ebp+var_28]
                 mov     [ecx], eax
                 mov     eax, [ebp+arg_0]
@@ -16632,25 +16677,25 @@ loc_800A290:                            ; ...
                 setz    cl
                 mov     [ebp+var_2C], eax
                 cmp     ecx, 0
-                jz      loc_800A2BA
-                jmp     loc_800A2C4
+                jz      adsp_59
+                jmp     adsp_60
 ; ---------------------------------------------------------------------------
 
-loc_800A2BA:                            ; ...
+adsp_59:                                ; ...
                 mov     eax, 20h
-                jmp     loc_800A2C9
+                jmp     adsp_61
 ; ---------------------------------------------------------------------------
 
-loc_800A2C4:                            ; ...
+adsp_60:                                ; ...
                 mov     eax, 10h
 
-loc_800A2C9:                            ; ...
+adsp_61:                                ; ...
                 mov     ecx, [ebp+var_2C]
                 mov     [ecx], eax
-                jmp     loc_800A2F2
+                jmp     adsp_63
 ; ---------------------------------------------------------------------------
 
-loc_800A2D3:                            ; ...
+adsp_62:                                ; ...
                 mov     eax, offset L_110 ; "impossible combination of address sizes"
                 push    eax
                 mov     eax, 3
@@ -16662,7 +16707,7 @@ loc_800A2D3:                            ; ...
                 mov     ecx, [ebp+arg_4]
                 mov     [eax], ecx
 
-loc_800A2F2:                            ; ...
+adsp_63:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 2Ch
                 mov     ecx, [eax]
@@ -16670,42 +16715,42 @@ loc_800A2F2:                            ; ...
                 mov     eax, 0
                 setz    al
                 cmp     eax, 0
-                jz      loc_800A313
-                jmp     loc_800A31D
+                jz      adsp_64
+                jmp     adsp_65
 ; ---------------------------------------------------------------------------
 
-loc_800A313:                            ; ...
+adsp_64:                                ; ...
                 mov     eax, 20h
-                jmp     loc_800A322
+                jmp     adsp_66
 ; ---------------------------------------------------------------------------
 
-loc_800A31D:                            ; ...
+adsp_65:                                ; ...
                 mov     eax, 10h
 
-loc_800A322:                            ; ...
+adsp_66:                                ; ...
                 mov     [ebp+var_C], eax
                 mov     eax, 0
                 mov     [ebp+var_4], eax
 
-loc_800A32D:                            ; ...
+adsp_67:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 28h
                 mov     ecx, [ebp+var_4]
                 mov     edx, [eax]
                 cmp     ecx, edx
-                jge     locret_800A408
-                jmp     loc_800A350
+                jge     adsp_76
+                jmp     adsp_69
 ; ---------------------------------------------------------------------------
 
-loc_800A345:                            ; ...
+adsp_68:                                ; ...
                 mov     eax, [ebp+var_4]
                 mov     ecx, eax
                 inc     eax
                 mov     [ebp+var_4], eax
-                jmp     short loc_800A32D
+                jmp     short adsp_67
 ; ---------------------------------------------------------------------------
 
-loc_800A350:                            ; ...
+adsp_69:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16719,15 +16764,15 @@ loc_800A350:                            ; ...
                 and     ecx, 4000Ch
                 mov     eax, 0
                 cmp     eax, 0
-                jnz     loc_800A388
+                jnz     adsp_70
                 cmp     ecx, 0
-                jz      loc_800A38D
+                jz      adsp_71
 
-loc_800A388:                            ; ...
-                jmp     loc_800A403
+adsp_70:                                ; ...
+                jmp     adsp_75
 ; ---------------------------------------------------------------------------
 
-loc_800A38D:                            ; ...
+adsp_71:                                ; ...
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16736,31 +16781,31 @@ loc_800A38D:                            ; ...
                 add     eax, 8
                 mov     ecx, [eax]
                 cmp     ecx, 0
-                jz      loc_800A3BF
+                jz      adsp_72
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
                 shl     ecx, 6
                 add     eax, ecx
                 add     eax, 8
-                jmp     loc_800A3C7
+                jmp     adsp_73
 ; ---------------------------------------------------------------------------
 
-loc_800A3BF:                            ; ...
+adsp_72:                                ; ...
                 mov     eax, [ebp+var_C]
-                jmp     loc_800A3CB
+                jmp     adsp_74
 ; ---------------------------------------------------------------------------
 
-loc_800A3C7:                            ; ...
+adsp_73:                                ; ...
                 mov     ecx, [eax]
                 mov     eax, ecx
 
-loc_800A3CB:                            ; ...
+adsp_74:                                ; ...
                 mov     ecx, [ebp+arg_0]
                 add     ecx, 2Ch
                 mov     edx, [ecx]
                 cmp     eax, edx
-                jz      loc_800A403
+                jz      adsp_75
                 mov     eax, [ebp+arg_0]
                 add     eax, 30h
                 mov     ecx, [ebp+var_4]
@@ -16776,11 +16821,11 @@ loc_800A3CB:                            ; ...
                 add     eax, 4
                 mov     [eax], edx
 
-loc_800A403:                            ; ...
-                jmp     loc_800A345
+adsp_75:                                ; ...
+                jmp     adsp_68
 ; ---------------------------------------------------------------------------
 
-locret_800A408:                         ; ...
+adsp_76:                                ; ...
                 leave
                 retn
 endp            add_asp
