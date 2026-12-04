@@ -16166,26 +16166,27 @@
 .text:08009DEA
 .text:08009DEA proc            add_asp near            ; ...
 .text:08009DEA
-.text:08009DEA var_30          = dword ptr -30h
-.text:08009DEA var_2C          = dword ptr -2Ch
-.text:08009DEA var_28          = dword ptr -28h
-.text:08009DEA var_24          = dword ptr -24h
-.text:08009DEA var_20          = dword ptr -20h
-.text:08009DEA var_1C          = dword ptr -1Ch
-.text:08009DEA var_18          = dword ptr -18h
-.text:08009DEA var_14          = dword ptr -14h
-.text:08009DEA var_C           = dword ptr -0Ch
-.text:08009DEA var_8           = dword ptr -8
-.text:08009DEA var_4           = dword ptr -4
-.text:08009DEA arg_0           = dword ptr  8
-.text:08009DEA arg_4           = dword ptr  0Ch
+.text:08009DEA tmp3            = dword ptr -30h
+.text:08009DEA tmp2            = dword ptr -2Ch
+.text:08009DEA tmp1            = dword ptr -28h
+.text:08009DEA _ds             = dword ptr -24h
+.text:08009DEA b               = dword ptr -20h
+.text:08009DEA b_h             = dword ptr -1Ch
+.text:08009DEA i               = dword ptr -18h
+.text:08009DEA i_h             = dword ptr -14h
+.text:08009DEA defdisp         = dword ptr -0Ch
+.text:08009DEA valid           = dword ptr -8
+.text:08009DEA j               = dword ptr -4
+.text:08009DEA ins             = dword ptr  8
+.text:08009DEA addrbits        = dword ptr  0Ch
 .text:08009DEA
-.text:08009DEA                 push    ebp
-.text:08009DEB                 mov     ebp, esp
-.text:08009DED                 sub     esp, 30h
+.text:08009DEA                 push    ebp             ; static void add_asp(insn *ins, int addrbits)
+.text:08009DEB                 mov     ebp, esp        ; int j, valid;
+.text:08009DEB                                         ; int defdisp;
+.text:08009DED                 sub     esp, 48
 .text:08009DF3                 nop
-.text:08009DF4                 mov     eax, [ebp+arg_4]
-.text:08009DF7                 cmp     eax, 40h
+.text:08009DF4                 mov     eax, [ebp+addrbits]
+.text:08009DF7                 cmp     eax, 64         ; valid = (addrbits == 64) ? 64|32 : 32|16;
 .text:08009DFA                 mov     eax, 0
 .text:08009DFF                 setz    al
 .text:08009E02                 cmp     eax, 0
@@ -16194,45 +16195,45 @@
 .text:08009E10 ; ---------------------------------------------------------------------------
 .text:08009E10
 .text:08009E10 adsp_1:                                 ; ...
-.text:08009E10                 mov     eax, 30h
+.text:08009E10                 mov     eax, 48
 .text:08009E15                 jmp     adsp_3
 .text:08009E1A ; ---------------------------------------------------------------------------
 .text:08009E1A
 .text:08009E1A adsp_2:                                 ; ...
-.text:08009E1A                 mov     eax, 60h
+.text:08009E1A                 mov     eax, 96
 .text:08009E1F
 .text:08009E1F adsp_3:                                 ; ...
-.text:08009E1F                 mov     [ebp+var_8], eax
-.text:08009E22                 mov     eax, [ebp+arg_0]
-.text:08009E25                 add     eax, 4
-.text:08009E28                 add     eax, 14h
+.text:08009E1F                 mov     [ebp+valid], eax
+.text:08009E22                 mov     eax, [ebp+ins]  ; switch (ins->prefixes[PPS_ASIZE]) {
+.text:08009E25                 add     eax, 4          ; ins->prefixes[0] address
+.text:08009E28                 add     eax, 20         ; 5*int_size = 20 /// PPS_ASIZE = 5
 .text:08009E2B                 jmp     adsp_12
 .text:08009E30 ; ---------------------------------------------------------------------------
 .text:08009E30
 .text:08009E30 adsp_4:                                 ; ...
-.text:08009E30                 mov     eax, [ebp+var_8]
-.text:08009E33                 and     eax, 10h
-.text:08009E36                 mov     [ebp+var_8], eax
+.text:08009E30                 mov     eax, [ebp+valid] ; case P_A16: (241)
+.text:08009E33                 and     eax, 16
+.text:08009E36                 mov     [ebp+valid], eax
 .text:08009E39                 jmp     adsp_13
 .text:08009E3E ; ---------------------------------------------------------------------------
 .text:08009E3E
 .text:08009E3E adsp_5:                                 ; ...
-.text:08009E3E                 mov     eax, [ebp+var_8]
-.text:08009E41                 and     eax, 20h
-.text:08009E44                 mov     [ebp+var_8], eax
+.text:08009E3E                 mov     eax, [ebp+valid] ; case P_A32: (242)
+.text:08009E41                 and     eax, 32
+.text:08009E44                 mov     [ebp+valid], eax
 .text:08009E47                 jmp     adsp_13
 .text:08009E4C ; ---------------------------------------------------------------------------
 .text:08009E4C
 .text:08009E4C adsp_6:                                 ; ...
-.text:08009E4C                 mov     eax, [ebp+var_8]
-.text:08009E4F                 and     eax, 40h
-.text:08009E52                 mov     [ebp+var_8], eax
+.text:08009E4C                 mov     eax, [ebp+valid] ; case P_A64: (243)
+.text:08009E4F                 and     eax, 64
+.text:08009E52                 mov     [ebp+valid], eax
 .text:08009E55                 jmp     adsp_13
 .text:08009E5A ; ---------------------------------------------------------------------------
 .text:08009E5A
 .text:08009E5A adsp_7:                                 ; ...
-.text:08009E5A                 mov     eax, [ebp+arg_4]
-.text:08009E5D                 cmp     eax, 20h
+.text:08009E5A                 mov     eax, [ebp+addrbits] ; case P_ASP: (244)
+.text:08009E5D                 cmp     eax, 32         ; valid &= (addrbits == 32) ? 16 : 32;
 .text:08009E60                 mov     eax, 0
 .text:08009E65                 setz    al
 .text:08009E68                 cmp     eax, 0
@@ -16241,87 +16242,89 @@
 .text:08009E76 ; ---------------------------------------------------------------------------
 .text:08009E76
 .text:08009E76 adsp_8:                                 ; ...
-.text:08009E76                 mov     eax, 20h
+.text:08009E76                 mov     eax, 32
 .text:08009E7B                 jmp     adsp_10
 .text:08009E80 ; ---------------------------------------------------------------------------
 .text:08009E80
 .text:08009E80 adsp_9:                                 ; ...
-.text:08009E80                 mov     eax, 10h
+.text:08009E80                 mov     eax, 16
 .text:08009E85
 .text:08009E85 adsp_10:                                ; ...
-.text:08009E85                 mov     ecx, [ebp+var_8]
+.text:08009E85                 mov     ecx, [ebp+valid]
 .text:08009E88                 and     ecx, eax
-.text:08009E8A                 mov     [ebp+var_8], ecx
-.text:08009E8D                 jmp     adsp_13
+.text:08009E8A                 mov     [ebp+valid], ecx
+.text:08009E8D                 jmp     adsp_13         ; break;
 .text:08009E92 ; ---------------------------------------------------------------------------
 .text:08009E92
 .text:08009E92 adsp_11:                                ; ...
-.text:08009E92                 jmp     adsp_13
+.text:08009E92                 jmp     adsp_13         ; case default:
+.text:08009E92                                         ; break;
 .text:08009E97 ; ---------------------------------------------------------------------------
 .text:08009E97                 jmp     adsp_13
 .text:08009E9C ; ---------------------------------------------------------------------------
 .text:08009E9C
 .text:08009E9C adsp_12:                                ; ...
-.text:08009E9C                 mov     ecx, [eax]
-.text:08009E9E                 cmp     ecx, 0F1h
+.text:08009E9C                 mov     ecx, [eax]      ; switch (ins->prefixes[PPS_ASIZE]) {
+.text:08009E9E                 cmp     ecx, 0F1h       ; case P_A16: (241)
 .text:08009EA4                 jz      short adsp_4
-.text:08009EA6                 cmp     ecx, 0F2h
+.text:08009EA6                 cmp     ecx, 0F2h       ; case P_A32: (242)
 .text:08009EAC                 jz      short adsp_5
-.text:08009EAE                 cmp     ecx, 0F3h
+.text:08009EAE                 cmp     ecx, 0F3h       ; case P_A64: (243)
 .text:08009EB4                 jz      short adsp_6
-.text:08009EB6                 cmp     ecx, 0F4h
+.text:08009EB6                 cmp     ecx, 0F4h       ; case P_ASP: (244)
 .text:08009EBC                 jz      short adsp_7
-.text:08009EBE                 jmp     short adsp_11
+.text:08009EBE                 jmp     short adsp_11   ; case default:
 .text:08009EC0 ; ---------------------------------------------------------------------------
 .text:08009EC0
 .text:08009EC0 adsp_13:                                ; ...
-.text:08009EC0                 mov     eax, 0
-.text:08009EC5                 mov     [ebp+var_4], eax
+.text:08009EC0                 mov     eax, 0          ; for (j = 0; j < ins->operands; j++) {
+.text:08009EC5                 mov     [ebp+j], eax
 .text:08009EC8
 .text:08009EC8 adsp_14:                                ; ...
-.text:08009EC8                 mov     eax, [ebp+arg_0]
-.text:08009ECB                 add     eax, 28h
-.text:08009ECE                 mov     ecx, [ebp+var_4]
-.text:08009ED1                 mov     edx, [eax]
+.text:08009EC8                 mov     eax, [ebp+ins]
+.text:08009ECB                 add     eax, 40         ; ins->operands (address)
+.text:08009ECE                 mov     ecx, [ebp+j]
+.text:08009ED1                 mov     edx, [eax]      ; ins->operands
 .text:08009ED3                 cmp     ecx, edx
 .text:08009ED5                 jge     adsp_51
 .text:08009EDB                 jmp     adsp_16
 .text:08009EE0 ; ---------------------------------------------------------------------------
 .text:08009EE0
 .text:08009EE0 adsp_15:                                ; ...
-.text:08009EE0                 mov     eax, [ebp+var_4]
+.text:08009EE0                 mov     eax, [ebp+j]
 .text:08009EE3                 mov     ecx, eax
 .text:08009EE5                 inc     eax
-.text:08009EE6                 mov     [ebp+var_4], eax
-.text:08009EE9                 jmp     short adsp_14
+.text:08009EE6                 mov     [ebp+j], eax    ; j++
+.text:08009EE9                 jmp     short adsp_14   ; (next for)
 .text:08009EEB ; ---------------------------------------------------------------------------
 .text:08009EEB
 .text:08009EEB adsp_16:                                ; ...
-.text:08009EEB                 mov     eax, [ebp+arg_0]
-.text:08009EEE                 add     eax, 30h
-.text:08009EF1                 mov     ecx, [ebp+var_4]
-.text:08009EF4                 shl     ecx, 6
+.text:08009EEB                 mov     eax, [ebp+ins]  ; if (is_class(MEMORY, ins->oprs[j].type)) {
+.text:08009EEE                 add     eax, 48         ; ins->oprs[0] (address)
+.text:08009EF1                 mov     ecx, [ebp+j]
+.text:08009EF4                 shl     ecx, 6          ; operand structure size = 64
 .text:08009EF7                 add     eax, ecx
-.text:08009EF9                 mov     ecx, [eax]
+.text:08009EF9                 mov     ecx, [eax]      ; ins->oprs[j].type (low 32-bit)
 .text:08009EFB                 add     eax, 4
-.text:08009EFE                 mov     edx, [eax]
+.text:08009EFE                 mov     edx, [eax]      ; ins->oprs[j].type (high 32-bit)
 .text:08009F00                 push    edx
 .text:08009F01                 push    ecx
-.text:08009F02                 mov     eax, 0Ch
+.text:08009F02                 mov     eax, 12         ; MEMORY = 12 (64 bit)
 .text:08009F07                 mov     ecx, 0
-.text:08009F0C                 push    ecx
+.text:08009F0C                 push    ecx             ; (high 32-bit is 0)
 .text:08009F0D                 push    eax
 .text:08009F0E                 call    is_class
-.text:08009F13                 add     esp, 10h
+.text:08009F13                 add     esp, 16
 .text:08009F16                 cmp     eax, 0
 .text:08009F19                 jz      adsp_50
-.text:08009F1F                 mov     eax, [ebp+arg_0]
-.text:08009F22                 add     eax, 30h
-.text:08009F25                 mov     ecx, [ebp+var_4]
+.text:08009F1F                 mov     eax, [ebp+ins]  ; opflags_t i, b;
+.text:08009F22                 add     eax, 48         ; /* Verify as Register */
+.text:08009F22                                         ; if (!is_register(ins->oprs[j].indexreg))
+.text:08009F25                 mov     ecx, [ebp+j]
 .text:08009F28                 shl     ecx, 6
 .text:08009F2B                 add     eax, ecx
-.text:08009F2D                 add     eax, 10h
-.text:08009F30                 mov     ecx, [eax]
+.text:08009F2D                 add     eax, 16
+.text:08009F30                 mov     ecx, [eax]      ; ins->oprs[j].indexreg
 .text:08009F32                 push    ecx
 .text:08009F33                 call    is_register
 .text:08009F38                 add     esp, 4
@@ -16333,18 +16336,18 @@
 .text:08009F49 adsp_17:                                ; ...
 .text:08009F49                 mov     eax, 0
 .text:08009F4E                 mov     ecx, 0
-.text:08009F53                 mov     [ebp+var_18], eax
-.text:08009F56                 mov     [ebp+var_14], ecx
+.text:08009F53                 mov     [ebp+i], eax    ; i = 0;
+.text:08009F56                 mov     [ebp+i_h], ecx
 .text:08009F59                 jmp     adsp_19
 .text:08009F5E ; ---------------------------------------------------------------------------
 .text:08009F5E
 .text:08009F5E adsp_18:                                ; ...
-.text:08009F5E                 mov     eax, [ebp+arg_0]
-.text:08009F61                 add     eax, 30h
-.text:08009F64                 mov     ecx, [ebp+var_4]
+.text:08009F5E                 mov     eax, [ebp+ins]  ; else
+.text:08009F61                 add     eax, 48
+.text:08009F64                 mov     ecx, [ebp+j]
 .text:08009F67                 shl     ecx, 6
 .text:08009F6A                 add     eax, ecx
-.text:08009F6C                 add     eax, 10h
+.text:08009F6C                 add     eax, 16
 .text:08009F6F                 mov     ecx, [eax]
 .text:08009F71                 shl     ecx, 3
 .text:08009F74                 mov     eax, offset nasm_reg_flags
@@ -16352,16 +16355,16 @@
 .text:08009F7B                 mov     ecx, [eax]
 .text:08009F7D                 add     eax, 4
 .text:08009F80                 mov     edx, [eax]
-.text:08009F82                 mov     [ebp+var_18], ecx
-.text:08009F85                 mov     [ebp+var_14], edx
+.text:08009F82                 mov     [ebp+i], ecx    ; i = nasm_reg_flags[ins->oprs[j].indexreg];
+.text:08009F85                 mov     [ebp+i_h], edx
 .text:08009F88
 .text:08009F88 adsp_19:                                ; ...
-.text:08009F88                 mov     eax, [ebp+arg_0]
-.text:08009F8B                 add     eax, 30h
-.text:08009F8E                 mov     ecx, [ebp+var_4]
+.text:08009F88                 mov     eax, [ebp+ins]  ; /* Verify as Register */
+.text:08009F8B                 add     eax, 48         ; if (!is_register(ins->oprs[j].basereg))
+.text:08009F8E                 mov     ecx, [ebp+j]
 .text:08009F91                 shl     ecx, 6
 .text:08009F94                 add     eax, ecx
-.text:08009F96                 add     eax, 0Ch
+.text:08009F96                 add     eax, 12
 .text:08009F99                 mov     ecx, [eax]
 .text:08009F9B                 push    ecx
 .text:08009F9C                 call    is_register
@@ -16374,18 +16377,18 @@
 .text:08009FB2 adsp_20:                                ; ...
 .text:08009FB2                 mov     eax, 0
 .text:08009FB7                 mov     ecx, 0
-.text:08009FBC                 mov     [ebp+var_20], eax
-.text:08009FBF                 mov     [ebp+var_1C], ecx
+.text:08009FBC                 mov     [ebp+b], eax    ; b = 0;
+.text:08009FBF                 mov     [ebp+b_h], ecx
 .text:08009FC2                 jmp     adsp_22
 .text:08009FC7 ; ---------------------------------------------------------------------------
 .text:08009FC7
 .text:08009FC7 adsp_21:                                ; ...
-.text:08009FC7                 mov     eax, [ebp+arg_0]
-.text:08009FCA                 add     eax, 30h
-.text:08009FCD                 mov     ecx, [ebp+var_4]
+.text:08009FC7                 mov     eax, [ebp+ins]  ; else
+.text:08009FCA                 add     eax, 48
+.text:08009FCD                 mov     ecx, [ebp+j]
 .text:08009FD0                 shl     ecx, 6
 .text:08009FD3                 add     eax, ecx
-.text:08009FD5                 add     eax, 0Ch
+.text:08009FD5                 add     eax, 12
 .text:08009FD8                 mov     ecx, [eax]
 .text:08009FDA                 shl     ecx, 3
 .text:08009FDD                 mov     eax, offset nasm_reg_flags
@@ -16393,29 +16396,29 @@
 .text:08009FE4                 mov     ecx, [eax]
 .text:08009FE6                 add     eax, 4
 .text:08009FE9                 mov     edx, [eax]
-.text:08009FEB                 mov     [ebp+var_20], ecx
-.text:08009FEE                 mov     [ebp+var_1C], edx
+.text:08009FEB                 mov     [ebp+b], ecx    ; b = nasm_reg_flags[ins->oprs[j].basereg];
+.text:08009FEE                 mov     [ebp+b_h], edx
 .text:08009FF1
 .text:08009FF1 adsp_22:                                ; ...
-.text:08009FF1                 mov     eax, [ebp+arg_0]
-.text:08009FF4                 add     eax, 30h
-.text:08009FF7                 mov     ecx, [ebp+var_4]
+.text:08009FF1                 mov     eax, [ebp+ins]  ; if (ins->oprs[j].scale == 0)
+.text:08009FF4                 add     eax, 48
+.text:08009FF7                 mov     ecx, [ebp+j]
 .text:08009FFA                 shl     ecx, 6
 .text:08009FFD                 add     eax, ecx
-.text:08009FFF                 add     eax, 14h
+.text:08009FFF                 add     eax, 20
 .text:0800A002                 mov     ecx, [eax]
 .text:0800A004                 cmp     ecx, 0
 .text:0800A007                 jnz     adsp_23
 .text:0800A00D                 mov     eax, 0
 .text:0800A012                 mov     ecx, 0
-.text:0800A017                 mov     [ebp+var_18], eax
-.text:0800A01A                 mov     [ebp+var_14], ecx
+.text:0800A017                 mov     [ebp+i], eax    ; i = 0;
+.text:0800A01A                 mov     [ebp+i_h], ecx
 .text:0800A01D
 .text:0800A01D adsp_23:                                ; ...
-.text:0800A01D                 mov     eax, [ebp+var_14]
+.text:0800A01D                 mov     eax, [ebp+i_h]  ; if (!i && !b) {
 .text:0800A020                 cmp     eax, 0
 .text:0800A023                 jnz     adsp_24
-.text:0800A029                 mov     eax, [ebp+var_18]
+.text:0800A029                 mov     eax, [ebp+i]
 .text:0800A02C                 cmp     eax, 0
 .text:0800A02F                 jz      adsp_25
 .text:0800A035
@@ -16424,42 +16427,42 @@
 .text:0800A03A ; ---------------------------------------------------------------------------
 .text:0800A03A
 .text:0800A03A adsp_25:                                ; ...
-.text:0800A03A                 mov     eax, [ebp+var_1C]
+.text:0800A03A                 mov     eax, [ebp+b_h]
 .text:0800A03D                 cmp     eax, 0
 .text:0800A040                 jnz     adsp_26
-.text:0800A046                 mov     eax, [ebp+var_20]
+.text:0800A046                 mov     eax, [ebp+b]
 .text:0800A049                 cmp     eax, 0
 .text:0800A04C                 jz      adsp_27
 .text:0800A052
 .text:0800A052 adsp_26:                                ; ...
-.text:0800A052                 jmp     adsp_32
+.text:0800A052                 jmp     adsp_32         ; } else {
 .text:0800A057 ; ---------------------------------------------------------------------------
 .text:0800A057
 .text:0800A057 adsp_27:                                ; ...
-.text:0800A057                 mov     eax, [ebp+arg_0]
-.text:0800A05A                 add     eax, 30h
-.text:0800A05D                 mov     ecx, [ebp+var_4]
+.text:0800A057                 mov     eax, [ebp+ins]
+.text:0800A05A                 add     eax, 48
+.text:0800A05D                 mov     ecx, [ebp+j]
 .text:0800A060                 shl     ecx, 6
 .text:0800A063                 add     eax, ecx
 .text:0800A065                 add     eax, 8
 .text:0800A068                 mov     ecx, [eax]
-.text:0800A06A                 mov     [ebp+var_24], ecx
-.text:0800A06D                 mov     eax, [ebp+arg_4]
-.text:0800A070                 cmp     eax, 40h
+.text:0800A06A                 mov     [ebp+_ds], ecx  ; int ds = ins->oprs[j].disp_size;
+.text:0800A06D                 mov     eax, [ebp+addrbits]
+.text:0800A070                 cmp     eax, 64         ; if ((addrbits != 64 && ds > 8) ||
 .text:0800A073                 jz      adsp_28
-.text:0800A079                 mov     eax, [ebp+var_24]
+.text:0800A079                 mov     eax, [ebp+_ds]
 .text:0800A07C                 cmp     eax, 8
 .text:0800A07F                 jle     adsp_28
 .text:0800A085                 jmp     adsp_30
 .text:0800A08A ; ---------------------------------------------------------------------------
 .text:0800A08A
 .text:0800A08A adsp_28:                                ; ...
-.text:0800A08A                 mov     eax, [ebp+arg_4]
-.text:0800A08D                 cmp     eax, 40h
+.text:0800A08A                 mov     eax, [ebp+addrbits] ; (addrbits == 64 && ds == 16))
+.text:0800A08D                 cmp     eax, 64
 .text:0800A090                 jnz     adsp_29
-.text:0800A096                 mov     eax, [ebp+var_24]
-.text:0800A099                 cmp     eax, 10h
-.text:0800A09C                 jnz     adsp_29
+.text:0800A096                 mov     eax, [ebp+_ds]
+.text:0800A099                 cmp     eax, 16
+.text:0800A09C                 jnz     adsp_29         ; (next for)
 .text:0800A0A2                 jmp     adsp_30
 .text:0800A0A7 ; ---------------------------------------------------------------------------
 .text:0800A0A7
@@ -16468,84 +16471,87 @@
 .text:0800A0AC ; ---------------------------------------------------------------------------
 .text:0800A0AC
 .text:0800A0AC adsp_30:                                ; ...
-.text:0800A0AC                 mov     eax, [ebp+var_8]
-.text:0800A0AF                 mov     ecx, [ebp+var_24]
+.text:0800A0AC                 mov     eax, [ebp+valid]
+.text:0800A0AF                 mov     ecx, [ebp+_ds]
 .text:0800A0B2                 and     eax, ecx
-.text:0800A0B4                 mov     [ebp+var_8], eax
+.text:0800A0B4                 mov     [ebp+valid], eax ; valid &= ds;
 .text:0800A0B7
 .text:0800A0B7 adsp_31:                                ; ...
-.text:0800A0B7                 jmp     adsp_50
+.text:0800A0B7                 jmp     adsp_50         ; (next for)
 .text:0800A0BC ; ---------------------------------------------------------------------------
 .text:0800A0BC
 .text:0800A0BC adsp_32:                                ; ...
-.text:0800A0BC                 mov     eax, [ebp+var_20]
-.text:0800A0BF                 xor     eax, 0FFFFFFFFh
-.text:0800A0C2                 mov     ecx, [ebp+var_1C]
+.text:0800A0BC                 mov     eax, [ebp+b]    ; } else {
+.text:0800A0BF                 xor     eax, 0FFFFFFFFh ; if (!(REG16 & ~b))
+.text:0800A0C2                 mov     ecx, [ebp+b_h]
 .text:0800A0C5                 xor     ecx, 0FFFFFFFFh
-.text:0800A0C8                 and     eax, 105h
+.text:0800A0C8                 and     eax, 261        ; REG16 = 256 + (shl (1) < 33) + 4 + 1 = 2:261
+.text:0800A0C8                                         ;         REG_CLASS_GPR | BITS16 | REGMEM | REGISTER
 .text:0800A0CE                 and     ecx, 2
 .text:0800A0D1                 cmp     ecx, 0
 .text:0800A0D4                 jnz     adsp_33
 .text:0800A0DA                 cmp     eax, 0
-.text:0800A0DD                 jz      adsp_34
+.text:0800A0DD                 jz      adsp_34         ; (if condition is true)
 .text:0800A0E3
 .text:0800A0E3 adsp_33:                                ; ...
-.text:0800A0E3                 jmp     adsp_35
+.text:0800A0E3                 jmp     adsp_35         ; (if condition is false)
 .text:0800A0E8 ; ---------------------------------------------------------------------------
 .text:0800A0E8
 .text:0800A0E8 adsp_34:                                ; ...
-.text:0800A0E8                 mov     eax, [ebp+var_8]
-.text:0800A0EB                 and     eax, 10h
-.text:0800A0EE                 mov     [ebp+var_8], eax
+.text:0800A0E8                 mov     eax, [ebp+valid] ; valid &= 16;
+.text:0800A0EB                 and     eax, 16
+.text:0800A0EE                 mov     [ebp+valid], eax
 .text:0800A0F1
 .text:0800A0F1 adsp_35:                                ; ...
-.text:0800A0F1                 mov     eax, [ebp+var_20]
+.text:0800A0F1                 mov     eax, [ebp+b]    ; if (!(REG32 & ~b))
 .text:0800A0F4                 xor     eax, 0FFFFFFFFh
-.text:0800A0F7                 mov     ecx, [ebp+var_1C]
+.text:0800A0F7                 mov     ecx, [ebp+b_h]
 .text:0800A0FA                 xor     ecx, 0FFFFFFFFh
-.text:0800A0FD                 and     eax, 105h
+.text:0800A0FD                 and     eax, 261        ; REG32 = 256 + (shl (1) < 34) + 4 + 1 = 4:261
+.text:0800A0FD                                         ;         REG_CLASS_GPR | BITS32 | REGMEM | REGISTER
 .text:0800A103                 and     ecx, 4
 .text:0800A106                 cmp     ecx, 0
 .text:0800A109                 jnz     adsp_36
 .text:0800A10F                 cmp     eax, 0
-.text:0800A112                 jz      adsp_37
+.text:0800A112                 jz      adsp_37         ; (if condition is true)
 .text:0800A118
 .text:0800A118 adsp_36:                                ; ...
-.text:0800A118                 jmp     adsp_38
+.text:0800A118                 jmp     adsp_38         ; (if condition is false)
 .text:0800A11D ; ---------------------------------------------------------------------------
 .text:0800A11D
 .text:0800A11D adsp_37:                                ; ...
-.text:0800A11D                 mov     eax, [ebp+var_8]
-.text:0800A120                 and     eax, 20h
-.text:0800A123                 mov     [ebp+var_8], eax
+.text:0800A11D                 mov     eax, [ebp+valid] ; valid &= 32;
+.text:0800A120                 and     eax, 32
+.text:0800A123                 mov     [ebp+valid], eax
 .text:0800A126
 .text:0800A126 adsp_38:                                ; ...
-.text:0800A126                 mov     eax, [ebp+var_20]
+.text:0800A126                 mov     eax, [ebp+b]    ; if (!(REG64 & ~b))
 .text:0800A129                 xor     eax, 0FFFFFFFFh
-.text:0800A12C                 mov     ecx, [ebp+var_1C]
+.text:0800A12C                 mov     ecx, [ebp+b_h]
 .text:0800A12F                 xor     ecx, 0FFFFFFFFh
-.text:0800A132                 and     eax, 105h
+.text:0800A132                 and     eax, 261        ; REG32 = 256 + (shl (1) < 35) + 4 + 1 = 8:261
+.text:0800A132                                         ;         REG_CLASS_GPR | BITS64 | REGMEM | REGISTER
 .text:0800A138                 and     ecx, 8
 .text:0800A13B                 cmp     ecx, 0
 .text:0800A13E                 jnz     adsp_39
 .text:0800A144                 cmp     eax, 0
-.text:0800A147                 jz      adsp_40
+.text:0800A147                 jz      adsp_40         ; (if condition is true)
 .text:0800A14D
 .text:0800A14D adsp_39:                                ; ...
-.text:0800A14D                 jmp     adsp_41
+.text:0800A14D                 jmp     adsp_41         ; (if condition is false)
 .text:0800A152 ; ---------------------------------------------------------------------------
 .text:0800A152
 .text:0800A152 adsp_40:                                ; ...
-.text:0800A152                 mov     eax, [ebp+var_8]
-.text:0800A155                 and     eax, 40h
-.text:0800A158                 mov     [ebp+var_8], eax
+.text:0800A152                 mov     eax, [ebp+valid] ; valid &= 64;
+.text:0800A155                 and     eax, 64
+.text:0800A158                 mov     [ebp+valid], eax
 .text:0800A15B
 .text:0800A15B adsp_41:                                ; ...
-.text:0800A15B                 mov     eax, [ebp+var_18]
+.text:0800A15B                 mov     eax, [ebp+i]    ; if (!(REG16 & ~i))
 .text:0800A15E                 xor     eax, 0FFFFFFFFh
-.text:0800A161                 mov     ecx, [ebp+var_14]
+.text:0800A161                 mov     ecx, [ebp+i_h]
 .text:0800A164                 xor     ecx, 0FFFFFFFFh
-.text:0800A167                 and     eax, 105h
+.text:0800A167                 and     eax, 261        ; REG16
 .text:0800A16D                 and     ecx, 2
 .text:0800A170                 cmp     ecx, 0
 .text:0800A173                 jnz     adsp_42
@@ -16557,16 +16563,16 @@
 .text:0800A187 ; ---------------------------------------------------------------------------
 .text:0800A187
 .text:0800A187 adsp_43:                                ; ...
-.text:0800A187                 mov     eax, [ebp+var_8]
-.text:0800A18A                 and     eax, 10h
-.text:0800A18D                 mov     [ebp+var_8], eax
+.text:0800A187                 mov     eax, [ebp+valid] ; valid &= 16;
+.text:0800A18A                 and     eax, 16
+.text:0800A18D                 mov     [ebp+valid], eax
 .text:0800A190
 .text:0800A190 adsp_44:                                ; ...
-.text:0800A190                 mov     eax, [ebp+var_18]
+.text:0800A190                 mov     eax, [ebp+i]    ; if (!(REG32 & ~i))
 .text:0800A193                 xor     eax, 0FFFFFFFFh
-.text:0800A196                 mov     ecx, [ebp+var_14]
+.text:0800A196                 mov     ecx, [ebp+i_h]
 .text:0800A199                 xor     ecx, 0FFFFFFFFh
-.text:0800A19C                 and     eax, 105h
+.text:0800A19C                 and     eax, 261        ; REG32
 .text:0800A1A2                 and     ecx, 4
 .text:0800A1A5                 cmp     ecx, 0
 .text:0800A1A8                 jnz     adsp_45
@@ -16578,16 +16584,16 @@
 .text:0800A1BC ; ---------------------------------------------------------------------------
 .text:0800A1BC
 .text:0800A1BC adsp_46:                                ; ...
-.text:0800A1BC                 mov     eax, [ebp+var_8]
-.text:0800A1BF                 and     eax, 20h
-.text:0800A1C2                 mov     [ebp+var_8], eax
+.text:0800A1BC                 mov     eax, [ebp+valid] ; valid &= 32;
+.text:0800A1BF                 and     eax, 32
+.text:0800A1C2                 mov     [ebp+valid], eax
 .text:0800A1C5
 .text:0800A1C5 adsp_47:                                ; ...
-.text:0800A1C5                 mov     eax, [ebp+var_18]
+.text:0800A1C5                 mov     eax, [ebp+i]    ; if (!(REG64 & ~i))
 .text:0800A1C8                 xor     eax, 0FFFFFFFFh
-.text:0800A1CB                 mov     ecx, [ebp+var_14]
+.text:0800A1CB                 mov     ecx, [ebp+i_h]
 .text:0800A1CE                 xor     ecx, 0FFFFFFFFh
-.text:0800A1D1                 and     eax, 105h
+.text:0800A1D1                 and     eax, 261        ; REG64
 .text:0800A1D7                 and     ecx, 8
 .text:0800A1DA                 cmp     ecx, 0
 .text:0800A1DD                 jnz     adsp_48
@@ -16595,34 +16601,34 @@
 .text:0800A1E6                 jz      adsp_49
 .text:0800A1EC
 .text:0800A1EC adsp_48:                                ; ...
-.text:0800A1EC                 jmp     adsp_50
+.text:0800A1EC                 jmp     adsp_50         ; (next for)
 .text:0800A1F1 ; ---------------------------------------------------------------------------
 .text:0800A1F1
 .text:0800A1F1 adsp_49:                                ; ...
-.text:0800A1F1                 mov     eax, [ebp+var_8]
-.text:0800A1F4                 and     eax, 40h
-.text:0800A1F7                 mov     [ebp+var_8], eax
+.text:0800A1F1                 mov     eax, [ebp+valid] ; valid &= 64;
+.text:0800A1F4                 and     eax, 64
+.text:0800A1F7                 mov     [ebp+valid], eax
 .text:0800A1FA
 .text:0800A1FA adsp_50:                                ; ...
-.text:0800A1FA                 jmp     adsp_15
+.text:0800A1FA                 jmp     adsp_15         ; (next for)
 .text:0800A1FF ; ---------------------------------------------------------------------------
 .text:0800A1FF
 .text:0800A1FF adsp_51:                                ; ...
-.text:0800A1FF                 mov     eax, [ebp+var_8]
-.text:0800A202                 mov     ecx, [ebp+arg_4]
+.text:0800A1FF                 mov     eax, [ebp+valid] ; if (valid & addrbits) {
+.text:0800A202                 mov     ecx, [ebp+addrbits]
 .text:0800A205                 and     eax, ecx
 .text:0800A207                 cmp     eax, 0
 .text:0800A20A                 jz      adsp_52
-.text:0800A210                 mov     eax, [ebp+arg_0]
-.text:0800A213                 add     eax, 2Ch
-.text:0800A216                 mov     ecx, [ebp+arg_4]
-.text:0800A219                 mov     [eax], ecx
+.text:0800A210                 mov     eax, [ebp+ins]
+.text:0800A213                 add     eax, 44         ; ins->addr_size (address)
+.text:0800A216                 mov     ecx, [ebp+addrbits]
+.text:0800A219                 mov     [eax], ecx      ; ins->addr_size = addrbits;
 .text:0800A21B                 jmp     adsp_63
 .text:0800A220 ; ---------------------------------------------------------------------------
 .text:0800A220
 .text:0800A220 adsp_52:                                ; ...
-.text:0800A220                 mov     eax, [ebp+arg_4]
-.text:0800A223                 cmp     eax, 20h
+.text:0800A220                 mov     eax, [ebp+addrbits] ; } else if (valid & ((addrbits == 32) ? 16 : 32)) {
+.text:0800A223                 cmp     eax, 32
 .text:0800A226                 mov     eax, 0
 .text:0800A22B                 setz    al
 .text:0800A22E                 cmp     eax, 0
@@ -16631,85 +16637,86 @@
 .text:0800A23C ; ---------------------------------------------------------------------------
 .text:0800A23C
 .text:0800A23C adsp_53:                                ; ...
-.text:0800A23C                 mov     eax, 20h
+.text:0800A23C                 mov     eax, 32
 .text:0800A241                 jmp     adsp_55
 .text:0800A246 ; ---------------------------------------------------------------------------
 .text:0800A246
 .text:0800A246 adsp_54:                                ; ...
-.text:0800A246                 mov     eax, 10h
+.text:0800A246                 mov     eax, 16
 .text:0800A24B
 .text:0800A24B adsp_55:                                ; ...
-.text:0800A24B                 mov     ecx, [ebp+var_8]
-.text:0800A24E                 and     ecx, eax
-.text:0800A250                 cmp     ecx, 0
+.text:0800A24B                 mov     ecx, [ebp+valid]
+.text:0800A24E                 and     ecx, eax        ; (valid & ((addrbits == 32) ? 16 : 32))
+.text:0800A250                 cmp     ecx, 0          ; if (the condition) >  0
 .text:0800A253                 jz      adsp_62
-.text:0800A259                 mov     eax, [ebp+arg_0]
-.text:0800A25C                 add     eax, 4
-.text:0800A25F                 add     eax, 14h
-.text:0800A262                 mov     ecx, [ebp+arg_4]
-.text:0800A265                 cmp     ecx, 20h
+.text:0800A259                 mov     eax, [ebp+ins]  ; /* Add an address size prefix */
+.text:0800A25C                 add     eax, 4          ; ins->prefixes[PPS_ASIZE] = (addrbits == 32) ? P_A16 : P_A32;;
+.text:0800A25F                 add     eax, 20         ; 5*4 /// PPS_ASIZE = 5
+.text:0800A262                 mov     ecx, [ebp+addrbits]
+.text:0800A265                 cmp     ecx, 32
 .text:0800A268                 mov     ecx, 0
 .text:0800A26D                 setz    cl
-.text:0800A270                 mov     [ebp+var_28], eax
+.text:0800A270                 mov     [ebp+tmp1], eax ; ins->prefixes[PPS_ASIZE] address
 .text:0800A273                 cmp     ecx, 0
 .text:0800A276                 jz      adsp_56
 .text:0800A27C                 jmp     adsp_57
 .text:0800A281 ; ---------------------------------------------------------------------------
 .text:0800A281
 .text:0800A281 adsp_56:                                ; ...
-.text:0800A281                 mov     eax, 0F2h
+.text:0800A281                 mov     eax, 0F2h       ; P_A32 = 242
 .text:0800A286                 jmp     adsp_58
 .text:0800A28B ; ---------------------------------------------------------------------------
 .text:0800A28B
 .text:0800A28B adsp_57:                                ; ...
-.text:0800A28B                 mov     eax, 0F1h
+.text:0800A28B                 mov     eax, 0F1h       ; P_A16 = 241
 .text:0800A290
 .text:0800A290 adsp_58:                                ; ...
-.text:0800A290                 mov     ecx, [ebp+var_28]
-.text:0800A293                 mov     [ecx], eax
-.text:0800A295                 mov     eax, [ebp+arg_0]
-.text:0800A298                 add     eax, 2Ch
-.text:0800A29B                 mov     ecx, [ebp+arg_4]
-.text:0800A29E                 cmp     ecx, 20h
+.text:0800A290                 mov     ecx, [ebp+tmp1]
+.text:0800A293                 mov     [ecx], eax      ; ns->prefixes[PPS_ASIZE] =
+.text:0800A295                 mov     eax, [ebp+ins]  ; ins->addr_size = (addrbits == 32) ? 16 : 32;
+.text:0800A298                 add     eax, 44
+.text:0800A29B                 mov     ecx, [ebp+addrbits]
+.text:0800A29E                 cmp     ecx, 32
 .text:0800A2A1                 mov     ecx, 0
 .text:0800A2A6                 setz    cl
-.text:0800A2A9                 mov     [ebp+var_2C], eax
+.text:0800A2A9                 mov     [ebp+tmp2], eax ; ins->addr_size address
 .text:0800A2AC                 cmp     ecx, 0
 .text:0800A2AF                 jz      adsp_59
 .text:0800A2B5                 jmp     adsp_60
 .text:0800A2BA ; ---------------------------------------------------------------------------
 .text:0800A2BA
 .text:0800A2BA adsp_59:                                ; ...
-.text:0800A2BA                 mov     eax, 20h
+.text:0800A2BA                 mov     eax, 32
 .text:0800A2BF                 jmp     adsp_61
 .text:0800A2C4 ; ---------------------------------------------------------------------------
 .text:0800A2C4
 .text:0800A2C4 adsp_60:                                ; ...
-.text:0800A2C4                 mov     eax, 10h
+.text:0800A2C4                 mov     eax, 16
 .text:0800A2C9
 .text:0800A2C9 adsp_61:                                ; ...
-.text:0800A2C9                 mov     ecx, [ebp+var_2C]
-.text:0800A2CC                 mov     [ecx], eax
+.text:0800A2C9                 mov     ecx, [ebp+tmp2]
+.text:0800A2CC                 mov     [ecx], eax      ; ins->addr_size = (32 or 16)
 .text:0800A2CE                 jmp     adsp_63
 .text:0800A2D3 ; ---------------------------------------------------------------------------
 .text:0800A2D3
 .text:0800A2D3 adsp_62:                                ; ...
 .text:0800A2D3                 mov     eax, offset L_110 ; "impossible combination of address sizes"
-.text:0800A2D8                 push    eax
-.text:0800A2D9                 mov     eax, 3
+.text:0800A2D8                 push    eax             ; } else {
+.text:0800A2D8                                         ; /* Impossible... */
+.text:0800A2D9                 mov     eax, 3          ; ERR_NONFATAL = 3
 .text:0800A2DE                 push    eax
-.text:0800A2DF                 call    nasm_error
+.text:0800A2DF                 call    nasm_error      ; nasm_error(ERR_NONFATAL, "impossible combination of address sizes");
 .text:0800A2E4                 add     esp, 8
-.text:0800A2E7                 mov     eax, [ebp+arg_0]
-.text:0800A2EA                 add     eax, 2Ch
-.text:0800A2ED                 mov     ecx, [ebp+arg_4]
-.text:0800A2F0                 mov     [eax], ecx
+.text:0800A2E7                 mov     eax, [ebp+ins]
+.text:0800A2EA                 add     eax, 44
+.text:0800A2ED                 mov     ecx, [ebp+addrbits]
+.text:0800A2F0                 mov     [eax], ecx      ; ins->addr_size = addrbits; /* Error recovery */
 .text:0800A2F2
 .text:0800A2F2 adsp_63:                                ; ...
-.text:0800A2F2                 mov     eax, [ebp+arg_0]
-.text:0800A2F5                 add     eax, 2Ch
+.text:0800A2F2                 mov     eax, [ebp+ins]  ; defdisp = ins->addr_size == 16 ? 16 : 32;
+.text:0800A2F5                 add     eax, 44
 .text:0800A2F8                 mov     ecx, [eax]
-.text:0800A2FA                 cmp     ecx, 10h
+.text:0800A2FA                 cmp     ecx, 16
 .text:0800A2FD                 mov     eax, 0
 .text:0800A302                 setz    al
 .text:0800A305                 cmp     eax, 0
@@ -16718,22 +16725,22 @@
 .text:0800A313 ; ---------------------------------------------------------------------------
 .text:0800A313
 .text:0800A313 adsp_64:                                ; ...
-.text:0800A313                 mov     eax, 20h
+.text:0800A313                 mov     eax, 32
 .text:0800A318                 jmp     adsp_66
 .text:0800A31D ; ---------------------------------------------------------------------------
 .text:0800A31D
 .text:0800A31D adsp_65:                                ; ...
-.text:0800A31D                 mov     eax, 10h
+.text:0800A31D                 mov     eax, 16
 .text:0800A322
 .text:0800A322 adsp_66:                                ; ...
-.text:0800A322                 mov     [ebp+var_C], eax
+.text:0800A322                 mov     [ebp+defdisp], eax
 .text:0800A325                 mov     eax, 0
-.text:0800A32A                 mov     [ebp+var_4], eax
+.text:0800A32A                 mov     [ebp+j], eax    ; for (j = 0; j < ins->operands; j++) {
 .text:0800A32D
 .text:0800A32D adsp_67:                                ; ...
-.text:0800A32D                 mov     eax, [ebp+arg_0]
-.text:0800A330                 add     eax, 28h
-.text:0800A333                 mov     ecx, [ebp+var_4]
+.text:0800A32D                 mov     eax, [ebp+ins]
+.text:0800A330                 add     eax, 40         ; ins->operands (adres) = ins + 64
+.text:0800A333                 mov     ecx, [ebp+j]
 .text:0800A336                 mov     edx, [eax]
 .text:0800A338                 cmp     ecx, edx
 .text:0800A33A                 jge     adsp_76
@@ -16741,48 +16748,49 @@
 .text:0800A345 ; ---------------------------------------------------------------------------
 .text:0800A345
 .text:0800A345 adsp_68:                                ; ...
-.text:0800A345                 mov     eax, [ebp+var_4]
+.text:0800A345                 mov     eax, [ebp+j]
 .text:0800A348                 mov     ecx, eax
 .text:0800A34A                 inc     eax
-.text:0800A34B                 mov     [ebp+var_4], eax
-.text:0800A34E                 jmp     short adsp_67
+.text:0800A34B                 mov     [ebp+j], eax    ; j++
+.text:0800A34E                 jmp     short adsp_67   ; (next for)
 .text:0800A350 ; ---------------------------------------------------------------------------
 .text:0800A350
 .text:0800A350 adsp_69:                                ; ...
-.text:0800A350                 mov     eax, [ebp+arg_0]
-.text:0800A353                 add     eax, 30h
-.text:0800A356                 mov     ecx, [ebp+var_4]
-.text:0800A359                 shl     ecx, 6
+.text:0800A350                 mov     eax, [ebp+ins]  ; if (!(MEM_OFFS & ~ins->oprs[j].type) &&
+.text:0800A353                 add     eax, 48         ; ins->oprs[0].type address
+.text:0800A356                 mov     ecx, [ebp+j]
+.text:0800A359                 shl     ecx, 6          ; j*64 /// operand structure size = 64
 .text:0800A35C                 add     eax, ecx
-.text:0800A35E                 mov     ecx, [eax]
+.text:0800A35E                 mov     ecx, [eax]      ; ins->oprs[j].type (64 bit value)
 .text:0800A360                 add     eax, 4
 .text:0800A363                 mov     edx, [eax]
-.text:0800A365                 xor     ecx, 0FFFFFFFFh
+.text:0800A365                 xor     ecx, 0FFFFFFFFh ; ~ins->oprs[j].type
 .text:0800A368                 xor     edx, 0FFFFFFFFh
-.text:0800A36B                 and     ecx, 4000Ch
+.text:0800A36B                 and     ecx, 4000Ch     ; MEM_OFFS = (shl (1) << 18) + 8 + 4 = 40000 + 12
 .text:0800A371                 mov     eax, 0
 .text:0800A376                 cmp     eax, 0
 .text:0800A379                 jnz     adsp_70
 .text:0800A37F                 cmp     ecx, 0
-.text:0800A382                 jz      adsp_71
+.text:0800A382                 jz      adsp_71         ; (condition is true)
 .text:0800A388
 .text:0800A388 adsp_70:                                ; ...
-.text:0800A388                 jmp     adsp_75
+.text:0800A388                 jmp     adsp_75         ; (condition is false) /// (next for)
 .text:0800A38D ; ---------------------------------------------------------------------------
 .text:0800A38D
 .text:0800A38D adsp_71:                                ; ...
-.text:0800A38D                 mov     eax, [ebp+arg_0]
-.text:0800A390                 add     eax, 30h
-.text:0800A393                 mov     ecx, [ebp+var_4]
+.text:0800A38D                 mov     eax, [ebp+ins]  ; (ins->oprs[j].disp_size ?
+.text:0800A38D                                         ; ins->oprs[j].disp_size : defdisp) != ins->addr_size) {
+.text:0800A390                 add     eax, 48
+.text:0800A393                 mov     ecx, [ebp+j]
 .text:0800A396                 shl     ecx, 6
 .text:0800A399                 add     eax, ecx
-.text:0800A39B                 add     eax, 8
+.text:0800A39B                 add     eax, 8          ; ins->oprs[j].disp_size address
 .text:0800A39E                 mov     ecx, [eax]
 .text:0800A3A0                 cmp     ecx, 0
-.text:0800A3A3                 jz      adsp_72
-.text:0800A3A9                 mov     eax, [ebp+arg_0]
-.text:0800A3AC                 add     eax, 30h
-.text:0800A3AF                 mov     ecx, [ebp+var_4]
+.text:0800A3A3                 jz      adsp_72         ; (false) /// (use defdisp)
+.text:0800A3A9                 mov     eax, [ebp+ins]  ; (true) /// (use itself)
+.text:0800A3AC                 add     eax, 48
+.text:0800A3AF                 mov     ecx, [ebp+j]
 .text:0800A3B2                 shl     ecx, 6
 .text:0800A3B5                 add     eax, ecx
 .text:0800A3B7                 add     eax, 8
@@ -16790,37 +16798,41 @@
 .text:0800A3BF ; ---------------------------------------------------------------------------
 .text:0800A3BF
 .text:0800A3BF adsp_72:                                ; ...
-.text:0800A3BF                 mov     eax, [ebp+var_C]
+.text:0800A3BF                 mov     eax, [ebp+defdisp]
 .text:0800A3C2                 jmp     adsp_74
 .text:0800A3C7 ; ---------------------------------------------------------------------------
 .text:0800A3C7
 .text:0800A3C7 adsp_73:                                ; ...
-.text:0800A3C7                 mov     ecx, [eax]
+.text:0800A3C7                 mov     ecx, [eax]      ; ins->oprs[j].disp_size value
 .text:0800A3C9                 mov     eax, ecx
 .text:0800A3CB
 .text:0800A3CB adsp_74:                                ; ...
-.text:0800A3CB                 mov     ecx, [ebp+arg_0]
-.text:0800A3CE                 add     ecx, 2Ch
-.text:0800A3D1                 mov     edx, [ecx]
-.text:0800A3D3                 cmp     eax, edx
-.text:0800A3D5                 jz      adsp_75
-.text:0800A3DB                 mov     eax, [ebp+arg_0]
-.text:0800A3DE                 add     eax, 30h
-.text:0800A3E1                 mov     ecx, [ebp+var_4]
+.text:0800A3CB                 mov     ecx, [ebp+ins]
+.text:0800A3CE                 add     ecx, 44         ; ins->addr_size address
+.text:0800A3D1                 mov     edx, [ecx]      ; ins->addr_size value
+.text:0800A3D3                 cmp     eax, edx        ; (check '!=' condition)
+.text:0800A3D5                 jz      adsp_75         ; (condion is false, skip)
+.text:0800A3DB                 mov     eax, [ebp+ins]  ; /* mem_offs sizes must match the address size; if not,
+.text:0800A3DB                                         ; strip the MEM_OFFS bit and match only EA instructions */
+.text:0800A3DE                 add     eax, 48
+.text:0800A3E1                 mov     ecx, [ebp+j]    ; ins->oprs[j].type &= ~(MEM_OFFS & ~MEMORY);
 .text:0800A3E4                 shl     ecx, 6
 .text:0800A3E7                 add     eax, ecx
-.text:0800A3E9                 mov     [ebp+var_30], eax
+.text:0800A3E9                 mov     [ebp+tmp3], eax
 .text:0800A3EC                 mov     ecx, [eax]
 .text:0800A3EE                 add     eax, 4
 .text:0800A3F1                 mov     edx, [eax]
-.text:0800A3F3                 and     ecx, 0FFFBFFFFh
-.text:0800A3F9                 mov     eax, [ebp+var_30]
-.text:0800A3FC                 mov     [eax], ecx
+.text:0800A3F3                 and     ecx, 0FFFBFFFFh ; MEM_OFFS = 4000Ch /// MEMORY = 0Ch
+.text:0800A3F3                                         ; MEMOFFS & ~MEMORY = 4000Ch & 0FFFF3h = 40000h
+.text:0800A3F3                                         ; ~(MEM_OFFS & ~MEMORY) = ~40000h = 0FFFBFFFFh
+.text:0800A3F3                                         ; 0FFFFFFFFh:0FFFBFFFFh
+.text:0800A3F9                 mov     eax, [ebp+tmp3]
+.text:0800A3FC                 mov     [eax], ecx      ; ins->oprs[j].type &=
 .text:0800A3FE                 add     eax, 4
 .text:0800A401                 mov     [eax], edx
 .text:0800A403
 .text:0800A403 adsp_75:                                ; ...
-.text:0800A403                 jmp     adsp_68
+.text:0800A403                 jmp     adsp_68         ; (next for)
 .text:0800A408 ; ---------------------------------------------------------------------------
 .text:0800A408
 .text:0800A408 adsp_76:                                ; ...

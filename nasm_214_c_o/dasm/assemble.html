@@ -16511,27 +16511,28 @@
 .text:08009DEA </span>proc            add_asp near            <span style="color:green">; assemble+7DE↑p
 </span><span style="color:black">.text:08009DEA                                         </span><span style="color:green">; insn_size+2F4↑p
 </span><span style="color:black">.text:08009DEA
-.text:08009DEA </span><span style="color:green">var_30          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-30h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_2C          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-2Ch
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_28          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-28h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_24          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-24h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_20          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-20h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_1C          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-1Ch
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_18          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-18h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_14          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-14h
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_C           </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-0Ch
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_8           </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-8
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">var_4           </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-4
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">arg_0           </span><span style="color:navy">= dword ptr  </span><span style="color:#008040">8
-</span><span style="color:black">.text:08009DEA </span><span style="color:green">arg_4           </span><span style="color:navy">= dword ptr  </span><span style="color:#008040">0Ch
+.text:08009DEA </span><span style="color:green">tmp3            </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-30h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">tmp2            </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-2Ch
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">tmp1            </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-28h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">_ds             </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-24h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">b               </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-20h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">b_h             </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-1Ch
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">i               </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-18h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">i_h             </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-14h
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">defdisp         </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-0Ch
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">valid           </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-8
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">j               </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-4
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">ins             </span><span style="color:navy">= dword ptr  </span><span style="color:#008040">8
+</span><span style="color:black">.text:08009DEA </span><span style="color:green">addrbits        </span><span style="color:navy">= dword ptr  </span><span style="color:#008040">0Ch
 </span><span style="color:black">.text:08009DEA
-.text:08009DEA                 </span><span style="color:navy">push    ebp
-</span><span style="color:black">.text:08009DEB                 </span><span style="color:navy">mov     ebp, esp
-</span><span style="color:black">.text:08009DED                 </span><span style="color:navy">sub     esp, </span><span style="color:green">30h
+.text:08009DEA                 </span><span style="color:navy">push    ebp             </span>; static void add_asp(insn *ins, int addrbits)
+<span style="color:black">.text:08009DEB                 </span><span style="color:navy">mov     ebp, esp        </span>; int j, valid;
+<span style="color:black">.text:08009DEB                                         </span>; int defdisp;
+<span style="color:black">.text:08009DED                 </span><span style="color:navy">sub     esp, </span><span style="color:green">48
 </span><span style="color:black">.text:08009DF3                 </span><span style="color:navy">nop
-</span><span style="color:black">.text:08009DF4                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:08009DF7                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">40h
-</span><span style="color:black">.text:08009DFA                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
+</span><span style="color:black">.text:08009DF4                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:08009DF7                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">64         </span>; valid = (addrbits == 64) ? 64|32 : 32|16;
+<span style="color:black">.text:08009DFA                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009DFF                 </span><span style="color:navy">setz    al
 </span><span style="color:black">.text:08009E02                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009E05                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_1
@@ -16539,46 +16540,46 @@
 </span><span style="color:black">.text:08009E10 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E10
 .text:08009E10 </span><span style="color:gray">adsp_1</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+1B↑j
-</span><span style="color:black">.text:08009E10                 </span><span style="color:navy">mov     eax, </span><span style="color:green">30h
+</span><span style="color:black">.text:08009E10                 </span><span style="color:navy">mov     eax, </span><span style="color:green">48
 </span><span style="color:black">.text:08009E15                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_3
 </span><span style="color:black">.text:08009E1A </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E1A
 .text:08009E1A </span><span style="color:gray">adsp_2</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+21↑j
-</span><span style="color:black">.text:08009E1A                 </span><span style="color:navy">mov     eax, </span><span style="color:green">60h
+</span><span style="color:black">.text:08009E1A                 </span><span style="color:navy">mov     eax, </span><span style="color:green">96
 </span><span style="color:black">.text:08009E1F
 .text:08009E1F </span><span style="color:gray">adsp_3</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+2B↑j
-</span><span style="color:black">.text:08009E1F                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
-</span><span style="color:black">.text:08009E22                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009E25                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
-</span><span style="color:black">.text:08009E28                 </span><span style="color:navy">add     eax, </span><span style="color:green">14h
-</span><span style="color:black">.text:08009E2B                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_12
+</span><span style="color:black">.text:08009E1F                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
+</span><span style="color:black">.text:08009E22                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; switch (ins-&gt;prefixes[PPS_ASIZE]) {
+<span style="color:black">.text:08009E25                 </span><span style="color:navy">add     eax, </span><span style="color:green">4          </span>; ins-&gt;prefixes[0] address
+<span style="color:black">.text:08009E28                 </span><span style="color:navy">add     eax, </span><span style="color:green">20         </span>; 5*int_size = 20 /// PPS_ASIZE = 5
+<span style="color:black">.text:08009E2B                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_12
 </span><span style="color:black">.text:08009E30 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E30
 .text:08009E30 </span><span style="color:gray">adsp_4</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+BA↓j
-</span><span style="color:black">.text:08009E30                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:08009E33                 </span><span style="color:navy">and     eax, </span><span style="color:green">10h
-</span><span style="color:black">.text:08009E36                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:08009E30                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; case P_A16: (241)
+<span style="color:black">.text:08009E33                 </span><span style="color:navy">and     eax, </span><span style="color:green">16
+</span><span style="color:black">.text:08009E36                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:08009E39                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
 </span><span style="color:black">.text:08009E3E </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E3E
 .text:08009E3E </span><span style="color:gray">adsp_5</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+C2↓j
-</span><span style="color:black">.text:08009E3E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:08009E41                 </span><span style="color:navy">and     eax, </span><span style="color:green">20h
-</span><span style="color:black">.text:08009E44                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:08009E3E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; case P_A32: (242)
+<span style="color:black">.text:08009E41                 </span><span style="color:navy">and     eax, </span><span style="color:green">32
+</span><span style="color:black">.text:08009E44                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:08009E47                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
 </span><span style="color:black">.text:08009E4C </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E4C
 .text:08009E4C </span><span style="color:gray">adsp_6</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+CA↓j
-</span><span style="color:black">.text:08009E4C                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:08009E4F                 </span><span style="color:navy">and     eax, </span><span style="color:green">40h
-</span><span style="color:black">.text:08009E52                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:08009E4C                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; case P_A64: (243)
+<span style="color:black">.text:08009E4F                 </span><span style="color:navy">and     eax, </span><span style="color:green">64
+</span><span style="color:black">.text:08009E52                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:08009E55                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
 </span><span style="color:black">.text:08009E5A </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E5A
 .text:08009E5A </span><span style="color:gray">adsp_7</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+D2↓j
-</span><span style="color:black">.text:08009E5A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:08009E5D                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">20h
-</span><span style="color:black">.text:08009E60                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
+</span><span style="color:black">.text:08009E5A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">] </span>; case P_ASP: (244)
+<span style="color:black">.text:08009E5D                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">32         </span>; valid &amp;= (addrbits == 32) ? 16 : 32;
+<span style="color:black">.text:08009E60                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009E65                 </span><span style="color:navy">setz    al
 </span><span style="color:black">.text:08009E68                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009E6B                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_8
@@ -16586,89 +16587,91 @@
 </span><span style="color:black">.text:08009E76 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E76
 .text:08009E76 </span><span style="color:gray">adsp_8</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+81↑j
-</span><span style="color:black">.text:08009E76                 </span><span style="color:navy">mov     eax, </span><span style="color:green">20h
+</span><span style="color:black">.text:08009E76                 </span><span style="color:navy">mov     eax, </span><span style="color:green">32
 </span><span style="color:black">.text:08009E7B                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_10
 </span><span style="color:black">.text:08009E80 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E80
 .text:08009E80 </span><span style="color:gray">adsp_9</span><span style="color:navy">:                                 </span><span style="color:green">; add_asp+87↑j
-</span><span style="color:black">.text:08009E80                 </span><span style="color:navy">mov     eax, </span><span style="color:green">10h
+</span><span style="color:black">.text:08009E80                 </span><span style="color:navy">mov     eax, </span><span style="color:green">16
 </span><span style="color:black">.text:08009E85
 .text:08009E85 </span><span style="color:gray">adsp_10</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+91↑j
-</span><span style="color:black">.text:08009E85                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
+</span><span style="color:black">.text:08009E85                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">valid</span><span style="color:navy">]
 </span><span style="color:black">.text:08009E88                 </span><span style="color:navy">and     ecx, eax
-</span><span style="color:black">.text:08009E8A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], ecx
-</span><span style="color:black">.text:08009E8D                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
-</span><span style="color:black">.text:08009E92 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:08009E8A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], ecx
+</span><span style="color:black">.text:08009E8D                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13         </span>; break;
+<span style="color:black">.text:08009E92 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E92
 .text:08009E92 </span><span style="color:gray">adsp_11</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+D4↓j
-</span><span style="color:black">.text:08009E92                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
-</span><span style="color:black">.text:08009E97 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:08009E92                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13         </span>; case default:
+<span style="color:black">.text:08009E92                                         </span>; break;
+<span style="color:black">.text:08009E97 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E97                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_13
 </span><span style="color:black">.text:08009E9C </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009E9C
 .text:08009E9C </span><span style="color:gray">adsp_12</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+41↑j
-</span><span style="color:black">.text:08009E9C                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:08009E9E                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F1h
-</span><span style="color:black">.text:08009EA4                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_4
-</span><span style="color:black">.text:08009EA6                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F2h
-</span><span style="color:black">.text:08009EAC                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_5
-</span><span style="color:black">.text:08009EAE                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F3h
-</span><span style="color:black">.text:08009EB4                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_6
-</span><span style="color:black">.text:08009EB6                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F4h
-</span><span style="color:black">.text:08009EBC                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_7
-</span><span style="color:black">.text:08009EBE                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_11
-</span><span style="color:black">.text:08009EC0 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:08009E9C                 </span><span style="color:navy">mov     ecx, [eax]      </span>; switch (ins-&gt;prefixes[PPS_ASIZE]) {
+<span style="color:black">.text:08009E9E                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F1h       </span>; case P_A16: (241)
+<span style="color:black">.text:08009EA4                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_4
+</span><span style="color:black">.text:08009EA6                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F2h       </span>; case P_A32: (242)
+<span style="color:black">.text:08009EAC                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_5
+</span><span style="color:black">.text:08009EAE                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F3h       </span>; case P_A64: (243)
+<span style="color:black">.text:08009EB4                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_6
+</span><span style="color:black">.text:08009EB6                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0F4h       </span>; case P_ASP: (244)
+<span style="color:black">.text:08009EBC                 </span><span style="color:navy">jz      short </span><span style="color:gray">adsp_7
+</span><span style="color:black">.text:08009EBE                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_11   </span>; case default:
+<span style="color:black">.text:08009EC0 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009EC0
 .text:08009EC0 </span><span style="color:gray">adsp_13</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+4F↑j
 </span><span style="color:black">.text:08009EC0                                         </span><span style="color:green">; add_asp+5D↑j ...
-</span><span style="color:black">.text:08009EC0                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
-</span><span style="color:black">.text:08009EC5                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_4</span><span style="color:navy">], eax
+</span><span style="color:black">.text:08009EC0                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0          </span>; for (j = 0; j &lt; ins-&gt;operands; j++) {
+<span style="color:black">.text:08009EC5                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">j</span><span style="color:navy">], eax
 </span><span style="color:black">.text:08009EC8
 .text:08009EC8 </span><span style="color:gray">adsp_14</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+FF↓j
-</span><span style="color:black">.text:08009EC8                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009ECB                 </span><span style="color:navy">add     eax, </span><span style="color:green">28h
-</span><span style="color:black">.text:08009ECE                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
-</span><span style="color:black">.text:08009ED1                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:08009ED3                 </span><span style="color:navy">cmp     ecx, edx
+</span><span style="color:black">.text:08009EC8                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:08009ECB                 </span><span style="color:navy">add     eax, </span><span style="color:green">40         </span>; ins-&gt;operands (address)
+<span style="color:black">.text:08009ECE                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
+</span><span style="color:black">.text:08009ED1                 </span><span style="color:navy">mov     edx, [eax]      </span>; ins-&gt;operands
+<span style="color:black">.text:08009ED3                 </span><span style="color:navy">cmp     ecx, edx
 </span><span style="color:black">.text:08009ED5                 </span><span style="color:navy">jge     </span><span style="color:gray">adsp_51
 </span><span style="color:black">.text:08009EDB                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_16
 </span><span style="color:black">.text:08009EE0 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009EE0
 .text:08009EE0 </span><span style="color:gray">adsp_15</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_50↓j
-</span><span style="color:black">.text:08009EE0                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009EE0                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009EE3                 </span><span style="color:navy">mov     ecx, eax
 </span><span style="color:black">.text:08009EE5                 </span><span style="color:navy">inc     eax
-</span><span style="color:black">.text:08009EE6                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_4</span><span style="color:navy">], eax
-</span><span style="color:black">.text:08009EE9                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_14
-</span><span style="color:black">.text:08009EEB </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:08009EE6                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">j</span><span style="color:navy">], eax    </span>; j++
+<span style="color:black">.text:08009EE9                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_14   </span>; (next for)
+<span style="color:black">.text:08009EEB </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009EEB
 .text:08009EEB </span><span style="color:gray">adsp_16</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+F1↑j
-</span><span style="color:black">.text:08009EEB                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009EEE                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009EF1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
-</span><span style="color:black">.text:08009EF4                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
-</span><span style="color:black">.text:08009EF7                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009EF9                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:08009EFB                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
-</span><span style="color:black">.text:08009EFE                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:08009F00                 </span><span style="color:navy">push    edx
+</span><span style="color:black">.text:08009EEB                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; if (is_class(MEMORY, ins-&gt;oprs[j].type)) {
+<span style="color:black">.text:08009EEE                 </span><span style="color:navy">add     eax, </span><span style="color:green">48         </span>; ins-&gt;oprs[0] (address)
+<span style="color:black">.text:08009EF1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
+</span><span style="color:black">.text:08009EF4                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6          </span>; operand structure size = 64
+<span style="color:black">.text:08009EF7                 </span><span style="color:navy">add     eax, ecx
+</span><span style="color:black">.text:08009EF9                 </span><span style="color:navy">mov     ecx, [eax]      </span>; ins-&gt;oprs[j].type (low 32-bit)
+<span style="color:black">.text:08009EFB                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
+</span><span style="color:black">.text:08009EFE                 </span><span style="color:navy">mov     edx, [eax]      </span>; ins-&gt;oprs[j].type (high 32-bit)
+<span style="color:black">.text:08009F00                 </span><span style="color:navy">push    edx
 </span><span style="color:black">.text:08009F01                 </span><span style="color:navy">push    ecx
-</span><span style="color:black">.text:08009F02                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0Ch
-</span><span style="color:black">.text:08009F07                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:08009F0C                 </span><span style="color:navy">push    ecx
-</span><span style="color:black">.text:08009F0D                 </span><span style="color:navy">push    eax
+</span><span style="color:black">.text:08009F02                 </span><span style="color:navy">mov     eax, </span><span style="color:green">12         </span>; MEMORY = 12 (64 bit)
+<span style="color:black">.text:08009F07                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
+</span><span style="color:black">.text:08009F0C                 </span><span style="color:navy">push    ecx             </span>; (high 32-bit is 0)
+<span style="color:black">.text:08009F0D                 </span><span style="color:navy">push    eax
 </span><span style="color:black">.text:08009F0E                 </span><span style="color:navy">call    </span>is_class
-<span style="color:black">.text:08009F13                 </span><span style="color:navy">add     esp, </span><span style="color:green">10h
+<span style="color:black">.text:08009F13                 </span><span style="color:navy">add     esp, </span><span style="color:green">16
 </span><span style="color:black">.text:08009F16                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009F19                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_50
-</span><span style="color:black">.text:08009F1F                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009F22                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009F25                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009F1F                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; opflags_t i, b;
+<span style="color:black">.text:08009F22                 </span><span style="color:navy">add     eax, </span><span style="color:green">48         </span>; /* Verify as Register */
+<span style="color:black">.text:08009F22                                         </span>; if (!is_register(ins-&gt;oprs[j].indexreg))
+<span style="color:black">.text:08009F25                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009F28                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:08009F2B                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009F2D                 </span><span style="color:navy">add     eax, </span><span style="color:green">10h
-</span><span style="color:black">.text:08009F30                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:08009F32                 </span><span style="color:navy">push    ecx
+</span><span style="color:black">.text:08009F2D                 </span><span style="color:navy">add     eax, </span><span style="color:green">16
+</span><span style="color:black">.text:08009F30                 </span><span style="color:navy">mov     ecx, [eax]      </span>; ins-&gt;oprs[j].indexreg
+<span style="color:black">.text:08009F32                 </span><span style="color:navy">push    ecx
 </span><span style="color:black">.text:08009F33                 </span><span style="color:navy">call    </span>is_register
 <span style="color:black">.text:08009F38                 </span><span style="color:navy">add     esp, </span><span style="color:green">4
 </span><span style="color:black">.text:08009F3B                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
@@ -16679,18 +16682,18 @@
 .text:08009F49 </span><span style="color:gray">adsp_17</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+154↑j
 </span><span style="color:black">.text:08009F49                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009F4E                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:08009F53                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_18</span><span style="color:navy">], eax
-</span><span style="color:black">.text:08009F56                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_14</span><span style="color:navy">], ecx
+</span><span style="color:black">.text:08009F53                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i</span><span style="color:navy">], eax    </span>; i = 0;
+<span style="color:black">.text:08009F56                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i_h</span><span style="color:navy">], ecx
 </span><span style="color:black">.text:08009F59                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_19
 </span><span style="color:black">.text:08009F5E </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009F5E
 .text:08009F5E </span><span style="color:gray">adsp_18</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+15A↑j
-</span><span style="color:black">.text:08009F5E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009F61                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009F64                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009F5E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; else
+<span style="color:black">.text:08009F61                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:08009F64                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009F67                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:08009F6A                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009F6C                 </span><span style="color:navy">add     eax, </span><span style="color:green">10h
+</span><span style="color:black">.text:08009F6C                 </span><span style="color:navy">add     eax, </span><span style="color:green">16
 </span><span style="color:black">.text:08009F6F                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:08009F71                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">3
 </span><span style="color:black">.text:08009F74                 </span><span style="color:navy">mov     eax, offset </span><span style="color:#ff00ff">nasm_reg_flags
@@ -16698,16 +16701,16 @@
 </span><span style="color:black">.text:08009F7B                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:08009F7D                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
 </span><span style="color:black">.text:08009F80                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:08009F82                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_18</span><span style="color:navy">], ecx
-</span><span style="color:black">.text:08009F85                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_14</span><span style="color:navy">], edx
+</span><span style="color:black">.text:08009F82                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i</span><span style="color:navy">], ecx    </span>; i = nasm_reg_flags[ins-&gt;oprs[j].indexreg];
+<span style="color:black">.text:08009F85                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i_h</span><span style="color:navy">], edx
 </span><span style="color:black">.text:08009F88
 .text:08009F88 </span><span style="color:gray">adsp_19</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+16F↑j
-</span><span style="color:black">.text:08009F88                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009F8B                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009F8E                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009F88                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; /* Verify as Register */
+<span style="color:black">.text:08009F8B                 </span><span style="color:navy">add     eax, </span><span style="color:green">48         </span>; if (!is_register(ins-&gt;oprs[j].basereg))
+<span style="color:black">.text:08009F8E                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009F91                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:08009F94                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009F96                 </span><span style="color:navy">add     eax, </span><span style="color:green">0Ch
+</span><span style="color:black">.text:08009F96                 </span><span style="color:navy">add     eax, </span><span style="color:green">12
 </span><span style="color:black">.text:08009F99                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:08009F9B                 </span><span style="color:navy">push    ecx
 </span><span style="color:black">.text:08009F9C                 </span><span style="color:navy">call    </span>is_register
@@ -16720,18 +16723,18 @@
 .text:08009FB2 </span><span style="color:gray">adsp_20</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+1BD↑j
 </span><span style="color:black">.text:08009FB2                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:08009FB7                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:08009FBC                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_20</span><span style="color:navy">], eax
-</span><span style="color:black">.text:08009FBF                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">], ecx
+</span><span style="color:black">.text:08009FBC                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">b</span><span style="color:navy">], eax    </span>; b = 0;
+<span style="color:black">.text:08009FBF                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">b_h</span><span style="color:navy">], ecx
 </span><span style="color:black">.text:08009FC2                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_22
 </span><span style="color:black">.text:08009FC7 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:08009FC7
 .text:08009FC7 </span><span style="color:gray">adsp_21</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+1C3↑j
-</span><span style="color:black">.text:08009FC7                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009FCA                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009FCD                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009FC7                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; else
+<span style="color:black">.text:08009FCA                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:08009FCD                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009FD0                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:08009FD3                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009FD5                 </span><span style="color:navy">add     eax, </span><span style="color:green">0Ch
+</span><span style="color:black">.text:08009FD5                 </span><span style="color:navy">add     eax, </span><span style="color:green">12
 </span><span style="color:black">.text:08009FD8                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:08009FDA                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">3
 </span><span style="color:black">.text:08009FDD                 </span><span style="color:navy">mov     eax, offset </span><span style="color:#ff00ff">nasm_reg_flags
@@ -16739,29 +16742,29 @@
 </span><span style="color:black">.text:08009FE4                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:08009FE6                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
 </span><span style="color:black">.text:08009FE9                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:08009FEB                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_20</span><span style="color:navy">], ecx
-</span><span style="color:black">.text:08009FEE                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">], edx
+</span><span style="color:black">.text:08009FEB                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">b</span><span style="color:navy">], ecx    </span>; b = nasm_reg_flags[ins-&gt;oprs[j].basereg];
+<span style="color:black">.text:08009FEE                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">b_h</span><span style="color:navy">], edx
 </span><span style="color:black">.text:08009FF1
 .text:08009FF1 </span><span style="color:gray">adsp_22</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+1D8↑j
-</span><span style="color:black">.text:08009FF1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:08009FF4                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:08009FF7                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:08009FF1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; if (ins-&gt;oprs[j].scale == 0)
+<span style="color:black">.text:08009FF4                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:08009FF7                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:08009FFA                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:08009FFD                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:08009FFF                 </span><span style="color:navy">add     eax, </span><span style="color:green">14h
+</span><span style="color:black">.text:08009FFF                 </span><span style="color:navy">add     eax, </span><span style="color:green">20
 </span><span style="color:black">.text:0800A002                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:0800A004                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A007                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_23
 </span><span style="color:black">.text:0800A00D                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A012                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A017                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_18</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A01A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_14</span><span style="color:navy">], ecx
+</span><span style="color:black">.text:0800A017                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i</span><span style="color:navy">], eax    </span>; i = 0;
+<span style="color:black">.text:0800A01A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">i_h</span><span style="color:navy">], ecx
 </span><span style="color:black">.text:0800A01D
 .text:0800A01D </span><span style="color:gray">adsp_23</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+21D↑j
-</span><span style="color:black">.text:0800A01D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_14</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A020                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
+</span><span style="color:black">.text:0800A01D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">i_h</span><span style="color:navy">]  </span>; if (!i &amp;&amp; !b) {
+<span style="color:black">.text:0800A020                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A023                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_24
-</span><span style="color:black">.text:0800A029                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_18</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A029                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">i</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A02C                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A02F                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_25
 </span><span style="color:black">.text:0800A035
@@ -16770,30 +16773,30 @@
 </span><span style="color:black">.text:0800A03A </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A03A
 .text:0800A03A </span><span style="color:gray">adsp_25</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+245↑j
-</span><span style="color:black">.text:0800A03A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A03A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">b_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A03D                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A040                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_26
-</span><span style="color:black">.text:0800A046                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_20</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A046                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">b</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A049                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A04C                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_27
 </span><span style="color:black">.text:0800A052
 .text:0800A052 </span><span style="color:gray">adsp_26</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+256↑j
-</span><span style="color:black">.text:0800A052                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_32
-</span><span style="color:black">.text:0800A057 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A052                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_32         </span>; } else {
+<span style="color:black">.text:0800A057 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A057
 .text:0800A057 </span><span style="color:gray">adsp_27</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+262↑j
-</span><span style="color:black">.text:0800A057                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A05A                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:0800A05D                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A057                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A05A                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:0800A05D                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A060                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:0800A063                 </span><span style="color:navy">add     eax, ecx
 </span><span style="color:black">.text:0800A065                 </span><span style="color:navy">add     eax, </span><span style="color:green">8
 </span><span style="color:black">.text:0800A068                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:0800A06A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_24</span><span style="color:navy">], ecx
-</span><span style="color:black">.text:0800A06D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A070                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">40h
-</span><span style="color:black">.text:0800A073                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_28
-</span><span style="color:black">.text:0800A079                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_24</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A06A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">_ds</span><span style="color:navy">], ecx  </span>; int ds = ins-&gt;oprs[j].disp_size;
+<span style="color:black">.text:0800A06D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A070                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">64         </span>; if ((addrbits != 64 &amp;&amp; ds &gt; 8) ||
+<span style="color:black">.text:0800A073                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_28
+</span><span style="color:black">.text:0800A079                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">_ds</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A07C                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">8
 </span><span style="color:black">.text:0800A07F                 </span><span style="color:navy">jle     </span><span style="color:gray">adsp_28
 </span><span style="color:black">.text:0800A085                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_30
@@ -16801,13 +16804,13 @@
 </span><span style="color:black">.text:0800A08A
 .text:0800A08A </span><span style="color:gray">adsp_28</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+289↑j
 </span><span style="color:black">.text:0800A08A                                         </span><span style="color:green">; add_asp+295↑j
-</span><span style="color:black">.text:0800A08A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A08D                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">40h
+</span><span style="color:black">.text:0800A08A                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">] </span>; (addrbits == 64 &amp;&amp; ds == 16))
+<span style="color:black">.text:0800A08D                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">64
 </span><span style="color:black">.text:0800A090                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_29
-</span><span style="color:black">.text:0800A096                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_24</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A099                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">10h
-</span><span style="color:black">.text:0800A09C                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_29
-</span><span style="color:black">.text:0800A0A2                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_30
+</span><span style="color:black">.text:0800A096                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">_ds</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A099                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">16
+</span><span style="color:black">.text:0800A09C                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_29         </span>; (next for)
+<span style="color:black">.text:0800A0A2                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_30
 </span><span style="color:black">.text:0800A0A7 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A0A7
 .text:0800A0A7 </span><span style="color:gray">adsp_29</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+2A6↑j
@@ -16817,86 +16820,89 @@
 </span><span style="color:black">.text:0800A0AC
 .text:0800A0AC </span><span style="color:gray">adsp_30</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+29B↑j
 </span><span style="color:black">.text:0800A0AC                                         </span><span style="color:green">; add_asp+2B8↑j
-</span><span style="color:black">.text:0800A0AC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A0AF                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_24</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A0AC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A0AF                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">_ds</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A0B2                 </span><span style="color:navy">and     eax, ecx
-</span><span style="color:black">.text:0800A0B4                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A0B7
+</span><span style="color:black">.text:0800A0B4                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax </span>; valid &amp;= ds;
+<span style="color:black">.text:0800A0B7
 .text:0800A0B7 </span><span style="color:gray">adsp_31</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_29↑j
-</span><span style="color:black">.text:0800A0B7                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_50
-</span><span style="color:black">.text:0800A0BC </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A0B7                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_50         </span>; (next for)
+<span style="color:black">.text:0800A0BC </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A0BC
 .text:0800A0BC </span><span style="color:gray">adsp_32</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_24↑j
 </span><span style="color:black">.text:0800A0BC                                         </span><span style="color:green">; add_asp:adsp_26↑j
-</span><span style="color:black">.text:0800A0BC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_20</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A0BF                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A0C2                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A0BC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">b</span><span style="color:navy">]    </span>; } else {
+<span style="color:black">.text:0800A0BF                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh </span>; if (!(REG16 &amp; ~b))
+<span style="color:black">.text:0800A0C2                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">b_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A0C5                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A0C8                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A0CE                 </span><span style="color:navy">and     ecx, </span><span style="color:green">2
+</span><span style="color:black">.text:0800A0C8                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG16 = 256 + (shl (1) &lt; 33) + 4 + 1 = 2:261
+<span style="color:black">.text:0800A0C8                                         </span>;         REG_CLASS_GPR | BITS16 | REGMEM | REGISTER
+<span style="color:black">.text:0800A0CE                 </span><span style="color:navy">and     ecx, </span><span style="color:green">2
 </span><span style="color:black">.text:0800A0D1                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A0D4                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_33
 </span><span style="color:black">.text:0800A0DA                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A0DD                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_34
-</span><span style="color:black">.text:0800A0E3
+</span><span style="color:black">.text:0800A0DD                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_34         </span>; (if condition is true)
+<span style="color:black">.text:0800A0E3
 .text:0800A0E3 </span><span style="color:gray">adsp_33</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+2EA↑j
-</span><span style="color:black">.text:0800A0E3                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_35
-</span><span style="color:black">.text:0800A0E8 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A0E3                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_35         </span>; (if condition is false)
+<span style="color:black">.text:0800A0E8 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A0E8
 .text:0800A0E8 </span><span style="color:gray">adsp_34</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+2F3↑j
-</span><span style="color:black">.text:0800A0E8                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A0EB                 </span><span style="color:navy">and     eax, </span><span style="color:green">10h
-</span><span style="color:black">.text:0800A0EE                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A0E8                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 16;
+<span style="color:black">.text:0800A0EB                 </span><span style="color:navy">and     eax, </span><span style="color:green">16
+</span><span style="color:black">.text:0800A0EE                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A0F1
 .text:0800A0F1 </span><span style="color:gray">adsp_35</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_33↑j
-</span><span style="color:black">.text:0800A0F1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_20</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A0F4                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A0F7                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A0F1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">b</span><span style="color:navy">]    </span>; if (!(REG32 &amp; ~b))
+<span style="color:black">.text:0800A0F4                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A0F7                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">b_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A0FA                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A0FD                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A103                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4
+</span><span style="color:black">.text:0800A0FD                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG32 = 256 + (shl (1) &lt; 34) + 4 + 1 = 4:261
+<span style="color:black">.text:0800A0FD                                         </span>;         REG_CLASS_GPR | BITS32 | REGMEM | REGISTER
+<span style="color:black">.text:0800A103                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4
 </span><span style="color:black">.text:0800A106                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A109                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_36
 </span><span style="color:black">.text:0800A10F                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A112                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_37
-</span><span style="color:black">.text:0800A118
+</span><span style="color:black">.text:0800A112                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_37         </span>; (if condition is true)
+<span style="color:black">.text:0800A118
 .text:0800A118 </span><span style="color:gray">adsp_36</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+31F↑j
-</span><span style="color:black">.text:0800A118                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_38
-</span><span style="color:black">.text:0800A11D </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A118                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_38         </span>; (if condition is false)
+<span style="color:black">.text:0800A11D </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A11D
 .text:0800A11D </span><span style="color:gray">adsp_37</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+328↑j
-</span><span style="color:black">.text:0800A11D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A120                 </span><span style="color:navy">and     eax, </span><span style="color:green">20h
-</span><span style="color:black">.text:0800A123                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A11D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 32;
+<span style="color:black">.text:0800A120                 </span><span style="color:navy">and     eax, </span><span style="color:green">32
+</span><span style="color:black">.text:0800A123                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A126
 .text:0800A126 </span><span style="color:gray">adsp_38</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_36↑j
-</span><span style="color:black">.text:0800A126                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_20</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A129                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A12C                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_1C</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A126                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">b</span><span style="color:navy">]    </span>; if (!(REG64 &amp; ~b))
+<span style="color:black">.text:0800A129                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A12C                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">b_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A12F                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A132                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A138                 </span><span style="color:navy">and     ecx, </span><span style="color:green">8
+</span><span style="color:black">.text:0800A132                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG32 = 256 + (shl (1) &lt; 35) + 4 + 1 = 8:261
+<span style="color:black">.text:0800A132                                         </span>;         REG_CLASS_GPR | BITS64 | REGMEM | REGISTER
+<span style="color:black">.text:0800A138                 </span><span style="color:navy">and     ecx, </span><span style="color:green">8
 </span><span style="color:black">.text:0800A13B                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A13E                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_39
 </span><span style="color:black">.text:0800A144                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A147                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_40
-</span><span style="color:black">.text:0800A14D
+</span><span style="color:black">.text:0800A147                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_40         </span>; (if condition is true)
+<span style="color:black">.text:0800A14D
 .text:0800A14D </span><span style="color:gray">adsp_39</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+354↑j
-</span><span style="color:black">.text:0800A14D                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_41
-</span><span style="color:black">.text:0800A152 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A14D                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_41         </span>; (if condition is false)
+<span style="color:black">.text:0800A152 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A152
 .text:0800A152 </span><span style="color:gray">adsp_40</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+35D↑j
-</span><span style="color:black">.text:0800A152                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A155                 </span><span style="color:navy">and     eax, </span><span style="color:green">40h
-</span><span style="color:black">.text:0800A158                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A152                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 64;
+<span style="color:black">.text:0800A155                 </span><span style="color:navy">and     eax, </span><span style="color:green">64
+</span><span style="color:black">.text:0800A158                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A15B
 .text:0800A15B </span><span style="color:gray">adsp_41</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_39↑j
-</span><span style="color:black">.text:0800A15B                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_18</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A15E                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A161                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_14</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A15B                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">i</span><span style="color:navy">]    </span>; if (!(REG16 &amp; ~i))
+<span style="color:black">.text:0800A15E                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A161                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">i_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A164                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A167                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A16D                 </span><span style="color:navy">and     ecx, </span><span style="color:green">2
+</span><span style="color:black">.text:0800A167                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG16
+<span style="color:black">.text:0800A16D                 </span><span style="color:navy">and     ecx, </span><span style="color:green">2
 </span><span style="color:black">.text:0800A170                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A173                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_42
 </span><span style="color:black">.text:0800A179                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
@@ -16907,17 +16913,17 @@
 </span><span style="color:black">.text:0800A187 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A187
 .text:0800A187 </span><span style="color:gray">adsp_43</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+392↑j
-</span><span style="color:black">.text:0800A187                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A18A                 </span><span style="color:navy">and     eax, </span><span style="color:green">10h
-</span><span style="color:black">.text:0800A18D                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A187                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 16;
+<span style="color:black">.text:0800A18A                 </span><span style="color:navy">and     eax, </span><span style="color:green">16
+</span><span style="color:black">.text:0800A18D                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A190
 .text:0800A190 </span><span style="color:gray">adsp_44</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_42↑j
-</span><span style="color:black">.text:0800A190                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_18</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A193                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A196                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_14</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A190                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">i</span><span style="color:navy">]    </span>; if (!(REG32 &amp; ~i))
+<span style="color:black">.text:0800A193                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A196                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">i_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A199                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A19C                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A1A2                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4
+</span><span style="color:black">.text:0800A19C                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG32
+<span style="color:black">.text:0800A1A2                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4
 </span><span style="color:black">.text:0800A1A5                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A1A8                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_45
 </span><span style="color:black">.text:0800A1AE                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
@@ -16928,52 +16934,52 @@
 </span><span style="color:black">.text:0800A1BC </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A1BC
 .text:0800A1BC </span><span style="color:gray">adsp_46</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+3C7↑j
-</span><span style="color:black">.text:0800A1BC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A1BF                 </span><span style="color:navy">and     eax, </span><span style="color:green">20h
-</span><span style="color:black">.text:0800A1C2                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A1BC                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 32;
+<span style="color:black">.text:0800A1BF                 </span><span style="color:navy">and     eax, </span><span style="color:green">32
+</span><span style="color:black">.text:0800A1C2                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A1C5
 .text:0800A1C5 </span><span style="color:gray">adsp_47</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_45↑j
-</span><span style="color:black">.text:0800A1C5                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_18</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A1C8                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A1CB                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_14</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A1C5                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">i</span><span style="color:navy">]    </span>; if (!(REG64 &amp; ~i))
+<span style="color:black">.text:0800A1C8                 </span><span style="color:navy">xor     eax, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A1CB                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">i_h</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A1CE                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A1D1                 </span><span style="color:navy">and     eax, </span><span style="color:green">105h
-</span><span style="color:black">.text:0800A1D7                 </span><span style="color:navy">and     ecx, </span><span style="color:green">8
+</span><span style="color:black">.text:0800A1D1                 </span><span style="color:navy">and     eax, </span><span style="color:green">261        </span>; REG64
+<span style="color:black">.text:0800A1D7                 </span><span style="color:navy">and     ecx, </span><span style="color:green">8
 </span><span style="color:black">.text:0800A1DA                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A1DD                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_48
 </span><span style="color:black">.text:0800A1E3                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A1E6                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_49
 </span><span style="color:black">.text:0800A1EC
 .text:0800A1EC </span><span style="color:gray">adsp_48</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+3F3↑j
-</span><span style="color:black">.text:0800A1EC                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_50
-</span><span style="color:black">.text:0800A1F1 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A1EC                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_50         </span>; (next for)
+<span style="color:black">.text:0800A1F1 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A1F1
 .text:0800A1F1 </span><span style="color:gray">adsp_49</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+3FC↑j
-</span><span style="color:black">.text:0800A1F1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A1F4                 </span><span style="color:navy">and     eax, </span><span style="color:green">40h
-</span><span style="color:black">.text:0800A1F7                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_8</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A1F1                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; valid &amp;= 64;
+<span style="color:black">.text:0800A1F4                 </span><span style="color:navy">and     eax, </span><span style="color:green">64
+</span><span style="color:black">.text:0800A1F7                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">valid</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A1FA
 .text:0800A1FA </span><span style="color:gray">adsp_50</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+12F↑j
 </span><span style="color:black">.text:0800A1FA                                         </span><span style="color:green">; add_asp:adsp_31↑j ...
-</span><span style="color:black">.text:0800A1FA                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_15
-</span><span style="color:black">.text:0800A1FF </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A1FA                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_15         </span>; (next for)
+<span style="color:black">.text:0800A1FF </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A1FF
 .text:0800A1FF </span><span style="color:gray">adsp_51</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+EB↑j
-</span><span style="color:black">.text:0800A1FF                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A202                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A1FF                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">valid</span><span style="color:navy">] </span>; if (valid &amp; addrbits) {
+<span style="color:black">.text:0800A202                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A205                 </span><span style="color:navy">and     eax, ecx
 </span><span style="color:black">.text:0800A207                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A20A                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_52
-</span><span style="color:black">.text:0800A210                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A213                 </span><span style="color:navy">add     eax, </span><span style="color:green">2Ch
-</span><span style="color:black">.text:0800A216                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A219                 </span><span style="color:navy">mov     [eax], ecx
-</span><span style="color:black">.text:0800A21B                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_63
+</span><span style="color:black">.text:0800A210                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A213                 </span><span style="color:navy">add     eax, </span><span style="color:green">44         </span>; ins-&gt;addr_size (address)
+<span style="color:black">.text:0800A216                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A219                 </span><span style="color:navy">mov     [eax], ecx      </span>; ins-&gt;addr_size = addrbits;
+<span style="color:black">.text:0800A21B                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_63
 </span><span style="color:black">.text:0800A220 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A220
 .text:0800A220 </span><span style="color:gray">adsp_52</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+420↑j
-</span><span style="color:black">.text:0800A220                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A223                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A220                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">] </span>; } else if (valid &amp; ((addrbits == 32) ? 16 : 32)) {
+<span style="color:black">.text:0800A223                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A226                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A22B                 </span><span style="color:navy">setz    al
 </span><span style="color:black">.text:0800A22E                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
@@ -16982,86 +16988,87 @@
 </span><span style="color:black">.text:0800A23C </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A23C
 .text:0800A23C </span><span style="color:gray">adsp_53</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+447↑j
-</span><span style="color:black">.text:0800A23C                 </span><span style="color:navy">mov     eax, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A23C                 </span><span style="color:navy">mov     eax, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A241                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_55
 </span><span style="color:black">.text:0800A246 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A246
 .text:0800A246 </span><span style="color:gray">adsp_54</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+44D↑j
-</span><span style="color:black">.text:0800A246                 </span><span style="color:navy">mov     eax, </span><span style="color:green">10h
+</span><span style="color:black">.text:0800A246                 </span><span style="color:navy">mov     eax, </span><span style="color:green">16
 </span><span style="color:black">.text:0800A24B
 .text:0800A24B </span><span style="color:gray">adsp_55</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+457↑j
-</span><span style="color:black">.text:0800A24B                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_8</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A24E                 </span><span style="color:navy">and     ecx, eax
-</span><span style="color:black">.text:0800A250                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A253                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_62
-</span><span style="color:black">.text:0800A259                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A25C                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
-</span><span style="color:black">.text:0800A25F                 </span><span style="color:navy">add     eax, </span><span style="color:green">14h
-</span><span style="color:black">.text:0800A262                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A265                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A24B                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">valid</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A24E                 </span><span style="color:navy">and     ecx, eax        </span>; (valid &amp; ((addrbits == 32) ? 16 : 32))
+<span style="color:black">.text:0800A250                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0          </span>; if (the condition) &gt;  0
+<span style="color:black">.text:0800A253                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_62
+</span><span style="color:black">.text:0800A259                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; /* Add an address size prefix */
+<span style="color:black">.text:0800A25C                 </span><span style="color:navy">add     eax, </span><span style="color:green">4          </span>; ins-&gt;prefixes[PPS_ASIZE] = (addrbits == 32) ? P_A16 : P_A32;;
+<span style="color:black">.text:0800A25F                 </span><span style="color:navy">add     eax, </span><span style="color:green">20         </span>; 5*4 /// PPS_ASIZE = 5
+<span style="color:black">.text:0800A262                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A265                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A268                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A26D                 </span><span style="color:navy">setz    cl
-</span><span style="color:black">.text:0800A270                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_28</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A273                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
+</span><span style="color:black">.text:0800A270                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp1</span><span style="color:navy">], eax </span>; ins-&gt;prefixes[PPS_ASIZE] address
+<span style="color:black">.text:0800A273                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A276                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_56
 </span><span style="color:black">.text:0800A27C                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_57
 </span><span style="color:black">.text:0800A281 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A281
 .text:0800A281 </span><span style="color:gray">adsp_56</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+48C↑j
-</span><span style="color:black">.text:0800A281                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0F2h
-</span><span style="color:black">.text:0800A286                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_58
+</span><span style="color:black">.text:0800A281                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0F2h       </span>; P_A32 = 242
+<span style="color:black">.text:0800A286                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_58
 </span><span style="color:black">.text:0800A28B </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A28B
 .text:0800A28B </span><span style="color:gray">adsp_57</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+492↑j
-</span><span style="color:black">.text:0800A28B                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0F1h
-</span><span style="color:black">.text:0800A290
+</span><span style="color:black">.text:0800A28B                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0F1h       </span>; P_A16 = 241
+<span style="color:black">.text:0800A290
 .text:0800A290 </span><span style="color:gray">adsp_58</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+49C↑j
-</span><span style="color:black">.text:0800A290                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_28</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A293                 </span><span style="color:navy">mov     [ecx], eax
-</span><span style="color:black">.text:0800A295                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A298                 </span><span style="color:navy">add     eax, </span><span style="color:green">2Ch
-</span><span style="color:black">.text:0800A29B                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A29E                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A290                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">tmp1</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A293                 </span><span style="color:navy">mov     [ecx], eax      </span>; ns-&gt;prefixes[PPS_ASIZE] =
+<span style="color:black">.text:0800A295                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; ins-&gt;addr_size = (addrbits == 32) ? 16 : 32;
+<span style="color:black">.text:0800A298                 </span><span style="color:navy">add     eax, </span><span style="color:green">44
+</span><span style="color:black">.text:0800A29B                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A29E                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A2A1                 </span><span style="color:navy">mov     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A2A6                 </span><span style="color:navy">setz    cl
-</span><span style="color:black">.text:0800A2A9                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_2C</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A2AC                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
+</span><span style="color:black">.text:0800A2A9                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp2</span><span style="color:navy">], eax </span>; ins-&gt;addr_size address
+<span style="color:black">.text:0800A2AC                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A2AF                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_59
 </span><span style="color:black">.text:0800A2B5                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_60
 </span><span style="color:black">.text:0800A2BA </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A2BA
 .text:0800A2BA </span><span style="color:gray">adsp_59</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+4C5↑j
-</span><span style="color:black">.text:0800A2BA                 </span><span style="color:navy">mov     eax, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A2BA                 </span><span style="color:navy">mov     eax, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A2BF                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_61
 </span><span style="color:black">.text:0800A2C4 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A2C4
 .text:0800A2C4 </span><span style="color:gray">adsp_60</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+4CB↑j
-</span><span style="color:black">.text:0800A2C4                 </span><span style="color:navy">mov     eax, </span><span style="color:green">10h
+</span><span style="color:black">.text:0800A2C4                 </span><span style="color:navy">mov     eax, </span><span style="color:green">16
 </span><span style="color:black">.text:0800A2C9
 .text:0800A2C9 </span><span style="color:gray">adsp_61</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+4D5↑j
-</span><span style="color:black">.text:0800A2C9                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_2C</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A2CC                 </span><span style="color:navy">mov     [ecx], eax
-</span><span style="color:black">.text:0800A2CE                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_63
+</span><span style="color:black">.text:0800A2C9                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">tmp2</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A2CC                 </span><span style="color:navy">mov     [ecx], eax      </span>; ins-&gt;addr_size = (32 or 16)
+<span style="color:black">.text:0800A2CE                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_63
 </span><span style="color:black">.text:0800A2D3 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A2D3
 .text:0800A2D3 </span><span style="color:gray">adsp_62</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+469↑j
 </span><span style="color:black">.text:0800A2D3                 </span><span style="color:navy">mov     eax, offset </span>L_110 <span style="color:gray">; &quot;impossible combination of address sizes&quot;
-</span><span style="color:black">.text:0800A2D8                 </span><span style="color:navy">push    eax
-</span><span style="color:black">.text:0800A2D9                 </span><span style="color:navy">mov     eax, </span><span style="color:green">3
-</span><span style="color:black">.text:0800A2DE                 </span><span style="color:navy">push    eax
-</span><span style="color:black">.text:0800A2DF                 </span><span style="color:navy">call    </span><span style="color:#ff00ff">nasm_error
-</span><span style="color:black">.text:0800A2E4                 </span><span style="color:navy">add     esp, </span><span style="color:green">8
-</span><span style="color:black">.text:0800A2E7                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A2EA                 </span><span style="color:navy">add     eax, </span><span style="color:green">2Ch
-</span><span style="color:black">.text:0800A2ED                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A2F0                 </span><span style="color:navy">mov     [eax], ecx
-</span><span style="color:black">.text:0800A2F2
+</span><span style="color:black">.text:0800A2D8                 </span><span style="color:navy">push    eax             </span>; } else {
+<span style="color:black">.text:0800A2D8                                         </span>; /* Impossible... */
+<span style="color:black">.text:0800A2D9                 </span><span style="color:navy">mov     eax, </span><span style="color:green">3          </span>; ERR_NONFATAL = 3
+<span style="color:black">.text:0800A2DE                 </span><span style="color:navy">push    eax
+</span><span style="color:black">.text:0800A2DF                 </span><span style="color:navy">call    </span><span style="color:#ff00ff">nasm_error      </span>; nasm_error(ERR_NONFATAL, &quot;impossible combination of address sizes&quot;);
+<span style="color:black">.text:0800A2E4                 </span><span style="color:navy">add     esp, </span><span style="color:green">8
+</span><span style="color:black">.text:0800A2E7                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A2EA                 </span><span style="color:navy">add     eax, </span><span style="color:green">44
+</span><span style="color:black">.text:0800A2ED                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">addrbits</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A2F0                 </span><span style="color:navy">mov     [eax], ecx      </span>; ins-&gt;addr_size = addrbits; /* Error recovery */
+<span style="color:black">.text:0800A2F2
 .text:0800A2F2 </span><span style="color:gray">adsp_63</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+431↑j
 </span><span style="color:black">.text:0800A2F2                                         </span><span style="color:green">; add_asp+4E4↑j
-</span><span style="color:black">.text:0800A2F2                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A2F5                 </span><span style="color:navy">add     eax, </span><span style="color:green">2Ch
+</span><span style="color:black">.text:0800A2F2                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; defdisp = ins-&gt;addr_size == 16 ? 16 : 32;
+<span style="color:black">.text:0800A2F5                 </span><span style="color:navy">add     eax, </span><span style="color:green">44
 </span><span style="color:black">.text:0800A2F8                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:0800A2FA                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">10h
+</span><span style="color:black">.text:0800A2FA                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">16
 </span><span style="color:black">.text:0800A2FD                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A302                 </span><span style="color:navy">setz    al
 </span><span style="color:black">.text:0800A305                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
@@ -17070,22 +17077,22 @@
 </span><span style="color:black">.text:0800A313 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A313
 .text:0800A313 </span><span style="color:gray">adsp_64</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+51E↑j
-</span><span style="color:black">.text:0800A313                 </span><span style="color:navy">mov     eax, </span><span style="color:green">20h
+</span><span style="color:black">.text:0800A313                 </span><span style="color:navy">mov     eax, </span><span style="color:green">32
 </span><span style="color:black">.text:0800A318                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_66
 </span><span style="color:black">.text:0800A31D </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A31D
 .text:0800A31D </span><span style="color:gray">adsp_65</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+524↑j
-</span><span style="color:black">.text:0800A31D                 </span><span style="color:navy">mov     eax, </span><span style="color:green">10h
+</span><span style="color:black">.text:0800A31D                 </span><span style="color:navy">mov     eax, </span><span style="color:green">16
 </span><span style="color:black">.text:0800A322
 .text:0800A322 </span><span style="color:gray">adsp_66</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+52E↑j
-</span><span style="color:black">.text:0800A322                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_C</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A322                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">defdisp</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A325                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A32A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_4</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A32D
+</span><span style="color:black">.text:0800A32A                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">j</span><span style="color:navy">], eax    </span>; for (j = 0; j &lt; ins-&gt;operands; j++) {
+<span style="color:black">.text:0800A32D
 .text:0800A32D </span><span style="color:gray">adsp_67</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+564↓j
-</span><span style="color:black">.text:0800A32D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A330                 </span><span style="color:navy">add     eax, </span><span style="color:green">28h
-</span><span style="color:black">.text:0800A333                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A32D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A330                 </span><span style="color:navy">add     eax, </span><span style="color:green">40         </span>; ins-&gt;operands (adres) = ins + 64
+<span style="color:black">.text:0800A333                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A336                 </span><span style="color:navy">mov     edx, [eax]
 </span><span style="color:black">.text:0800A338                 </span><span style="color:navy">cmp     ecx, edx
 </span><span style="color:black">.text:0800A33A                 </span><span style="color:navy">jge     </span><span style="color:gray">adsp_76
@@ -17093,48 +17100,49 @@
 </span><span style="color:black">.text:0800A345 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A345
 .text:0800A345 </span><span style="color:gray">adsp_68</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_75↓j
-</span><span style="color:black">.text:0800A345                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A345                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A348                 </span><span style="color:navy">mov     ecx, eax
 </span><span style="color:black">.text:0800A34A                 </span><span style="color:navy">inc     eax
-</span><span style="color:black">.text:0800A34B                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_4</span><span style="color:navy">], eax
-</span><span style="color:black">.text:0800A34E                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_67
-</span><span style="color:black">.text:0800A350 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A34B                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">j</span><span style="color:navy">], eax    </span>; j++
+<span style="color:black">.text:0800A34E                 </span><span style="color:navy">jmp     short </span><span style="color:gray">adsp_67   </span>; (next for)
+<span style="color:black">.text:0800A350 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A350
 .text:0800A350 </span><span style="color:gray">adsp_69</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+556↑j
-</span><span style="color:black">.text:0800A350                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A353                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:0800A356                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A359                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
-</span><span style="color:black">.text:0800A35C                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:0800A35E                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:0800A360                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
+</span><span style="color:black">.text:0800A350                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; if (!(MEM_OFFS &amp; ~ins-&gt;oprs[j].type) &amp;&amp;
+<span style="color:black">.text:0800A353                 </span><span style="color:navy">add     eax, </span><span style="color:green">48         </span>; ins-&gt;oprs[0].type address
+<span style="color:black">.text:0800A356                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A359                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6          </span>; j*64 /// operand structure size = 64
+<span style="color:black">.text:0800A35C                 </span><span style="color:navy">add     eax, ecx
+</span><span style="color:black">.text:0800A35E                 </span><span style="color:navy">mov     ecx, [eax]      </span>; ins-&gt;oprs[j].type (64 bit value)
+<span style="color:black">.text:0800A360                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
 </span><span style="color:black">.text:0800A363                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:0800A365                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A368                 </span><span style="color:navy">xor     edx, </span><span style="color:green">0FFFFFFFFh
-</span><span style="color:black">.text:0800A36B                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4000Ch
-</span><span style="color:black">.text:0800A371                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
+</span><span style="color:black">.text:0800A365                 </span><span style="color:navy">xor     ecx, </span><span style="color:green">0FFFFFFFFh </span>; ~ins-&gt;oprs[j].type
+<span style="color:black">.text:0800A368                 </span><span style="color:navy">xor     edx, </span><span style="color:green">0FFFFFFFFh
+</span><span style="color:black">.text:0800A36B                 </span><span style="color:navy">and     ecx, </span><span style="color:green">4000Ch     </span>; MEM_OFFS = (shl (1) &lt;&lt; 18) + 8 + 4 = 40000 + 12
+<span style="color:black">.text:0800A371                 </span><span style="color:navy">mov     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A376                 </span><span style="color:navy">cmp     eax, </span><span style="color:green">0
 </span><span style="color:black">.text:0800A379                 </span><span style="color:navy">jnz     </span><span style="color:gray">adsp_70
 </span><span style="color:black">.text:0800A37F                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A382                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_71
-</span><span style="color:black">.text:0800A388
+</span><span style="color:black">.text:0800A382                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_71         </span>; (condition is true)
+<span style="color:black">.text:0800A388
 .text:0800A388 </span><span style="color:gray">adsp_70</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+58F↑j
-</span><span style="color:black">.text:0800A388                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_75
-</span><span style="color:black">.text:0800A38D </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A388                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_75         </span>; (condition is false) /// (next for)
+<span style="color:black">.text:0800A38D </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A38D
 .text:0800A38D </span><span style="color:gray">adsp_71</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+598↑j
-</span><span style="color:black">.text:0800A38D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A390                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:0800A393                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A38D                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; (ins-&gt;oprs[j].disp_size ?
+<span style="color:black">.text:0800A38D                                         </span>; ins-&gt;oprs[j].disp_size : defdisp) != ins-&gt;addr_size) {
+<span style="color:black">.text:0800A390                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:0800A393                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A396                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:0800A399                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:0800A39B                 </span><span style="color:navy">add     eax, </span><span style="color:green">8
-</span><span style="color:black">.text:0800A39E                 </span><span style="color:navy">mov     ecx, [eax]
+</span><span style="color:black">.text:0800A39B                 </span><span style="color:navy">add     eax, </span><span style="color:green">8          </span>; ins-&gt;oprs[j].disp_size address
+<span style="color:black">.text:0800A39E                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:0800A3A0                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
-</span><span style="color:black">.text:0800A3A3                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_72
-</span><span style="color:black">.text:0800A3A9                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A3AC                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:0800A3AF                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A3A3                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_72         </span>; (false) /// (use defdisp)
+<span style="color:black">.text:0800A3A9                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; (true) /// (use itself)
+<span style="color:black">.text:0800A3AC                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:0800A3AF                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A3B2                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:0800A3B5                 </span><span style="color:navy">add     eax, ecx
 </span><span style="color:black">.text:0800A3B7                 </span><span style="color:navy">add     eax, </span><span style="color:green">8
@@ -17142,39 +17150,43 @@
 </span><span style="color:black">.text:0800A3BF </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A3BF
 .text:0800A3BF </span><span style="color:gray">adsp_72</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+5B9↑j
-</span><span style="color:black">.text:0800A3BF                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_C</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A3BF                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">defdisp</span><span style="color:navy">]
 </span><span style="color:black">.text:0800A3C2                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_74
 </span><span style="color:black">.text:0800A3C7 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A3C7
 .text:0800A3C7 </span><span style="color:gray">adsp_73</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+5D0↑j
-</span><span style="color:black">.text:0800A3C7                 </span><span style="color:navy">mov     ecx, [eax]
-</span><span style="color:black">.text:0800A3C9                 </span><span style="color:navy">mov     eax, ecx
+</span><span style="color:black">.text:0800A3C7                 </span><span style="color:navy">mov     ecx, [eax]      </span>; ins-&gt;oprs[j].disp_size value
+<span style="color:black">.text:0800A3C9                 </span><span style="color:navy">mov     eax, ecx
 </span><span style="color:black">.text:0800A3CB
 .text:0800A3CB </span><span style="color:gray">adsp_74</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+5D8↑j
-</span><span style="color:black">.text:0800A3CB                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A3CE                 </span><span style="color:navy">add     ecx, </span><span style="color:green">2Ch
-</span><span style="color:black">.text:0800A3D1                 </span><span style="color:navy">mov     edx, [ecx]
-</span><span style="color:black">.text:0800A3D3                 </span><span style="color:navy">cmp     eax, edx
-</span><span style="color:black">.text:0800A3D5                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_75
-</span><span style="color:black">.text:0800A3DB                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">arg_0</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A3DE                 </span><span style="color:navy">add     eax, </span><span style="color:green">30h
-</span><span style="color:black">.text:0800A3E1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">var_4</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A3E4                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
+</span><span style="color:black">.text:0800A3CB                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A3CE                 </span><span style="color:navy">add     ecx, </span><span style="color:green">44         </span>; ins-&gt;addr_size address
+<span style="color:black">.text:0800A3D1                 </span><span style="color:navy">mov     edx, [ecx]      </span>; ins-&gt;addr_size value
+<span style="color:black">.text:0800A3D3                 </span><span style="color:navy">cmp     eax, edx        </span>; (check &#039;!=&#039; condition)
+<span style="color:black">.text:0800A3D5                 </span><span style="color:navy">jz      </span><span style="color:gray">adsp_75         </span>; (condion is false, skip)
+<span style="color:black">.text:0800A3DB                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">ins</span><span style="color:navy">]  </span>; /* mem_offs sizes must match the address size; if not,
+<span style="color:black">.text:0800A3DB                                         </span>; strip the MEM_OFFS bit and match only EA instructions */
+<span style="color:black">.text:0800A3DE                 </span><span style="color:navy">add     eax, </span><span style="color:green">48
+</span><span style="color:black">.text:0800A3E1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">j</span><span style="color:navy">]    </span>; ins-&gt;oprs[j].type &amp;= ~(MEM_OFFS &amp; ~MEMORY);
+<span style="color:black">.text:0800A3E4                 </span><span style="color:navy">shl     ecx, </span><span style="color:green">6
 </span><span style="color:black">.text:0800A3E7                 </span><span style="color:navy">add     eax, ecx
-</span><span style="color:black">.text:0800A3E9                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_30</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800A3E9                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp3</span><span style="color:navy">], eax
 </span><span style="color:black">.text:0800A3EC                 </span><span style="color:navy">mov     ecx, [eax]
 </span><span style="color:black">.text:0800A3EE                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
 </span><span style="color:black">.text:0800A3F1                 </span><span style="color:navy">mov     edx, [eax]
-</span><span style="color:black">.text:0800A3F3                 </span><span style="color:navy">and     ecx, </span><span style="color:green">0FFFBFFFFh
-</span><span style="color:black">.text:0800A3F9                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_30</span><span style="color:navy">]
-</span><span style="color:black">.text:0800A3FC                 </span><span style="color:navy">mov     [eax], ecx
-</span><span style="color:black">.text:0800A3FE                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
+</span><span style="color:black">.text:0800A3F3                 </span><span style="color:navy">and     ecx, </span><span style="color:green">0FFFBFFFFh </span>; MEM_OFFS = 4000Ch /// MEMORY = 0Ch
+<span style="color:black">.text:0800A3F3                                         </span>; MEMOFFS &amp; ~MEMORY = 4000Ch &amp; 0FFFF3h = 40000h
+<span style="color:black">.text:0800A3F3                                         </span>; ~(MEM_OFFS &amp; ~MEMORY) = ~40000h = 0FFFBFFFFh
+<span style="color:black">.text:0800A3F3                                         </span>; 0FFFFFFFFh:0FFFBFFFFh
+<span style="color:black">.text:0800A3F9                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">tmp3</span><span style="color:navy">]
+</span><span style="color:black">.text:0800A3FC                 </span><span style="color:navy">mov     [eax], ecx      </span>; ins-&gt;oprs[j].type &amp;=
+<span style="color:black">.text:0800A3FE                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
 </span><span style="color:black">.text:0800A401                 </span><span style="color:navy">mov     [eax], edx
 </span><span style="color:black">.text:0800A403
 .text:0800A403 </span><span style="color:gray">adsp_75</span><span style="color:navy">:                                </span><span style="color:green">; add_asp:adsp_70↑j
 </span><span style="color:black">.text:0800A403                                         </span><span style="color:green">; add_asp+5EB↑j
-</span><span style="color:black">.text:0800A403                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_68
-</span><span style="color:black">.text:0800A408 </span><span style="color:gray">; ---------------------------------------------------------------------------
+</span><span style="color:black">.text:0800A403                 </span><span style="color:navy">jmp     </span><span style="color:gray">adsp_68         </span>; (next for)
+<span style="color:black">.text:0800A408 </span><span style="color:gray">; ---------------------------------------------------------------------------
 </span><span style="color:black">.text:0800A408
 .text:0800A408 </span><span style="color:gray">adsp_76</span><span style="color:navy">:                                </span><span style="color:green">; add_asp+550↑j
 </span><span style="color:black">.text:0800A408                 </span><span style="color:navy">leave
