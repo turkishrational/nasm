@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from "assemble.c" (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 02/12/2026
+; Last Update: 04/12/2026
 ; ===========================================================================
 ; assemble.asm
 ; ------------
@@ -16205,673 +16205,783 @@ endp            process_ea
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: add_asp
+;
+; Description:
+;
+; C Declaration: static void add_asp(insn *ins, int addrbits)
+;
+; Input (Stack): [EBP+8] = *ins
+;                [EBP+12] = addrbits
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
 
-proc            add_asp near            ; ...
+;%assign tmp3   -30h
+;%assign tmp2   -2Ch
+;%assign tmp1   -28h
+%assign _ds     -24h
+%assign b       -20h
+%assign b_h     -1Ch
+%assign i       -18h
+%assign i_h     -14h
+%assign defdisp -0Ch
+%assign valid   -8
+%assign j       -4
+%assign ins      8
+%assign addrbits 0Ch
 
-var_30          = dword ptr -30h
-var_2C          = dword ptr -2Ch
-var_28          = dword ptr -28h
-var_24          = dword ptr -24h
-var_20          = dword ptr -20h
-var_1C          = dword ptr -1Ch
-var_18          = dword ptr -18h
-var_14          = dword ptr -14h
-var_C           = dword ptr -0Ch
-var_8           = dword ptr -8
-var_4           = dword ptr -4
-arg_0           8
-arg_4           0Ch
-
+add_adsp:
                 push    ebp
-                mov     ebp, esp
-                sub     esp, 30h
-                nop
-                mov     eax, [ebp+arg_4]
-                cmp     eax, 40h
-                mov     eax, 0
-                setz    al
-                cmp     eax, 0
-                jz      loc_8009E10
-                jmp     loc_8009E1A
+                mov     ebp, esp        ; int j, valid;
+                                        ; int defdisp;
+                ;sub    esp, 48
+                ;nop
+                sub     esp, 36
+                mov     eax, [ebp+addrbits]
+                cmp     eax, 64         ; valid = (addrbits == 64) ? 64|32 : 32|16;
+                ;mov    eax, 0
+                ;setz    al
+                ;cmp    eax, 0
+                ;jz     adsp_1
+                ;jmp    adsp_2
+                je      asdp_2
 ; ---------------------------------------------------------------------------
 
-loc_8009E10:                            ; ...
-                mov     eax, 30h
-                jmp     loc_8009E1F
+adsp_1:                                 ; ...
+                mov     eax, 48         ; 32|16  
+                jmp     adsp_3
 ; ---------------------------------------------------------------------------
 
-loc_8009E1A:                            ; ...
-                mov     eax, 60h
+adsp_2:                                 ; ...
+                ;mov    eax, 96         ; 64|32
+                or	al, 32 ; mov al, 96
 
-loc_8009E1F:                            ; ...
-                mov     [ebp+var_8], eax
-                mov     eax, [ebp+arg_0]
-                add     eax, 4
-                add     eax, 14h
-                jmp     loc_8009E9C
+adsp_3:                                 ; ...
+                mov     [ebp+valid], eax
+                mov     eax, [ebp+ins]  ; switch (ins->prefixes[PPS_ASIZE]) {
+                ;add    eax, 4          ; ins->prefixes[0] address
+                ;add    eax, 20         ; 5*int_size = 20 /// PPS_ASIZE = 5
+                add     eax, 24
+                jmp     adsp_12
 ; ---------------------------------------------------------------------------
 
-loc_8009E30:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 10h
-                mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+adsp_4:                                 ; ...
+                ;mov    eax, [ebp+valid] ; case P_A16: (241)
+                ;and    eax, 16
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 16
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E3E:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 20h
-                mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+adsp_5:                                 ; ...
+                ;mov    eax, [ebp+valid] ; case P_A32: (242)
+                ;and    eax, 32
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 32
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E4C:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 40h
-                mov     [ebp+var_8], eax
-                jmp     loc_8009EC0
+adsp_6:                                 ; ...
+                ;mov    eax, [ebp+valid] ; case P_A64: (243)
+                ;and    eax, 64
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 64
+                jmp     adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009E5A:                            ; ...
-                mov     eax, [ebp+arg_4]
-                cmp     eax, 20h
-                mov     eax, 0
-                setz    al
-                cmp     eax, 0
-                jz      loc_8009E76
-                jmp     loc_8009E80
+adsp_7:                                 ; ...
+                mov     eax, [ebp+addrbits] ; case P_ASP: (244)
+                mov     ecx, 32
+                ;cmp    eax, 32         ; valid &= (addrbits == 32) ? 16 : 32;
+                ;mov    eax, 0
+                ;setz   al
+                ;cmp    eax, 0
+                ;jz     adsp_8
+                ;jmp    adsp_9
+                cmp     eax, ecx ; 32 
+                je      adsp_9
 ; ---------------------------------------------------------------------------
 
-loc_8009E76:                            ; ...
-                mov     eax, 20h
-                jmp     loc_8009E85
+adsp_8:                                 ; ...
+                ;mov    eax, 32
+                jmp     adsp_10
 ; ---------------------------------------------------------------------------
 
-loc_8009E80:                            ; ...
-                mov     eax, 10h
-
-loc_8009E85:                            ; ...
-                mov     ecx, [ebp+var_8]
-                and     ecx, eax
-                mov     [ebp+var_8], ecx
-                jmp     loc_8009EC0
+adsp_9:                                 ; ...
+                ;mov    eax, 16
+                mov     cl, 16 
+adsp_10:                                ; ...
+                ;mov    ecx, [ebp+valid]
+                ;and    ecx, eax
+                ;mov    [ebp+valid], ecx
+                and     [ebp+valid], ecx
+                jmp     adsp_13         ; break;
 ; ---------------------------------------------------------------------------
 
-loc_8009E92:                            ; ...
-                jmp     loc_8009EC0
+;adsp_11:                               ; ...
+                ;jmp    adsp_13         ; case default:
+                                        ; break;
 ; ---------------------------------------------------------------------------
-                jmp     loc_8009EC0
-; ---------------------------------------------------------------------------
-
-loc_8009E9C:                            ; ...
-                mov     ecx, [eax]
-                cmp     ecx, 0F1h
-                jz      short loc_8009E30
-                cmp     ecx, 0F2h
-                jz      short loc_8009E3E
-                cmp     ecx, 0F3h
-                jz      short loc_8009E4C
-                cmp     ecx, 0F4h
-                jz      short loc_8009E5A
-                jmp     short loc_8009E92
+                ;jmp    adsp_13
 ; ---------------------------------------------------------------------------
 
-loc_8009EC0:                            ; ...
-                mov     eax, 0
-                mov     [ebp+var_4], eax
+adsp_12:                                ; ...
+                mov     ecx, [eax]      ; switch (ins->prefixes[PPS_ASIZE]) {
+                cmp     ecx, 0F1h       ; case P_A16: (241)
+                jz      short adsp_4
+                cmp     ecx, 0F2h       ; case P_A32: (242)
+                jz      short adsp_5
+                cmp     ecx, 0F3h       ; case P_A64: (243)
+                jz      short adsp_6
+                cmp     ecx, 0F4h       ; case P_ASP: (244)
+                jz      short adsp_7
+                ;jmp    short adsp_11   ; case default:
+; ---------------------------------------------------------------------------
 
-loc_8009EC8:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 28h
-                mov     ecx, [ebp+var_4]
-                mov     edx, [eax]
+adsp_11:
+adsp_13:                                ; ...
+                mov     eax, 0          ; for (j = 0; j < ins->operands; j++) {
+                mov     [ebp+j], eax
+
+adsp_14:                                ; ...
+                mov     eax, [ebp+ins]
+                add     eax, 40         ; ins->operands (address)
+                mov     ecx, [ebp+j]
+                mov     edx, [eax]      ; ins->operands
                 cmp     ecx, edx
-                jge     loc_800A1FF
-                jmp     loc_8009EEB
+                jge     adsp_51
+                jmp     adsp_16
 ; ---------------------------------------------------------------------------
 
-loc_8009EE0:                            ; ...
-                mov     eax, [ebp+var_4]
-                mov     ecx, eax
-                inc     eax
-                mov     [ebp+var_4], eax
-                jmp     short loc_8009EC8
+adsp_50:
+adsp_15:                                ; ...
+                ;mov    eax, [ebp+j]
+                ;;mov   ecx, eax
+                ;inc    eax
+                ;mov    [ebp+j], eax    ; j++
+                inc     dword [ebp+j]
+                jmp     short adsp_14   ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_8009EEB:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
-                shl     ecx, 6
+adsp_16:                                ; ...
+                mov     eax, [ebp+ins]  ; if (is_class(MEMORY, ins->oprs[j].type)) {
+                add     eax, 48         ; ins->oprs[0] (address)
+                mov     ecx, [ebp+j]
+                shl     ecx, 6          ; operand structure size = 64
                 add     eax, ecx
-                mov     ecx, [eax]
+                push    eax ; *
+                mov     ecx, [eax]      ; ins->oprs[j].type (low 32-bit)
                 add     eax, 4
-                mov     edx, [eax]
+                mov     edx, [eax]      ; ins->oprs[j].type (high 32-bit)
                 push    edx
                 push    ecx
-                mov     eax, 0Ch
+                mov     eax, 12         ; MEMORY = 12 (64 bit)
                 mov     ecx, 0
-                push    ecx
+                push    ecx             ; (high 32-bit is 0)
                 push    eax
                 call    is_class
-                add     esp, 10h
+                add     esp, 16
+                pop     ecx ; *
                 cmp     eax, 0
-                jz      loc_800A1FA
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
-                shl     ecx, 6
-                add     eax, ecx
-                add     eax, 10h
-                mov     ecx, [eax]
-                push    ecx
+                jz      adsp_50
+
+                ;mov    eax, [ebp+ins]  ; opflags_t i, b;
+                ;add    eax, 48         ; /* Verify as Register */
+                ;                       ; if (!is_register(ins->oprs[j].indexreg))
+                ;mov    ecx, [ebp+j]
+                ;shl    ecx, 6
+                ;add    eax, ecx
+                ; **
+                ;add    eax, 16 ; ***
+                ;mov    ecx, [eax]      ; ins->oprs[j].indexreg
+                ;push   ecx
+                add     ecx, 16 ; ** ; ***
+                mov     eax, [ecx] ; **
+                push    eax ; **
                 call    is_register
                 add     esp, 4
-                cmp     eax, 0
-                jz      loc_8009F49
-                jmp     loc_8009F5E
+                ;cmp    eax, 0
+                ;jz     adsp_17
+                ;jmp    adsp_18
+                and     eax, eax
+                jnz     adsp_18
 ; ---------------------------------------------------------------------------
 
-loc_8009F49:                            ; ...
-                mov     eax, 0
-                mov     ecx, 0
-                mov     [ebp+var_18], eax
-                mov     [ebp+var_14], ecx
-                jmp     loc_8009F88
+adsp_17:                                ; ...
+                ;mov    eax, 0
+                ;mov    ecx, 0
+                mov     [ebp+i], eax    ; i = 0;
+                ;mov    [ebp+i_h], ecx
+                mov     [ebp+i_h], eax
+                jmp     adsp_19
 ; ---------------------------------------------------------------------------
 
-loc_8009F5E:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_18:                                ; ...
+                mov     eax, [ebp+ins]  ; else
+                add     eax, 48
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 10h
+                add     eax, 16
                 mov     ecx, [eax]
                 shl     ecx, 3
-                mov     eax, offset nasm_reg_flags
+                mov     eax, nasm_reg_flags
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                mov     [ebp+var_18], ecx
-                mov     [ebp+var_14], edx
+                mov     [ebp+i], ecx    ; i = nasm_reg_flags[ins->oprs[j].indexreg];
+                mov     [ebp+i_h], edx
 
-loc_8009F88:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_19:                                ; ...
+                mov     eax, [ebp+ins]  ; /* Verify as Register */
+                add     eax, 48         ; if (!is_register(ins->oprs[j].basereg))
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 0Ch
+                add     eax, 12
                 mov     ecx, [eax]
                 push    ecx
                 call    is_register
                 add     esp, 4
-                cmp     eax, 0
-                jz      loc_8009FB2
-                jmp     loc_8009FC7
+                ;cmp    eax, 0
+                ;jz     adsp_20
+                ;jmp    adsp_21
+                or      eax, eax
+                jnz     adsp_21
 ; ---------------------------------------------------------------------------
 
-loc_8009FB2:                            ; ...
-                mov     eax, 0
-                mov     ecx, 0
-                mov     [ebp+var_20], eax
-                mov     [ebp+var_1C], ecx
-                jmp     loc_8009FF1
+adsp_20:                                ; ...
+                ;mov    eax, 0
+                ;mov    ecx, 0
+                mov     [ebp+b], eax    ; b = 0;
+                ;mov    [ebp+b_h], ecx
+                mov     [ebp+b_h], eax
+                jmp     adsp_22
 ; ---------------------------------------------------------------------------
 
-loc_8009FC7:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_21:                                ; ...
+                mov     eax, [ebp+ins]  ; else
+                add     eax, 48
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 0Ch
+                add     eax, 12
                 mov     ecx, [eax]
                 shl     ecx, 3
-                mov     eax, offset nasm_reg_flags
+                mov     eax, nasm_reg_flags
                 add     eax, ecx
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                mov     [ebp+var_20], ecx
-                mov     [ebp+var_1C], edx
+                mov     [ebp+b], ecx    ; b = nasm_reg_flags[ins->oprs[j].basereg];
+                mov     [ebp+b_h], edx
 
-loc_8009FF1:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_22:                                ; ...
+                mov     eax, [ebp+ins]  ; if (ins->oprs[j].scale == 0)
+                add     eax, 48
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 14h
+                add     eax, 20
                 mov     ecx, [eax]
                 cmp     ecx, 0
-                jnz     loc_800A01D
-                mov     eax, 0
-                mov     ecx, 0
-                mov     [ebp+var_18], eax
-                mov     [ebp+var_14], ecx
+                jnz     adsp_23
+                ;mov    eax, 0
+                ;mov    ecx, 0
+                ;mov    [ebp+i], eax    ; i = 0;
+                mov     [ebp+i], ecx
+                mov     [ebp+i_h], ecx
 
-loc_800A01D:                            ; ...
-                mov     eax, [ebp+var_14]
-                cmp     eax, 0
-                jnz     loc_800A035
-                mov     eax, [ebp+var_18]
-                cmp     eax, 0
-                jz      loc_800A03A
+adsp_23:                                ; ...
+                mov     eax, [ebp+i_h]  ; if (!i && !b) {
+                ;cmp    eax, 0
+                and     eax, eax
+                jnz     adsp_24
+                mov     eax, [ebp+i]
+                ;cmp    eax, 0
+                or      eax, eax
+                jz      adsp_25
 
-loc_800A035:                            ; ...
-                jmp     loc_800A0BC
+adsp_24:                                ; ...
+                jmp     adsp_32
 ; ---------------------------------------------------------------------------
 
-loc_800A03A:                            ; ...
-                mov     eax, [ebp+var_1C]
-                cmp     eax, 0
-                jnz     loc_800A052
-                mov     eax, [ebp+var_20]
-                cmp     eax, 0
-                jz      loc_800A057
+adsp_25:                                ; ...
+                mov     eax, [ebp+b_h]
+                ;cmp    eax, 0
+                or      eax, eax
+                jnz     adsp_26
+                mov     eax, [ebp+b]
+                ;cmp    eax, 0
+                ;jz     adsp_27
 
-loc_800A052:                            ; ...
-                jmp     loc_800A0BC
+;adsp_26:                               ; ...
+                ;jmp    adsp_32         ; } else {
+                and     eax, eax
+	        jnz     adsp_26
 ; ---------------------------------------------------------------------------
 
-loc_800A057:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_27:                                ; ...
+                mov     eax, [ebp+ins]
+                add     eax, 48
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
                 add     eax, 8
                 mov     ecx, [eax]
-                mov     [ebp+var_24], ecx
-                mov     eax, [ebp+arg_4]
-                cmp     eax, 40h
-                jz      loc_800A08A
-                mov     eax, [ebp+var_24]
+                mov     [ebp+_ds], ecx  ; int ds = ins->oprs[j].disp_size;
+                mov     eax, [ebp+addrbits]
+                cmp     eax, 64         ; if ((addrbits != 64 && ds > 8) ||
+                jz      adsp_28
+                mov     eax, [ebp+_ds]
                 cmp     eax, 8
-                jle     loc_800A08A
-                jmp     loc_800A0AC
+                ;jle    adsp_28
+                ;jmp    adsp_30
+                jg      adsp_30
 ; ---------------------------------------------------------------------------
 
-loc_800A08A:                            ; ...
-                mov     eax, [ebp+arg_4]
-                cmp     eax, 40h
-                jnz     loc_800A0A7
-                mov     eax, [ebp+var_24]
-                cmp     eax, 10h
-                jnz     loc_800A0A7
-                jmp     loc_800A0AC
+adsp_28:                                ; ...
+                mov     eax, [ebp+addrbits] ; (addrbits == 64 && ds == 16))
+                cmp     eax, 64
+                jnz     adsp_29
+                mov     eax, [ebp+_ds]
+                cmp     eax, 16
+                jnz     adsp_29         ; (next for)
+                ;jmp    adsp_30
 ; ---------------------------------------------------------------------------
 
-loc_800A0A7:                            ; ...
-                jmp     loc_800A0B7
+;adsp_29:                               ; ...
+                ;jmp    adsp_31
 ; ---------------------------------------------------------------------------
 
-loc_800A0AC:                            ; ...
-                mov     eax, [ebp+var_8]
-                mov     ecx, [ebp+var_24]
+adsp_30:                                ; ...
+                mov     eax, [ebp+valid]
+                mov     ecx, [ebp+_ds]
                 and     eax, ecx
-                mov     [ebp+var_8], eax
+                mov     [ebp+valid], eax ; valid &= ds;
 
-loc_800A0B7:                            ; ...
-                jmp     loc_800A1FA
+adsp_29:
+adsp_31:                                ; ...
+                jmp     adsp_50         ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A0BC:                            ; ...
-                mov     eax, [ebp+var_20]
-                xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_1C]
+adsp_26:
+adsp_32:                                ; ...
+                mov     eax, [ebp+b]    ; } else {
+                xor     eax, 0FFFFFFFFh ; if (!(REG16 & ~b))
+                mov     ecx, [ebp+b_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 2
-                cmp     ecx, 0
-                jnz     loc_800A0E3
-                cmp     eax, 0
-                jz      loc_800A0E8
-
-loc_800A0E3:                            ; ...
-                jmp     loc_800A0F1
+                and     eax, 261        ; REG16 = 256 + (shl (1) < 33) + 4 + 1 = 2:261
+                                        ;         REG_CLASS_GPR | BITS16 | REGMEM | REGISTER
+                jnz     adsp_33
+                ;and    ecx, 2
+                test    cl, 2 
+                ;cmp    ecx, 0
+                jnz     adsp_33
+                ;cmp    eax, 0
+                ;jz     adsp_34         ; (if condition is true)
+           
+;adsp_33:                               ; ...
+                ;jmp    adsp_35         ; (if condition is false)
 ; ---------------------------------------------------------------------------
 
-loc_800A0E8:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 10h
-                mov     [ebp+var_8], eax
+adsp_34:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 16;
+                ;and    eax, 16
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 16 
 
-loc_800A0F1:                            ; ...
-                mov     eax, [ebp+var_20]
+adsp_33:
+adsp_35:                                ; ...
+                mov     eax, [ebp+b]    ; if (!(REG32 & ~b))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_1C]
+                mov     ecx, [ebp+b_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 4
-                cmp     ecx, 0
-                jnz     loc_800A118
-                cmp     eax, 0
-                jz      loc_800A11D
+                and     eax, 261        ; REG32 = 256 + (shl (1) < 34) + 4 + 1 = 4:261
+                                        ;         REG_CLASS_GPR | BITS32 | REGMEM | REGISTER
+                jnz     adsp_36
+                ;and    ecx, 4
+                test    cl, 4  
+                ;cmp    ecx, 0
+                jnz     adsp_36
+                ;cmp    eax, 0
+                ;jz     adsp_37         ; (if condition is true)
 
-loc_800A118:                            ; ...
-                jmp     loc_800A126
+;adsp_36:                               ; ...
+                ;jmp    adsp_38        ; (if condition is false)
 ; ---------------------------------------------------------------------------
 
-loc_800A11D:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 20h
-                mov     [ebp+var_8], eax
+adsp_37:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 32;
+                ;and    eax, 32
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 32
 
-loc_800A126:                            ; ...
-                mov     eax, [ebp+var_20]
+adsp_36:
+adsp_38:                                ; ...
+                mov     eax, [ebp+b]    ; if (!(REG64 & ~b))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_1C]
+                mov     ecx, [ebp+b_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 8
-                cmp     ecx, 0
-                jnz     loc_800A14D
-                cmp     eax, 0
-                jz      loc_800A152
+                and     eax, 261        ; REG32 = 256 + (shl (1) < 35) + 4 + 1 = 8:261
+                                        ;         REG_CLASS_GPR | BITS64 | REGMEM | REGISTER
+                jnz     ads_39
+                ;and    ecx, 8
+                test    cl, 8 
+                ;cmp    ecx, 0
+                jnz     adsp_39
+                ;cmp    eax, 0
+                ;jz     adsp_40         ; (if condition is true)
 
-loc_800A14D:                            ; ...
-                jmp     loc_800A15B
+;adsp_39:                               ; ...
+                ;jmp    adsp_41         ; (if condition is false)
 ; ---------------------------------------------------------------------------
 
-loc_800A152:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 40h
-                mov     [ebp+var_8], eax
+adsp_40:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 64;
+                ;and    eax, 64
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 64
 
-loc_800A15B:                            ; ...
-                mov     eax, [ebp+var_18]
+adsp_39:
+adsp_41:                                ; ...
+                mov     eax, [ebp+i]    ; if (!(REG16 & ~i))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_14]
+                mov     ecx, [ebp+i_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 2
-                cmp     ecx, 0
-                jnz     loc_800A182
-                cmp     eax, 0
-                jz      loc_800A187
+                and     eax, 261        ; REG16
+                jnz     adsp_42 
+                ;and    ecx, 2
+                test    cl, 2  
+                ;cmp    ecx, 0
+                jnz     adsp_42
+                ;cmp    eax, 0
+                ;jz     adsp_43
 
-loc_800A182:                            ; ...
-                jmp     loc_800A190
+;adsp_42:                               ; ...
+                ;jmp    adsp_44
 ; ---------------------------------------------------------------------------
 
-loc_800A187:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 10h
-                mov     [ebp+var_8], eax
+adsp_43:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 16;
+                ;and    eax, 16
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 16
 
-loc_800A190:                            ; ...
-                mov     eax, [ebp+var_18]
+adsp_42:
+adsp_44:                                ; ...
+                mov     eax, [ebp+i]    ; if (!(REG32 & ~i))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_14]
+                mov     ecx, [ebp+i_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 4
-                cmp     ecx, 0
-                jnz     loc_800A1B7
-                cmp     eax, 0
-                jz      loc_800A1BC
+                and     eax, 261        ; REG32
+                jnz     adsp_45
+                ;and    ecx, 4
+                test    cl, 4   
+                ;cmp    ecx, 0
+                jnz     adsp_45
+                ;cmp    eax, 0
+                ;jz     adsp_46
 
-loc_800A1B7:                            ; ...
-                jmp     loc_800A1C5
+;adsp_45:                               ; ...
+                ;jmp    adsp_47
 ; ---------------------------------------------------------------------------
 
-loc_800A1BC:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 20h
-                mov     [ebp+var_8], eax
+adsp_46:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 32;
+                ;and    eax, 32
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 32
 
-loc_800A1C5:                            ; ...
-                mov     eax, [ebp+var_18]
+adsp_45:
+adsp_47:                                ; ...
+                mov     eax, [ebp+i]    ; if (!(REG64 & ~i))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_14]
+                mov     ecx, [ebp+i_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 8
-                cmp     ecx, 0
-                jnz     loc_800A1EC
-                cmp     eax, 0
-                jz      loc_800A1F1
+                and     eax, 261        ; REG64
+                jnz     adsp_48
+                ;and    ecx, 8
+                test    cl, 8
+                ;cmp    ecx, 0
+                jnz     adsp_48
+                ;cmp    eax, 0
+                ;jz     adsp_49
 
-loc_800A1EC:                            ; ...
-                jmp     loc_800A1FA
+;adsp_48:                               ; ...
+                ;jmp    adsp_50         ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A1F1:                            ; ...
-                mov     eax, [ebp+var_8]
-                and     eax, 40h
-                mov     [ebp+var_8], eax
+adsp_49:                                ; ...
+                ;mov    eax, [ebp+valid] ; valid &= 64;
+                ;and    eax, 64
+                ;mov    [ebp+valid], eax
+                and     dword [ebp+valid], 64
 
-loc_800A1FA:                            ; ...
-                jmp     loc_8009EE0
+adsp_48:
+;adsp_50:                               ; ...
+                jmp     adsp_15         ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A1FF:                            ; ...
-                mov     eax, [ebp+var_8]
-                mov     ecx, [ebp+arg_4]
+adsp_51:                                ; ...
+                mov     eax, [ebp+valid] ; if (valid & addrbits) {
+                mov     ecx, [ebp+addrbits]
                 and     eax, ecx
-                cmp     eax, 0
-                jz      loc_800A220
-                mov     eax, [ebp+arg_0]
-                add     eax, 2Ch
-                mov     ecx, [ebp+arg_4]
-                mov     [eax], ecx
-                jmp     loc_800A2F2
+                ;cmp    eax, 0
+                jz      adsp_52
+                mov     eax, [ebp+ins]
+                add     eax, 44         ; ins->addr_size (address)
+                mov     ecx, [ebp+addrbits]
+                mov     [eax], ecx      ; ins->addr_size = addrbits;
+                jmp     adsp_63
 ; ---------------------------------------------------------------------------
 
-loc_800A220:                            ; ...
-                mov     eax, [ebp+arg_4]
-                cmp     eax, 20h
-                mov     eax, 0
-                setz    al
-                cmp     eax, 0
-                jz      loc_800A23C
-                jmp     loc_800A246
+adsp_52:                                ; ...
+                mov     eax, [ebp+addrbits] ; } else
+                                        ; if (valid & ((addrbits == 32) ? 16 : 32)) {
+                mov     ecx, 32
+                ;cmp    eax, 32
+                ;mov    eax, 0
+                ;setz   al
+                ;cmp    eax, 0
+                ;jz     adsp_53
+                ;jmp    adsp_54
+                cmp     eax, ecx ; 32
+                jne     adsp_53  
 ; ---------------------------------------------------------------------------
 
-loc_800A23C:                            ; ...
-                mov     eax, 20h
-                jmp     loc_800A24B
+;adsp_53:                               ; ...
+                ;mov    eax, 32
+                ;jmp    adsp_55
 ; ---------------------------------------------------------------------------
 
-loc_800A246:                            ; ...
-                mov     eax, 10h
+adsp_54:                                ; ...
+                ;mov    eax, 16
+                mov     cl, 16  
 
-loc_800A24B:                            ; ...
-                mov     ecx, [ebp+var_8]
-                and     ecx, eax
-                cmp     ecx, 0
-                jz      loc_800A2D3
-                mov     eax, [ebp+arg_0]
-                add     eax, 4
-                add     eax, 14h
-                mov     ecx, [ebp+arg_4]
-                cmp     ecx, 20h
-                mov     ecx, 0
-                setz    cl
-                mov     [ebp+var_28], eax
-                cmp     ecx, 0
-                jz      loc_800A281
-                jmp     loc_800A28B
+adsp_53:
+adsp_55:                                ; ...
+                ;mov    ecx, [ebp+valid]
+                mov     eax, [ebp+valid] 
+                and     ecx, eax        ; (valid & ((addrbits == 32) ? 16 : 32))
+                ;cmp    ecx, 0          ; if (the condition) >  0
+                jz      adsp_62
+                ;mov    eax, [ebp+ins]  ; /* Add an address size prefix */
+                ;add    eax, 4          ; ins->prefixes[PPS_ASIZE] = (addrbits == 32) ? P_A16 : P_A32;;
+                ;add    eax, 20         ; 5*4 /// PPS_ASIZE = 5
+                mov     edx, [ebp+ins]
+                add     edx, 24 
+                mov     ecx, [ebp+addrbits]
+                cmp     ecx, 32
+                ;mov    ecx, 0
+                ;setz   cl
+                ;mov    [ebp+tmp1], eax ; ins->prefixes[PPS_ASIZE] address
+                ;cmp    ecx, 0
+                ;jz     adsp_56
+                ;jmp    adsp_57
+                je      adsp_57
 ; ---------------------------------------------------------------------------
 
-loc_800A281:                            ; ...
-                mov     eax, 0F2h
-                jmp     loc_800A290
+adsp_56:                                ; ...
+                mov     eax, 0F2h       ; P_A32 = 242
+                jmp     adsp_58
 ; ---------------------------------------------------------------------------
 
-loc_800A28B:                            ; ...
-                mov     eax, 0F1h
+adsp_57:                                ; ...
+                mov     eax, 0F1h       ; P_A16 = 241
 
-loc_800A290:                            ; ...
-                mov     ecx, [ebp+var_28]
-                mov     [ecx], eax
-                mov     eax, [ebp+arg_0]
-                add     eax, 2Ch
-                mov     ecx, [ebp+arg_4]
-                cmp     ecx, 20h
-                mov     ecx, 0
-                setz    cl
-                mov     [ebp+var_2C], eax
-                cmp     ecx, 0
-                jz      loc_800A2BA
-                jmp     loc_800A2C4
+adsp_58:                                ; ...
+                ;mov    ecx, [ebp+tmp1]
+                ;mov    [ecx], eax      ; ns->prefixes[PPS_ASIZE] =
+                mov     [edx], eax   
+                ;mov    eax, [ebp+ins]  ; ins->addr_size = (addrbits == 32) ? 16 : 32;
+                ;add    eax, 44
+                mov     edx, [ebp+ins]
+                add     edx, 44     
+                mov     ecx, [ebp+addrbits]
+                cmp     ecx, 32
+                ;mov    ecx, 0
+                ;setz   cl
+                ;mov    [ebp+tmp2], eax ; ins->addr_size address
+                ;cmp    ecx, 0
+                ;jz     adsp_59
+                ;jmp    adsp_60
+                je      adsp_60   
 ; ---------------------------------------------------------------------------
 
-loc_800A2BA:                            ; ...
-                mov     eax, 20h
-                jmp     loc_800A2C9
+adsp_59:                                ; ...
+                mov     eax, 32
+                jmp     adsp_61
 ; ---------------------------------------------------------------------------
 
-loc_800A2C4:                            ; ...
-                mov     eax, 10h
+adsp_60:                                ; ...
+                mov     eax, 16
 
-loc_800A2C9:                            ; ...
-                mov     ecx, [ebp+var_2C]
-                mov     [ecx], eax
-                jmp     loc_800A2F2
+adsp_61:                                ; ...
+                ;mov    ecx, [ebp+tmp2]
+                ;mov    [ecx], eax      ; ins->addr_size = (32 or 16)
+                mov     [edx], eax 
+                jmp     adsp_63
 ; ---------------------------------------------------------------------------
 
-loc_800A2D3:                            ; ...
-                mov     eax, offset A_110 ; "impossible combination of address sizes"
+adsp_62:                                ; ...
+                mov     eax, A_110      ; "impossible combination of address sizes"
+                push    eax             ; } else {
+                                        ; /* Impossible... */
+                mov     eax, 3          ; ERR_NONFATAL = 3
                 push    eax
-                mov     eax, 3
-                push    eax
-                call    nasm_error
+                call    nasm_error ; nasm_error(ERR_NONFATAL, "impossible combination of address sizes");
                 add     esp, 8
-                mov     eax, [ebp+arg_0]
-                add     eax, 2Ch
-                mov     ecx, [ebp+arg_4]
-                mov     [eax], ecx
+                mov     eax, [ebp+ins]
+                add     eax, 44
+                mov     ecx, [ebp+addrbits]
+                mov     [eax], ecx      ; ins->addr_size = addrbits; /* Error recovery */
 
-loc_800A2F2:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 2Ch
+adsp_63:                                ; ...
+                mov     eax, [ebp+ins]  ; defdisp = ins->addr_size == 16 ? 16 : 32;
+                add     eax, 44
                 mov     ecx, [eax]
-                cmp     ecx, 10h
-                mov     eax, 0
-                setz    al
-                cmp     eax, 0
-                jz      loc_800A313
-                jmp     loc_800A31D
+                cmp     ecx, 16
+                ;mov    eax, 0
+                ;setz   al
+                ;cmp    eax, 0
+                ;jz     adsp_64
+                ;jmp    adsp_65
+                je      adsp_65  
 ; ---------------------------------------------------------------------------
 
-loc_800A313:                            ; ...
-                mov     eax, 20h
-                jmp     loc_800A322
+adsp_64:                                ; ...
+                mov     eax, 32
+                jmp     adsp_66
 ; ---------------------------------------------------------------------------
 
-loc_800A31D:                            ; ...
-                mov     eax, 10h
+adsp_65:                                ; ...
+                mov     eax, 16
 
-loc_800A322:                            ; ...
-                mov     [ebp+var_C], eax
-                mov     eax, 0
-                mov     [ebp+var_4], eax
+adsp_66:                                ; ...
+                mov     [ebp+defdisp], eax
+                ;mov    eax, 0
+                or      eax, eax ; 0  
+                mov     [ebp+j], eax    ; for (j = 0; j < ins->operands; j++) {
 
-loc_800A32D:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 28h
-                mov     ecx, [ebp+var_4]
+adsp_67:                                ; ...
+                mov     eax, [ebp+ins]
+                add     eax, 40         ; ins->operands (adres) = ins + 64
+                mov     ecx, [ebp+j]
                 mov     edx, [eax]
                 cmp     ecx, edx
-                jge     locret_800A408
-                jmp     loc_800A350
+                jge     adsp_76
+                jmp     adsp_69
 ; ---------------------------------------------------------------------------
 
-loc_800A345:                            ; ...
-                mov     eax, [ebp+var_4]
-                mov     ecx, eax
-                inc     eax
-                mov     [ebp+var_4], eax
-                jmp     short loc_800A32D
+adsp_70:
+adsp_75:
+adsp_68:                                ; ...
+                ;mov    eax, [ebp+j]
+                ;mov    ecx, eax
+                ;inc    eax
+                ;mov    [ebp+j], eax    ; j++
+                inc     dword [ebp+j]
+                jmp     short adsp_67   ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A350:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
-                shl     ecx, 6
+adsp_69:                                ; ...
+                mov     eax, [ebp+ins]  ; if (!(MEM_OFFS & ~ins->oprs[j].type) &&
+                add     eax, 48         ; ins->oprs[0].type address
+                mov     ecx, [ebp+j]
+                shl     ecx, 6          ; j*64 /// operand structure size = 64
                 add     eax, ecx
-                mov     ecx, [eax]
+                mov     ecx, [eax]      ; ins->oprs[j].type (64 bit value)
                 add     eax, 4
                 mov     edx, [eax]
-                xor     ecx, 0FFFFFFFFh
+                xor     ecx, 0FFFFFFFFh ; ~ins->oprs[j].type
                 xor     edx, 0FFFFFFFFh
-                and     ecx, 4000Ch
-                mov     eax, 0
-                cmp     eax, 0
-                jnz     loc_800A388
-                cmp     ecx, 0
-                jz      loc_800A38D
+                and     ecx, 4000Ch     ; MEM_OFFS = (shl (1) << 18) + 8 + 4 = 40000 + 12
+                ;mov    eax, 0
+                ;cmp    eax, 0
+                ;jnz    adsp_70
+                ;cmp    ecx, 0
+                ;jz     adsp_71         ; (condition is true)
+                jnz     adsp_70  
 
-loc_800A388:                            ; ...
-                jmp     loc_800A403
+;adsp_70:                               ; ...
+                ;jmp    adsp_75         ; (condition is false) /// (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A38D:                            ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+adsp_71:                                ; ...
+                mov     eax, [ebp+ins]  ; (ins->oprs[j].disp_size ?
+                                        ; ins->oprs[j].disp_size : defdisp) != ins->addr_size) {
+                add     eax, 48
+                mov     ecx, [ebp+j]
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 8
+                add     eax, 8          ; ins->oprs[j].disp_size address
                 mov     ecx, [eax]
-                cmp     ecx, 0
-                jz      loc_800A3BF
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
+                ;cmp    ecx, 0
+                ;jz     adsp_72         ; (false) /// (use defdisp)
+                jecxz   adsp_72 
+                mov     eax, [ebp+ins]  ; (true) /// (use itself)
+                add     eax, 48
+                mov     ecx, [ebp+j]
+                shl     ecx, 6
+                ;add    eax, ecx
+                ;add    eax, 8
+                add     ecx, eax
+                add     ecx, 8 ; *
+                jmp     adsp_73
+; ---------------------------------------------------------------------------
+
+adsp_72:                                ; ...
+                mov     eax, [ebp+defdisp]
+                jmp     adsp_74
+; ---------------------------------------------------------------------------
+
+adsp_73:                                ; ...
+                ;mov    ecx, [eax]      ; ins->oprs[j].disp_size value
+                ;mov    eax, ecx
+                mov     eax, [ecx] ; *
+
+adsp_74:                                ; ...
+                mov     ecx, [ebp+ins]
+                add     ecx, 44         ; ins->addr_size address
+                mov     edx, [ecx]      ; ins->addr_size value
+                cmp     eax, edx        ; (check '!=' condition)
+                jz      adsp_75         ; (condion is false, skip)
+                mov     eax, [ebp+ins]  ; /* mem_offs sizes must match the address size; if not,
+                                        ; strip the MEM_OFFS bit and match only EA instructions */
+                add     eax, 48
+                mov     ecx, [ebp+j]    ; ins->oprs[j].type &= ~(MEM_OFFS & ~MEMORY);
                 shl     ecx, 6
                 add     eax, ecx
-                add     eax, 8
-                jmp     loc_800A3C7
+                ;mov    [ebp+tmp3], eax
+                ;push   eax ; **
+                ;mov    ecx, [eax]
+                ;add    eax, 4
+                ;mov    edx, [eax]
+                ;and    ecx, 0FFFBFFFFh ; MEM_OFFS = 4000Ch /// MEMORY = 0Ch
+                ;                       ; MEMOFFS & ~MEMORY = 4000Ch & 0FFFF3h = 40000h
+                ;                       ; ~(MEM_OFFS & ~MEMORY) = ~40000h = 0FFFBFFFFh
+                ;                       ; 0FFFFFFFFh:0FFFBFFFFh
+                ;;mov   eax, [ebp+tmp3]
+                ;pop    eax ; **
+                and     dword [eax], 0FFFBFFFFh
+                ;mov    [eax], ecx      ; ins->oprs[j].type &=
+                ;add    eax, 4
+                ;mov    [eax], edx
+
+;adsp_75:                               ; ...
+                jmp     adsp_68         ; (next for)
 ; ---------------------------------------------------------------------------
 
-loc_800A3BF:                            ; ...
-                mov     eax, [ebp+var_C]
-                jmp     loc_800A3CB
-; ---------------------------------------------------------------------------
-
-loc_800A3C7:                            ; ...
-                mov     ecx, [eax]
-                mov     eax, ecx
-
-loc_800A3CB:                            ; ...
-                mov     ecx, [ebp+arg_0]
-                add     ecx, 2Ch
-                mov     edx, [ecx]
-                cmp     eax, edx
-                jz      loc_800A403
-                mov     eax, [ebp+arg_0]
-                add     eax, 30h
-                mov     ecx, [ebp+var_4]
-                shl     ecx, 6
-                add     eax, ecx
-                mov     [ebp+var_30], eax
-                mov     ecx, [eax]
-                add     eax, 4
-                mov     edx, [eax]
-                and     ecx, 0FFFBFFFFh
-                mov     eax, [ebp+var_30]
-                mov     [eax], ecx
-                add     eax, 4
-                mov     [eax], edx
-
-loc_800A403:                            ; ...
-                jmp     loc_800A345
-; ---------------------------------------------------------------------------
-
-locret_800A408:                         ; ...
+adsp_76:                                ; ...
                 leave
                 retn
-endp            add_asp
 
-ends            _text
 
 ; ===========================================================================
 
