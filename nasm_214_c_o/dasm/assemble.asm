@@ -13491,216 +13491,223 @@ endp            matches
 
 proc            process_ea near         ; ...
 
-var_F8          = dword ptr -0F8h
-var_F4          = dword ptr -0F4h
-var_F0          = dword ptr -0F0h
-var_EC          = dword ptr -0ECh
-var_E6          = word ptr -0E6h
-var_E4          = dword ptr -0E4h
-var_E0          = dword ptr -0E0h
-var_DC          = dword ptr -0DCh
-var_D8          = dword ptr -0D8h
-var_D4          = dword ptr -0D4h
-var_D0          = dword ptr -0D0h
-var_CC          = dword ptr -0CCh
-var_C8          = dword ptr -0C8h
-var_C4          = dword ptr -0C4h
-var_C0          = dword ptr -0C0h
-var_BC          = dword ptr -0BCh
-var_B8          = dword ptr -0B8h
-var_B4          = dword ptr -0B4h
-var_B0          = dword ptr -0B0h
-var_AC          = dword ptr -0ACh
-var_A8          = dword ptr -0A8h
-var_A4          = dword ptr -0A4h
-var_A0          = dword ptr -0A0h
-var_9C          = dword ptr -9Ch
-var_98          = dword ptr -98h
-var_94          = dword ptr -94h
-var_90          = dword ptr -90h
-var_8C          = dword ptr -8Ch
-var_88          = dword ptr -88h
-var_84          = dword ptr -84h
-var_80          = dword ptr -80h
-var_7C          = dword ptr -7Ch
-var_78          = dword ptr -78h
-var_74          = dword ptr -74h
-var_70          = dword ptr -70h
-var_6C          = dword ptr -6Ch
-var_68          = dword ptr -68h
-var_64          = dword ptr -64h
-var_5C          = dword ptr -5Ch
-var_58          = dword ptr -58h
-var_54          = dword ptr -54h
-var_50          = dword ptr -50h
-var_4C          = dword ptr -4Ch
-var_48          = dword ptr -48h
-var_44          = dword ptr -44h
-var_40          = dword ptr -40h
-var_3C          = dword ptr -3Ch
-var_38          = dword ptr -38h
-var_34          = dword ptr -34h
-var_30          = dword ptr -30h
-var_2C          = dword ptr -2Ch
-var_28          = dword ptr -28h
-var_24          = dword ptr -24h
-var_20          = dword ptr -20h
-var_1C          = dword ptr -1Ch
-var_18          = dword ptr -18h
-var_14          = dword ptr -14h
-var_10          = dword ptr -10h
-var_C           = dword ptr -0Ch
-var_8           = dword ptr -8
-var_4           = dword ptr -4
-arg_0           = dword ptr  8
-arg_4           = dword ptr  0Ch
-arg_8           = dword ptr  10h
-arg_C           = dword ptr  14h
-arg_10          = dword ptr  18h
-arg_14          = dword ptr  1Ch
-arg_18          = dword ptr  20h
-arg_1C          = dword ptr  24h
+tmp22           = dword ptr -0F8h
+tmp21           = dword ptr -0F4h
+_tmp            = dword ptr -0F0h
+tmp             = dword ptr -0ECh
+__o             = word ptr -0E6h
+_rm             = dword ptr -0E4h
+___mod          = dword ptr -0E0h
+tmp20           = dword ptr -0DCh
+_base           = dword ptr -0D8h
+_index          = dword ptr -0D4h
+_scale          = dword ptr -0D0h
+__mod           = dword ptr -0CCh
+tmp19           = dword ptr -0C8h
+rm              = dword ptr -0C4h
+_mod            = dword ptr -0C0h
+tmp18           = dword ptr -0BCh
+tmp17           = dword ptr -0B8h
+_o              = dword ptr -0B4h
+_sok            = dword ptr -0B0h
+_sok_h          = dword ptr -0ACh
+tmp16           = dword ptr -0A8h
+tmp15           = dword ptr -0A4h
+tmp14           = dword ptr -0A0h
+tmp13           = dword ptr -9Ch
+tmp12           = dword ptr -98h
+base            = dword ptr -94h
+index           = dword ptr -90h
+scale           = dword ptr -8Ch
+mod             = dword ptr -88h
+o               = dword ptr -84h
+sok             = dword ptr -80h
+sok_h           = dword ptr -7Ch
+_bx             = dword ptr -78h
+_bx_h           = dword ptr -74h
+ix              = dword ptr -70h
+ix_h            = dword ptr -6Ch
+x               = dword ptr -68h
+x_h             = dword ptr -64h
+bt              = dword ptr -5Ch
+it              = dword ptr -58h
+t               = dword ptr -54h
+ht              = dword ptr -50h
+hb              = dword ptr -4Ch
+seg             = dword ptr -48h
+s               = dword ptr -44h
+b               = dword ptr -40h
+i               = dword ptr -3Ch
+tmp11           = dword ptr -38h
+tmp10           = dword ptr -34h
+tmp9            = dword ptr -30h
+tmp8            = dword ptr -2Ch
+tmp7            = dword ptr -28h
+tmp6            = dword ptr -24h
+tmp5            = dword ptr -20h
+tmp4            = dword ptr -1Ch
+tmp3            = dword ptr -18h
+tmp2            = dword ptr -14h
+tmp1            = dword ptr -10h
+eaflags         = dword ptr -0Ch
+addrbits        = dword ptr -8
+forw_ref        = dword ptr -4
+input           = dword ptr  8
+output          = dword ptr  0Ch
+_bits           = dword ptr  10h
+rfield          = dword ptr  14h
+rflags          = dword ptr  18h
+rflags_h        = dword ptr  1Ch
+ins             = dword ptr  20h
+errmsg          = dword ptr  24h
 
-                push    ebp
+                push    ebp             ; static enum ea_type process_ea(operand *input, ea *output, int bits,
+                                        ;        int rfield, opflags_t rflags, insn *ins,
+                                        ;        const char **errmsg)
                 mov     ebp, esp
-                sub     esp, 0F8h
+                sub     esp, 248
                 nop
-                mov     eax, [ebp+arg_0]
-                add     eax, 38h
+                mov     eax, [ebp+input] ; bool forw_ref = !!(input->opflags & OPFLAG_UNKNOWN);
+                add     eax, 56
                 mov     ecx, [eax]
-                and     ecx, 4
+                and     ecx, 4          ; OPFLAG_UNKNOWN = 4
                 cmp     ecx, 0
                 jz      pea_1
                 jmp     pea_2
 ; ---------------------------------------------------------------------------
 
 pea_1:                                  ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
                 jmp     short pea_3
 ; ---------------------------------------------------------------------------
 
 pea_2:                                  ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
 
 pea_3:                                  ; ...
-                mov     [ebp+var_4], eax
-                mov     eax, [ebp+arg_18]
-                add     eax, 2Ch
+                mov     [ebp+forw_ref], eax
+                mov     eax, [ebp+ins]
+                add     eax, 44         ; ins->addr_size (address)
                 mov     ecx, [eax]
-                mov     [ebp+var_8], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
+                mov     [ebp+addrbits], ecx ; int addrbits = ins->addr_size;
+                mov     eax, [ebp+input]
+                add     eax, 52         ; input->eaflags (address)
                 mov     ecx, [eax]
-                mov     [ebp+var_C], ecx
-                mov     eax, [ebp+arg_1C]
+                mov     [ebp+eaflags], ecx ; int eaflags = input->eaflags;
+                mov     eax, [ebp+errmsg]
                 mov     ecx, offset L_104 ; "invalid effective address"
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                mov     ecx, 1
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 13h
+                mov     [eax], ecx      ; /* Default error message */
+                                        ; *errmsg = "invalid effective address";
+                mov     eax, [ebp+output]
+                mov     ecx, 1          ; EA_SCALAR = 1
+                mov     [eax], ecx      ; output->type = EA_SCALAR;
+                mov     eax, [ebp+output]
+                add     eax, 19
+                mov     ecx, 0          ; false
+                mov     [eax], cl       ; output->rip = false;
+                mov     eax, [ebp+output]
+                add     eax, 20
                 mov     ecx, 0
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 14h
-                mov     ecx, 0
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 0CCh
-                push    ecx
-                mov     ecx, [ebp+arg_10]
-                mov     edx, [ebp+arg_14]
+                mov     [eax], cl       ; output->disp = 0;
+                mov     eax, [ebp+output]
+                add     eax, 18         ; output->rex (address)
+                mov     ecx, 0CCh       ; /* REX flags for the rfield operand */
+                push    ecx             ; REX_R | REX_P | REX_W | REX_H = 204 (0CCh)
+                                        ;   4      64       8      128
+                mov     ecx, [ebp+rflags] ; output->rex |=
+                                        ; rexflags(rfield, rflags, REX_R | REX_P | REX_W | REX_H);
+                mov     edx, [ebp+rflags_h]
                 push    edx
                 push    ecx
-                mov     ecx, [ebp+arg_C]
+                mov     ecx, [ebp+rfield]
                 push    ecx
-                mov     [ebp+var_10], eax
+                mov     [ebp+tmp1], eax
                 call    rexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_10]
-                movzx   ecx, [byte ptr ecx]
+                add     esp, 16
+                mov     ecx, [ebp+tmp1] ; /* EVEX.R' flag for the REG operand */
+                movzx   ecx, [byte ptr ecx] ; ins->evex_p[0] |= evexflags(rfield, 0, EVEX_P0RP, 0);
                 or      ecx, eax
-                mov     eax, [ebp+var_10]
+                mov     eax, [ebp+tmp1]
                 mov     [eax], cl
-                mov     eax, [ebp+arg_18]
-                add     eax, 194h
+                mov     eax, [ebp+ins]
+                add     eax, 404        ; ins->evex_p[0] (address)
                 mov     ecx, 0
                 push    ecx
-                mov     ecx, 10h
+                mov     ecx, 16         ; EVEX_P0RP = 16
                 push    ecx
                 mov     ecx, 0
                 push    ecx
-                mov     ecx, [ebp+arg_C]
+                mov     ecx, [ebp+rfield]
                 push    ecx
-                mov     [ebp+var_14], eax
+                mov     [ebp+tmp2], eax
                 call    evexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_14]
+                add     esp, 16
+                mov     ecx, [ebp+tmp2]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_14]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_0]
-                mov     ecx, [eax]
+                mov     eax, [ebp+tmp2]
+                mov     [eax], cl       ; ins->evex_p[0] |= ...
+                mov     eax, [ebp+input] ; if (is_class(REGISTER, input->type)) {
+                mov     ecx, [eax]      ; input->type
                 add     eax, 4
-                mov     edx, [eax]
+                mov     edx, [eax]      ; input->type (high 32 bit)
                 push    edx
                 push    ecx
-                mov     eax, 1
+                mov     eax, 1          ; REGISTER = 1 (64 bit value)
                 mov     ecx, 0
                 push    ecx
                 push    eax
                 call    is_class
-                add     esp, 10h
+                add     esp, 16
                 cmp     eax, 0
-                jz      pea_10
-                mov     eax, [ebp+arg_0]
-                add     eax, 0Ch
+                jz      pea_10          ; } else { /* It's a memory reference. */
+                mov     eax, [ebp+input] ; /* It's a direct register. */
+                add     eax, 12         ; if (!is_register(input->basereg))
                 mov     ecx, [eax]
-                push    ecx
+                push    ecx             ; input->basereg
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
-                jz      pea_4
+                jz      pea_4           ; goto err;
                 jmp     pea_5
 ; ---------------------------------------------------------------------------
 
 pea_4:                                  ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_5:                                  ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 0Ch
+                mov     eax, [ebp+input] ; if (!is_reg_class(REG_EA, input->basereg))
+                add     eax, 12         ; input->basereg (address)
                 mov     ecx, [eax]
                 mov     eax, ecx
-                sar     eax, 1Fh
+                sar     eax, 31         ; extend 32 bit signed number to 64 bit signed
                 push    eax
                 push    ecx
-                mov     eax, 5
+                mov     eax, 5          ; REG_EA = 5 (64 bit value)
+                                        ; /// REGMEM + REGISTER
+                                        ;       4        1
                 mov     ecx, 0
                 push    ecx
                 push    eax
                 call    is_reg_class
-                add     esp, 10h
+                add     esp, 16
                 cmp     eax, 0
-                jz      pea_6
+                jz      pea_6           ; goto err;
                 jmp     pea_7
 ; ---------------------------------------------------------------------------
 
 pea_6:                                  ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_7:                                  ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 3Ch
+                mov     eax, [ebp+input] ; /* broadcasting is not available with a direct register operand. */
+                add     eax, 60         ; if (input->decoflags & BRDCAST_MASK) {
                 movzx   ecx, [word ptr eax]
                 mov     eax, ecx
-                sar     eax, 1Fh
-                and     ecx, 20h
+                sar     eax, 31
+                and     ecx, 32         ; BRDCAST_MASK = 32
                 mov     eax, 0
                 cmp     eax, 0
                 jnz     pea_8
@@ -13708,79 +13715,83 @@ pea_7:                                  ; ...
                 jz      pea_9
 
 pea_8:                                  ; ...
-                mov     eax, [ebp+arg_1C]
+                mov     eax, [ebp+errmsg] ; *errmsg = "broadcast not allowed with register operand";
                 mov     ecx, offset L_105 ; "broadcast not allowed with register ope"...
                 mov     [eax], ecx
                 jmp     pea_239
 ; ---------------------------------------------------------------------------
 
 pea_9:                                  ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 0C9h
+                mov     eax, [ebp+output] ; output->rex |= op_rexflags(input, REX_B | REX_P | REX_W | REX_H);
+                add     eax, 18         ; output->rex adress
+                mov     ecx, 0C9h       ; REX_B | REX_P | REX_W | REX_H = 201 (0C9h)
+                                        ;   1      64       8      128
                 push    ecx
-                mov     ecx, [ebp+arg_0]
+                mov     ecx, [ebp+input]
                 push    ecx
-                mov     [ebp+var_18], eax
+                mov     [ebp+tmp3], eax
                 call    op_rexflags
                 add     esp, 8
-                mov     ecx, [ebp+var_18]
+                mov     ecx, [ebp+tmp3]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_18]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_18]
-                add     eax, 194h
+                mov     eax, [ebp+tmp3]
+                mov     [eax], cl       ; output->rex |= ...
+                mov     eax, [ebp+ins]  ; ins->evex_p[0] |= op_evexflags(input, EVEX_P0X, 0);
+                add     eax, 404        ; ins->evex_p[0] address
                 mov     ecx, 0
                 push    ecx
-                mov     ecx, 40h
+                mov     ecx, 64         ; EVEX_P0X = 64
                 push    ecx
-                mov     ecx, [ebp+arg_0]
+                mov     ecx, [ebp+input]
                 push    ecx
-                mov     [ebp+var_1C], eax
+                mov     [ebp+tmp4], eax
                 call    op_evexflags
-                add     esp, 0Ch
-                mov     ecx, [ebp+var_1C]
+                add     esp, 12
+                mov     ecx, [ebp+tmp4]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_1C]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 4
+                mov     eax, [ebp+tmp4]
+                mov     [eax], cl       ; ins->evex_p[0] |= ...
+                mov     eax, [ebp+output] ; output->sib_present = false; /* no SIB necessary */
+                add     eax, 4          ; output->sib_present address
+                mov     ecx, 0          ; false
+                mov     [eax], ecx
+                mov     eax, [ebp+output] ; output->bytes = 0; /* no offset necessary either */
+                add     eax, 8          ; output->bytes address
                 mov     ecx, 0
                 mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 8
-                mov     ecx, 0
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+arg_C]
+                mov     eax, [ebp+output] ; output->modrm =
+                                        ;   GEN_MODRM(3, rfield, nasm_regvals[input->basereg]);
+                add     eax, 16         ; #define GEN_MODRM(mod, reg, rm) \
+                                        ;         (((mod) << 6) | (((reg) & 7) << 3) | ((rm) & 7))
+                mov     ecx, [ebp+rfield] ; 3 << 6 = 192 /// mod << 6
                 and     ecx, 7
-                shl     ecx, 3
-                or      ecx, 0C0h
-                mov     edx, [ebp+arg_0]
-                add     edx, 0Ch
-                mov     [ebp+var_20], eax
+                shl     ecx, 3          ; (reg) & 7) << 3)
+                or      ecx, 192        ; | (3 << 6) /// ... or 0C0h
+                mov     edx, [ebp+input]
+                add     edx, 12         ; input->basereg address
+                mov     [ebp+tmp5], eax ; output->modrm address
                 mov     eax, [edx]
-                shl     eax, 2
+                shl     eax, 2          ; index_number*4 = offset
                 mov     edx, offset nasm_regvals
                 add     edx, eax
                 mov     eax, [edx]
-                and     eax, 7
-                or      ecx, eax
-                mov     eax, [ebp+var_20]
-                mov     [eax], cl
+                and     eax, 7          ; ((rm) & 7)
+                or      ecx, eax        ; ... | ...
+                mov     eax, [ebp+tmp5]
+                mov     [eax], cl       ; output->modrm =
                 jmp     pea_238
 ; ---------------------------------------------------------------------------
 
 pea_10:                                 ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 3Ch
-                movzx   ecx, [word ptr eax]
+                mov     eax, [ebp+input] ; } else { /* It's a memory reference. */
+                add     eax, 60         ; /* Embedded rounding or SAE is not available with a mem ref operand. */
+                movzx   ecx, [word ptr eax] ; if (input->decoflags & (ER | SAE)) {
                 mov     eax, ecx
-                sar     eax, 1Fh
-                and     ecx, 0C0h
+                sar     eax, 31
+                and     ecx, 0C0h       ; ER | SAE = 192 (0C0h)
+                                        ; 64   128
                 mov     eax, 0
                 cmp     eax, 0
                 jnz     pea_11
@@ -13788,54 +13799,55 @@ pea_10:                                 ; ...
                 jz      pea_12
 
 pea_11:                                 ; ...
-                mov     eax, [ebp+arg_1C]
+                mov     eax, [ebp+errmsg] ; *errmsg = "embedded rounding is available only with "
+                                        ;             "register-register operations";
                 mov     ecx, offset L_106 ; "embedded rounding is available only wit"...
                 mov     [eax], ecx
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_12:                                 ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 0Ch
+                mov     eax, [ebp+input] ; if (input->basereg == -1 &&
+                add     eax, 12
                 mov     ecx, [eax]
                 cmp     ecx, 0FFFFFFFFh
                 jnz     pea_34
-                mov     eax, [ebp+arg_0]
-                add     eax, 10h
-                mov     ecx, [eax]
+                mov     eax, [ebp+input] ; (input->indexreg == -1 || input->scale == 0)) {
+                add     eax, 16
+                mov     ecx, [eax]      ; input->indexreg
                 cmp     ecx, 0FFFFFFFFh
                 jz      pea_13
-                mov     eax, [ebp+arg_0]
-                add     eax, 14h
-                mov     ecx, [eax]
+                mov     eax, [ebp+input]
+                add     eax, 20
+                mov     ecx, [eax]      ; input->scale
                 cmp     ecx, 0
                 jz      pea_13
-                jmp     pea_34
+                jmp     pea_34          ; } else {
 ; ---------------------------------------------------------------------------
 
 pea_13:                                 ; ...
-                mov     eax, [ebp+arg_8]
-                cmp     eax, 40h
+                mov     eax, [ebp+_bits] ; /* It's a pure offset. */
+                cmp     eax, 64         ; if (bits == 64 && ((input->type & IP_REL) == IP_REL)) {
                 jnz     pea_15
-                mov     eax, [ebp+arg_0]
-                mov     ecx, [eax]
+                mov     eax, [ebp+input]
+                mov     ecx, [eax]      ; input->type
                 add     eax, 4
-                mov     edx, [eax]
-                and     ecx, 8000Ch
+                mov     edx, [eax]      ; input->type (high 32 bit)
+                and     ecx, 8000Ch     ; IP_REL = 8000Ch
                 mov     eax, 0
                 cmp     eax, 0
                 jnz     pea_15
                 cmp     ecx, 8000Ch
                 jnz     pea_15
-                mov     eax, [ebp+arg_0]
-                add     eax, 20h
+                mov     eax, [ebp+input] ; if (input->segment == NO_SEG ||
+                add     eax, 32
                 mov     ecx, [eax]
-                cmp     ecx, 0FFFFFFFFh
+                cmp     ecx, 0FFFFFFFFh ; NO_SEG = -1
                 jz      pea_14
-                mov     eax, [ebp+arg_0]
-                add     eax, 38h
+                mov     eax, [ebp+input] ; (input->opflags & OPFLAG_RELATIVE)) {
+                add     eax, 56         ; input->opflags (address)
                 mov     ecx, [eax]
-                and     ecx, 8
+                and     ecx, 8          ; OPFLAG_RELATIVE = 8  /* operand is self-relative, e.g. [foo - $]
                 cmp     ecx, 0
                 jnz     pea_14
                 jmp     pea_15
@@ -13844,98 +13856,100 @@ pea_13:                                 ; ...
 pea_14:                                 ; ...
                 mov     eax, offset L_107 ; "absolute address can not be RIP-relativ"...
                 push    eax
-                mov     eax, 102h
+                mov     eax, 102h       ; ERR_WARNING | ERR_PASS2 = 258 (102h)
+                                        ;     2           256
                 push    eax
-                call    nasm_error
+                call    nasm_error      ; nasm_error(ERR_WARNING | ERR_PASS2,
+                                        ;   "absolute address can not be RIP-relative");
                 add     esp, 8
-                mov     eax, [ebp+arg_0]
-                mov     [ebp+var_24], eax
+                mov     eax, [ebp+input] ; input->type &= ~IP_REL;
+                mov     [ebp+tmp6], eax
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                and     ecx, 0FFF7FFF3h
-                mov     eax, [ebp+var_24]
+                and     ecx, 0FFF7FFF3h ; ~IP_REL = ~8000Ch = 0FFF7FFF3h
+                mov     eax, [ebp+tmp6]
                 mov     [eax], ecx
                 add     eax, 4
                 mov     [eax], edx
-                mov     eax, [ebp+arg_0]
-                mov     [ebp+var_28], eax
+                mov     eax, [ebp+input] ; input->type |= MEMORY;
+                mov     [ebp+tmp7], eax
                 mov     ecx, [eax]
                 add     eax, 4
-                mov     edx, [eax]
-                or      ecx, 0Ch
-                mov     eax, [ebp+var_28]
+                mov     edx, [eax]      ; input->type (high 32 bit)
+                or      ecx, 12         ; MEMORY = 12 (0Ch)
+                mov     eax, [ebp+tmp7]
                 mov     [eax], ecx
                 add     eax, 4
                 mov     [eax], edx
 
 pea_15:                                 ; ...
-                mov     eax, [ebp+arg_8]
-                cmp     eax, 40h
+                mov     eax, [ebp+_bits] ; if (bits == 64 &&
+                cmp     eax, 64
                 jnz     pea_18
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input] ; !(IP_REL & ~input->type) && (eaflags & EAF_MIB)) {
                 mov     ecx, [eax]
                 add     eax, 4
-                mov     edx, [eax]
-                xor     ecx, 0FFFFFFFFh
+                mov     edx, [eax]      ; edx:eax = input->type
+                xor     ecx, 0FFFFFFFFh ; ~input->type
                 xor     edx, 0FFFFFFFFh
-                and     ecx, 8000Ch
+                and     ecx, 8000Ch     ; & IP_REL
                 mov     eax, 0
                 cmp     eax, 0
                 jnz     pea_16
                 cmp     ecx, 0
-                jz      pea_17
+                jz      pea_17          ; if (not ..) then the condition is true .. and
 
 pea_16:                                 ; ...
-                jmp     pea_18
+                jmp     pea_18          ; (next statement)
 ; ---------------------------------------------------------------------------
 
 pea_17:                                 ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 40h
+                mov     eax, [ebp+eaflags] ; eaflags & EAF_MIB
+                and     eax, 64         ; EAF_MIB = 64
                 cmp     eax, 0
                 jz      pea_18
-                mov     eax, [ebp+arg_1C]
+                mov     eax, [ebp+errmsg] ; if (conditions are true)
                 mov     ecx, offset L_108 ; "RIP-relative addressing is prohibited f"...
-                mov     [eax], ecx
-                jmp     pea_239
+                mov     [eax], ecx      ; *errmsg = "RIP-relative addressing is prohibited for MIB";
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_18:                                 ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 1
+                mov     eax, [ebp+eaflags] ; if (eaflags & EAF_BYTEOFFS ||
+                and     eax, 1          ; EAF_BYTEOFFS = 1
                 cmp     eax, 0
                 jnz     pea_23
-                mov     eax, [ebp+var_C]
-                and     eax, 2
+                mov     eax, [ebp+eaflags] ; (eaflags & EAF_WORDOFFS &&
+                and     eax, 2          ; EAF_WORDOFFS = 2
                 cmp     eax, 0
                 jz      pea_22
-                mov     eax, [ebp+arg_0]
-                add     eax, 8
-                mov     ecx, [ebp+var_8]
-                cmp     ecx, 10h
+                mov     eax, [ebp+input] ; input->disp_size != (addrbits != 16 ? 32 : 16))) {
+                add     eax, 8          ; input->disp_size address
+                mov     ecx, [ebp+addrbits]
+                cmp     ecx, 16
                 mov     ecx, 0
                 setnz   cl
-                mov     [ebp+var_2C], eax
+                mov     [ebp+tmp8], eax
                 cmp     ecx, 0
                 jz      pea_19
                 jmp     pea_20
 ; ---------------------------------------------------------------------------
 
 pea_19:                                 ; ...
-                mov     eax, 10h
+                mov     eax, 16
                 jmp     pea_21
 ; ---------------------------------------------------------------------------
 
 pea_20:                                 ; ...
-                mov     eax, 20h
+                mov     eax, 32
 
 pea_21:                                 ; ...
-                mov     ecx, [ebp+var_2C]
-                mov     ecx, [ecx]
+                mov     ecx, [ebp+tmp8]
+                mov     ecx, [ecx]      ; input->disp_size value
                 cmp     ecx, eax
                 jz      pea_22
-                jmp     pea_23
+                jmp     pea_23          ; (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_22:                                 ; ...
@@ -13945,16 +13959,18 @@ pea_22:                                 ; ...
 pea_23:                                 ; ...
                 mov     eax, offset L_109 ; "displacement size ignored on absolute a"...
                 push    eax
-                mov     eax, 82h
+                mov     eax, 82h        ; ERR_WARNING | ERR_PASS1 = 138 (82h)
+                                        ;     2            128
                 push    eax
-                call    nasm_error
+                call    nasm_error      ; nasm_error(ERR_WARNING | ERR_PASS1,
+                                        ;  "displacement size ignored on absolute address");
                 add     esp, 8
 
 pea_24:                                 ; ...
-                mov     eax, [ebp+arg_8]
-                cmp     eax, 40h
+                mov     eax, [ebp+_bits] ; if (bits == 64 && (~input->type & IP_REL)) {
+                cmp     eax, 64
                 jnz     pea_26
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input]
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
@@ -13965,47 +13981,50 @@ pea_24:                                 ; ...
                 cmp     eax, 0
                 jnz     pea_25
                 cmp     ecx, 0
-                jz      pea_26
+                jz      pea_26          ; } else {
 
 pea_25:                                 ; ...
-                mov     eax, [ebp+arg_4]
+                mov     eax, [ebp+output]
                 add     eax, 4
                 mov     ecx, 1
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 11h
-                mov     ecx, 25h
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
+                mov     [eax], ecx      ;  output->sib_present = true;
+                mov     eax, [ebp+output]
+                add     eax, 17
+                mov     ecx, 37         ; #define GEN_SIB(scale, index, base) \
+                                        ;         (((scale) << 6) | ((index) << 3) | ((base)))
+                                        ;               0              32              5
+                mov     [eax], cl       ; output->sib = GEN_SIB(0, 4, 5); /// = 37
+                mov     eax, [ebp+output]
                 add     eax, 8
                 mov     ecx, 4
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+arg_C]
-                and     ecx, 7
-                shl     ecx, 3
-                or      ecx, 4
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 13h
+                mov     [eax], ecx      ; output->bytes = 4;
+                mov     eax, [ebp+output]
+                add     eax, 16
+                mov     ecx, [ebp+rfield] ; #define GEN_MODRM(mod, reg, rm) \
+                                        ;         (((mod) << 6) | (((reg) & 7) << 3) | ((rm) & 7))
+                and     ecx, 7          ; ((mod) << 6) = 0 /// (mod) = 0
+                shl     ecx, 3          ; ((reg) & 7) << 3) /// (reg) = [rfield]
+                or      ecx, 4          ; or ... ((rm) & 7) /// 4 & 7 = 4,
+                mov     [eax], cl       ; output->modrm = GEN_MODRM(0, rfield, 4);
+                mov     eax, [ebp+output]
+                add     eax, 19
                 mov     ecx, 0
-                mov     [eax], cl
+                mov     [eax], cl       ; output->rip = false;
                 jmp     pea_33
 ; ---------------------------------------------------------------------------
 
 pea_26:                                 ; ...
-                mov     eax, [ebp+arg_4]
+                mov     eax, [ebp+output] ; } else {
                 add     eax, 4
                 mov     ecx, 0
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
+                mov     [eax], ecx      ; output->sib_present = false;
+                mov     eax, [ebp+output] ; output->bytes = (addrbits != 16 ? 4 : 2);
                 add     eax, 8
-                mov     ecx, [ebp+var_8]
-                cmp     ecx, 10h
+                mov     ecx, [ebp+addrbits]
+                cmp     ecx, 16
                 mov     ecx, 0
                 setnz   cl
-                mov     [ebp+var_30], eax
+                mov     [ebp+tmp9], eax ; output->bytes address
                 cmp     ecx, 0
                 jz      pea_27
                 jmp     pea_28
@@ -14020,187 +14039,198 @@ pea_28:                                 ; ...
                 mov     eax, 4
 
 pea_29:                                 ; ...
-                mov     ecx, [ebp+var_30]
-                mov     [ecx], eax
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+arg_C]
+                mov     ecx, [ebp+tmp9] ; output->bytes address
+                mov     [ecx], eax      ; output->bytes = ... (4 or 2)
+                mov     eax, [ebp+output] ; output->modrm = GEN_MODRM(0, rfield,
+                                        ;                 (addrbits != 16 ? 5 : 6));
+                add     eax, 16
+                mov     ecx, [ebp+rfield] ; #define GEN_MODRM(mod, reg, rm) \
+                                        ;         (((mod) << 6) | (((reg) & 7) << 3) | ((rm) & 7))
                 and     ecx, 7
                 shl     ecx, 3
-                mov     edx, [ebp+var_8]
-                cmp     edx, 10h
+                mov     edx, [ebp+addrbits]
+                cmp     edx, 16
                 mov     edx, 0
                 setnz   dl
-                mov     [ebp+var_34], eax
-                mov     [ebp+var_38], ecx
+                mov     [ebp+tmp10], eax ; output->modrm address
+                mov     [ebp+tmp11], ecx ; ((mod) << 6) | (((reg) & 7) << 3) /// (mod) = 0
                 cmp     edx, 0
                 jz      pea_30
                 jmp     pea_31
 ; ---------------------------------------------------------------------------
 
 pea_30:                                 ; ...
-                mov     eax, 6
+                mov     eax, 6          ; 6 (if addrbits = 16)
                 jmp     pea_32
 ; ---------------------------------------------------------------------------
 
 pea_31:                                 ; ...
-                mov     eax, 5
+                mov     eax, 5          ; 5 (if addrbits != 16)
 
 pea_32:                                 ; ...
-                and     eax, 7
-                mov     ecx, [ebp+var_38]
-                or      ecx, eax
-                mov     eax, [ebp+var_34]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 13h
-                mov     ecx, [ebp+arg_8]
-                cmp     ecx, 40h
-                mov     ecx, 0
-                setz    cl
-                mov     [eax], cl
+                and     eax, 7          ; 5 & 7 = 5 (6 & 7 = 6) /// 101b & 111b /// 110b & 111b
+                mov     ecx, [ebp+tmp11] ; (((reg) & 7) << 3) /// ([rfield] & 7) * 8 /// (mod) = 0
+                or      ecx, eax        ; ecx or 5 (ecx or 6)
+                mov     eax, [ebp+tmp10] ; output->modrm address
+                mov     [eax], cl       ; output->modrm = ...
+                mov     eax, [ebp+output]
+                add     eax, 19
+                mov     ecx, [ebp+_bits]
+                cmp     ecx, 64         ; if (bits == 64)
+                mov     ecx, 0          ; false
+                setz    cl              ; (set to 1 if numbers are equal) /// (1 = true)
+                mov     [eax], cl       ;  output->rip = bits == 64;
 
 pea_33:                                 ; ...
                 jmp     pea_238
 ; ---------------------------------------------------------------------------
 
 pea_34:                                 ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 10h
-                mov     ecx, [eax]
-                mov     [ebp+var_3C], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 0Ch
-                mov     ecx, [eax]
-                mov     [ebp+var_40], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 14h
-                mov     ecx, [eax]
-                mov     [ebp+var_44], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 20h
-                mov     ecx, [eax]
-                mov     [ebp+var_48], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 18h
-                mov     ecx, [eax]
-                mov     [ebp+var_4C], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 1Ch
-                mov     ecx, [eax]
-                mov     [ebp+var_50], ecx
-                mov     eax, [ebp+var_44]
-                cmp     eax, 0
+                mov     eax, [ebp+input] ; } else {  /* It's an indirection. */
+                add     eax, 16
+                mov     ecx, [eax]      ; input->indexreg
+                mov     [ebp+i], ecx    ; int i = input->indexreg,
+                                        ;     b = input->basereg,
+                                        ;     s = input->scale;
+                mov     eax, [ebp+input]
+                add     eax, 12
+                mov     ecx, [eax]      ; input->basereg
+                mov     [ebp+b], ecx
+                mov     eax, [ebp+input]
+                add     eax, 20
+                mov     ecx, [eax]      ; input->scale
+                mov     [ebp+s], ecx
+                mov     eax, [ebp+input]
+                add     eax, 32
+                mov     ecx, [eax]      ; input->segment
+                mov     [ebp+seg], ecx  ; int32_t seg = input->segment;
+                mov     eax, [ebp+input]
+                add     eax, 24
+                mov     ecx, [eax]      ; input->hintbase
+                mov     [ebp+hb], ecx   ; int hb = input->hintbase,
+                                        ;     ht = input->hinttype;
+                mov     eax, [ebp+input]
+                add     eax, 28
+                mov     ecx, [eax]      ; input->hinttype
+                mov     [ebp+ht], ecx   ; int t, it, bt;  /* register numbers */
+                                        ; opflags_t x, ix, bx;  /* register flags */
+                mov     eax, [ebp+s]
+                cmp     eax, 0          ; if (s == 0)
                 jnz     pea_35
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_3C], eax
+                mov     eax, -1
+                mov     [ebp+i], eax    ; i = -1;  /* make this easy, at least */
 
 pea_35:                                 ; ...
-                mov     eax, [ebp+var_3C]
+                mov     eax, [ebp+i]    ; if (is_register(i)) {
                 push    eax
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
                 jz      pea_36
-                mov     eax, [ebp+var_3C]
-                shl     eax, 2
+                mov     eax, [ebp+i]
+                shl     eax, 2          ; * 4 (integer size)
                 mov     ecx, offset nasm_regvals
                 add     ecx, eax
                 mov     eax, [ecx]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_3C]
+                mov     [ebp+it], eax   ; it = nasm_regvals[i];
+                mov     eax, [ebp+i]
                 shl     eax, 3
                 mov     ecx, offset nasm_reg_flags
                 add     ecx, eax
                 mov     eax, [ecx]
                 add     ecx, 4
                 mov     edx, [ecx]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], edx
+                mov     [ebp+ix], eax   ; ix = nasm_reg_flags[i];
+                mov     [ebp+ix_h], edx
                 jmp     pea_37
 ; ---------------------------------------------------------------------------
 
 pea_36:                                 ; ...
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_58], eax
+                mov     eax, -1         ; } else {
+                mov     [ebp+it], eax   ; it = -1;
                 mov     eax, 0
                 mov     ecx, 0
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
+                mov     [ebp+ix], eax   ; ix = 0;
+                mov     [ebp+ix_h], ecx
 
 pea_37:                                 ; ...
-                mov     eax, [ebp+var_40]
+                mov     eax, [ebp+b]    ; if (is_register(b)) {
                 push    eax
                 call    is_register
                 add     esp, 4
                 cmp     eax, 0
                 jz      pea_38
-                mov     eax, [ebp+var_40]
-                shl     eax, 2
+                mov     eax, [ebp+b]
+                shl     eax, 2          ; index * 4 (integer size, 32 bit) = offset
                 mov     ecx, offset nasm_regvals
                 add     ecx, eax
                 mov     eax, [ecx]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_40]
+                mov     [ebp+bt], eax   ; bt = nasm_regvals[b];
+                mov     eax, [ebp+b]
                 shl     eax, 3
                 mov     ecx, offset nasm_reg_flags
                 add     ecx, eax
                 mov     eax, [ecx]
                 add     ecx, 4
                 mov     edx, [ecx]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], edx
+                mov     [ebp+_bx], eax  ; bx = nasm_reg_flags[b];
+                mov     [ebp+_bx_h], edx
                 jmp     pea_39
 ; ---------------------------------------------------------------------------
 
 pea_38:                                 ; ...
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_5C], eax
+                mov     eax, -1         ; } else {
+                mov     [ebp+bt], eax   ; bt = -1;
                 mov     eax, 0
                 mov     ecx, 0
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
+                mov     [ebp+_bx], eax  ; bx = 0;
+                mov     [ebp+_bx_h], ecx
 
 pea_39:                                 ; ...
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_78]
+                mov     eax, [ebp+ix]   ; /* if either one are a vector register... */
+                mov     ecx, [ebp+_bx]  ; if ((ix|bx) & (XMMREG|YMMREG|ZMMREG) & ~REG_EA) {
                 or      eax, ecx
-                mov     ecx, [ebp+var_6C]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+ix_h]
+                mov     edx, [ebp+_bx_h]
                 or      ecx, edx
-                and     eax, 7005h
+                and     eax, 7005h      ; XMMREG|YMMREG|ZMMREG  /// REGMEM | REGISTER = 4+1
+                                        ; (1 << 12) + 4+1 | (1 << 13) + 4+1 | (1 << 14) + 4+1
+                                        ; 1000h+5h | 2000h+5h | 4000h+5h
                 mov     ecx, 0
-                and     eax, 0FFFFFFFAh
+                and     eax, 0FFFFFFFAh ; ~REG_EA = 0FFFFFFFAh /// REG_EA = 5
                 cmp     ecx, 0
                 jnz     pea_40
                 cmp     eax, 0
                 jz      pea_100
 
 pea_40:                                 ; ...
-                mov     eax, 0
-                mov     ecx, 0Ch
-                mov     [ebp+var_80], eax
-                mov     [ebp+var_7C], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 28h
-                mov     ecx, [eax]
+                mov     eax, 0          ; BITS32 = 1 << 34 = 4h:00000000h
+                mov     ecx, 0Ch        ; BITS64 = 1 << 35 = 8h:00000000h
+                                        ; 4h+8h = 0Ch (high 32-bit)
+                mov     [ebp+sok], eax  ; opflags_t sok = BITS32 | BITS64;
+                mov     [ebp+sok_h], ecx
+                mov     eax, [ebp+input]
+                add     eax, 40
+                mov     ecx, [eax]      ; input->offset (low 32-bit)
                 add     eax, 4
-                mov     edx, [eax]
-                mov     [ebp+var_84], ecx
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                mov     edx, [eax]      ; (high 32-bit, is not used here)
+                mov     [ebp+o], ecx    ; int32_t o = input->offset;
+                                        ; int mod, scale, index, base;
+                mov     eax, [ebp+it]   ; /* For a vector SIB, one has to be a vector and the other,
+                                        ; if present, a GPR. The vector must be the index operand. */
+                cmp     eax, -1         ; if (it == -1 || (bx & (XMMREG|YMMREG|ZMMREG) & ~REG_EA)) {
                 jz      pea_43
-                mov     eax, [ebp+var_78]
-                and     eax, 7005h
+                mov     eax, [ebp+_bx]  ; bx &
+                and     eax, 7005h      ; XMMREG|YMMREG|ZMMREG = 7005h
                 mov     ecx, 0
-                and     eax, 0FFFFFFFAh
+                and     eax, 0FFFFFFFAh ; ~REG_EA = 0FFFFFFFAh /// REG_EAX = 5
                 cmp     ecx, 0
                 jnz     pea_41
                 cmp     eax, 0
-                jz      pea_42
+                jz      pea_42          ; (condition is false)
 
 pea_41:                                 ; ...
-                jmp     pea_43
+                jmp     pea_43          ; (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_42:                                 ; ...
@@ -14208,50 +14238,50 @@ pea_42:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 pea_43:                                 ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; if (s == 0)
                 cmp     eax, 0
                 jnz     pea_44
-                mov     eax, 1
-                mov     [ebp+var_44], eax
+                mov     eax, 1          ; s = 1;
+                mov     [ebp+s], eax
                 jmp     pea_45
 ; ---------------------------------------------------------------------------
 
 pea_44:                                 ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; else if (s != 1)
                 cmp     eax, 1
                 jz      pea_45
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_45:                                 ; ...
-                mov     eax, [ebp+var_5C]
-                mov     [ebp+var_54], eax
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_54]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_78]
-                mov     ecx, [ebp+var_74]
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], ecx
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
-                mov     eax, [ebp+var_68]
-                mov     ecx, [ebp+var_64]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
+                mov     eax, [ebp+bt]
+                mov     [ebp+t], eax    ; t = bt, bt = it, it = t;
+                mov     eax, [ebp+it]
+                mov     [ebp+bt], eax
+                mov     eax, [ebp+t]
+                mov     [ebp+it], eax
+                mov     eax, [ebp+_bx]
+                mov     ecx, [ebp+_bx_h]
+                mov     [ebp+x], eax    ; x = bx, bx = ix, ix = x;
+                mov     [ebp+x_h], ecx
+                mov     eax, [ebp+ix]
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
+                mov     eax, [ebp+x]
+                mov     ecx, [ebp+x_h]
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
 
 pea_46:                                 ; ...
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]   ; if (bt != -1) {
+                cmp     eax, -1
                 jz      pea_53
-                mov     eax, [ebp+var_78]
+                mov     eax, [ebp+_bx]  ; if (REG_GPR & ~bx)
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_74]
+                mov     ecx, [ebp+_bx_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
+                and     eax, 105h       ; REG_GPR = 261 (105h)
                 mov     ecx, 0
                 cmp     ecx, 0
                 jnz     pea_47
@@ -14259,80 +14289,82 @@ pea_46:                                 ; ...
                 jz      pea_48
 
 pea_47:                                 ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_48:                                 ; ...
-                mov     eax, [ebp+var_78]
+                mov     eax, [ebp+_bx]  ; if (!(REG64 & ~bx) || !(REG32 & ~bx))
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_74]
+                mov     ecx, [ebp+_bx_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 8
+                and     eax, 105h       ; REG64 = 8h:105h /// BITS64 | REG_GPR
+                and     ecx, 8          ; (high 32-bit of REG64)
                 cmp     ecx, 0
-                jnz     pea_49
+                jnz     pea_49          ; or
                 cmp     eax, 0
-                jz      pea_51
+                jz      pea_51          ; (condition is true)
 
 pea_49:                                 ; ...
-                mov     eax, [ebp+var_78]
+                mov     eax, [ebp+_bx]
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_74]
+                mov     ecx, [ebp+_bx_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
-                and     ecx, 4
+                and     eax, 105h       ; REG32 = 4h:105h /// BITS32 | REG_GPR
+                and     ecx, 4          ; (high 32-bit of REG32)
                 cmp     ecx, 0
                 jnz     pea_50
                 cmp     eax, 0
-                jz      pea_51
+                jz      pea_51          ; (condition is true)
 
 pea_50:                                 ; ...
-                jmp     pea_52
+                jmp     pea_52          ; (condition is false)
 ; ---------------------------------------------------------------------------
 
 pea_51:                                 ; ...
-                mov     eax, [ebp+var_80]
-                mov     ecx, [ebp+var_78]
+                mov     eax, [ebp+sok]
+                mov     ecx, [ebp+_bx]
                 and     eax, ecx
-                mov     ecx, [ebp+var_7C]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+sok_h]
+                mov     edx, [ebp+_bx_h]
                 and     ecx, edx
-                mov     [ebp+var_80], eax
-                mov     [ebp+var_7C], ecx
+                mov     [ebp+sok], eax  ; sok &= bx;
+                mov     [ebp+sok_h], ecx
                 jmp     pea_53
 ; ---------------------------------------------------------------------------
 
 pea_52:                                 ; ...
-                jmp     pea_239
+                jmp     pea_239         ; else
+                                        ;  goto err;
 ; ---------------------------------------------------------------------------
 
 pea_53:                                 ; ...
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input] ; /* Ensure the user didn't specify WORD or QWORD */
+                add     eax, 8
+                mov     ecx, [eax]      ; input->disp_size
+                cmp     ecx, 10h        ; if (input->disp_size == 16 || input->disp_size == 64)
+                jz      pea_54
+                mov     eax, [ebp+input]
                 add     eax, 8
                 mov     ecx, [eax]
-                cmp     ecx, 10h
-                jz      pea_54
-                mov     eax, [ebp+arg_0]
-                add     eax, 8
-                mov     ecx, [eax]
-                cmp     ecx, 40h
-                jz      pea_54
+                cmp     ecx, 64
+                jz      pea_54          ; goto err;
                 jmp     pea_55
 ; ---------------------------------------------------------------------------
 
 pea_54:                                 ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_55:                                 ; ...
-                mov     eax, [ebp+var_8]
-                cmp     eax, 10h
+                mov     eax, [ebp+addrbits] ; if (addrbits == 16 ||
+                cmp     eax, 16
                 jz      pea_62
-                mov     eax, [ebp+var_8]
-                cmp     eax, 20h
+                mov     eax, [ebp+addrbits] ; (addrbits == 32 && !(sok & BITS32)) ||
+                cmp     eax, 32
                 jnz     pea_58
-                mov     eax, [ebp+var_7C]
-                and     eax, 4
+                mov     eax, [ebp+sok_h]
+                and     eax, 4          ; high 32-bit of BITS32 is 4
+                                        ; (low 32-bit of BITS32 is 0)
                 mov     ecx, 0
                 cmp     eax, 0
                 jnz     pea_56
@@ -14348,23 +14380,24 @@ pea_57:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 pea_58:                                 ; ...
-                mov     eax, [ebp+var_8]
-                cmp     eax, 40h
+                mov     eax, [ebp+addrbits] ; (addrbits == 64 && !(sok & BITS64)))
+                cmp     eax, 64
                 jnz     pea_61
-                mov     eax, [ebp+var_7C]
-                and     eax, 8
+                mov     eax, [ebp+sok_h]
+                and     eax, 8          ; high 32-bit of BITS64 is 8
+                                        ; (low 32-bit of BITS64 is 0)
                 mov     ecx, 0
                 cmp     eax, 0
                 jnz     pea_59
                 cmp     ecx, 0
-                jz      pea_60
+                jz      pea_60          ; goto err;
 
 pea_59:                                 ; ...
                 jmp     pea_61
 ; ---------------------------------------------------------------------------
 
 pea_60:                                 ; ...
-                jmp     pea_62
+                jmp     pea_62          ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_61:                                 ; ...
@@ -14372,263 +14405,273 @@ pea_61:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 pea_62:                                 ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_63:                                 ; ...
-                mov     eax, [ebp+arg_4]
-                mov     ecx, [ebp+var_70]
-                and     ecx, 4005h
+                mov     eax, [ebp+output] ; output->type =
+                                        ;   ((ix & ZMMREG & ~REG_EA) ? EA_ZMMVSIB
+                mov     ecx, [ebp+ix]
+                and     ecx, 4005h      ; ZMMREG = 4005h /// (1 << 14) + 4 + 1
                 mov     edx, 0
-                and     ecx, 0FFFFFFFAh
-                mov     [ebp+var_98], eax
+                and     ecx, 0FFFFFFFAh ; and ecx, ~REG_EA
+                mov     [ebp+tmp12], eax
                 cmp     edx, 0
                 jnz     pea_64
-                cmp     ecx, 0
-                jz      pea_65
+                cmp     ecx, 0          ; (ix & ZMMREG & ~REG_EA) result (= 0 or > 0)
+                jz      pea_65          ; if the number/result = 0 then use the result of ...
 
 pea_64:                                 ; ...
-                jmp     pea_70
+                jmp     pea_70          ; if the number > 0 then use EA_ZMMVSIB
 ; ---------------------------------------------------------------------------
 
 pea_65:                                 ; ...
-                mov     eax, [ebp+var_70]
-                and     eax, 2005h
+                mov     eax, [ebp+ix]   ; : ((ix & YMMREG & ~REG_EA)
+                                        ;  ? EA_YMMVSIB : EA_XMMVSIB));
+                and     eax, 2005h      ; YMMREG = 2005h /// (1 << 13) + 4 + 1
                 mov     ecx, 0
-                and     eax, 0FFFFFFFAh
+                and     eax, 0FFFFFFFAh ; and eax, ~REG_EA
                 cmp     ecx, 0
                 jnz     pea_66
                 cmp     eax, 0
                 jz      pea_67
 
 pea_66:                                 ; ...
-                jmp     pea_68
+                jmp     pea_68          ; if the number > 0 then use EA_YMMVSIB
 ; ---------------------------------------------------------------------------
 
 pea_67:                                 ; ...
-                mov     eax, 2
+                mov     eax, 2          ; EA_XMMVSIB = 2 /* XMM vector EA */
                 jmp     pea_69
 ; ---------------------------------------------------------------------------
 
 pea_68:                                 ; ...
-                mov     eax, 3
+                mov     eax, 3          ; EA_YMMVSIB = 3 /* YMM vector EA */
 
 pea_69:                                 ; ...
                 jmp     pea_71
 ; ---------------------------------------------------------------------------
 
 pea_70:                                 ; ...
-                mov     eax, 4
+                mov     eax, 4          ; EA_ZMMVSIB = 4 /* ZMM vector EA */
 
 pea_71:                                 ; ...
-                mov     ecx, [ebp+var_98]
-                mov     [ecx], eax
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 2
+                mov     ecx, [ebp+tmp12]
+                mov     [ecx], eax      ; output->type = ...
+                mov     eax, [ebp+output] ; output->rex |= rexflags(it, ix, REX_X);
+                add     eax, 18
+                mov     ecx, 2          ; REX_X = 2
                 push    ecx
-                mov     ecx, [ebp+var_70]
-                mov     edx, [ebp+var_6C]
+                mov     ecx, [ebp+ix]
+                mov     edx, [ebp+ix_h]
                 push    edx
                 push    ecx
-                mov     ecx, [ebp+var_58]
+                mov     ecx, [ebp+it]
                 push    ecx
-                mov     [ebp+var_9C], eax
+                mov     [ebp+tmp13], eax ; output->rex address
                 call    rexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_9C]
-                movzx   ecx, [byte ptr ecx]
+                add     esp, 16
+                mov     ecx, [ebp+tmp13] ; output->rex address
+                movzx   ecx, [byte ptr ecx] ; output->rex value
                 or      ecx, eax
-                mov     eax, [ebp+var_9C]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 1
+                mov     eax, [ebp+tmp13]
+                mov     [eax], cl       ; output->rex |= ...
+                mov     eax, [ebp+output] ; output->rex |= rexflags(bt, bx, REX_B);
+                add     eax, 18
+                mov     ecx, 1          ; REX_B = 1
                 push    ecx
-                mov     ecx, [ebp+var_78]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+_bx]
+                mov     edx, [ebp+_bx_h]
                 push    edx
                 push    ecx
-                mov     ecx, [ebp+var_5C]
+                mov     ecx, [ebp+bt]
                 push    ecx
-                mov     [ebp+var_A0], eax
+                mov     [ebp+tmp14], eax
                 call    rexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_A0]
+                add     esp, 16
+                mov     ecx, [ebp+tmp14]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_A0]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_18]
-                add     eax, 194h
-                add     eax, 2
+                mov     eax, [ebp+tmp14]
+                mov     [eax], cl       ; output->rex |= ...
+                mov     eax, [ebp+ins]  ; ins->evex_p[2] |= evexflags(it, 0, EVEX_P2VP, 2);
+                add     eax, 404        ; ins->evex_p[0] address
+                add     eax, 2          ; ins->evex_p[2] address
                 mov     ecx, 2
                 push    ecx
-                mov     ecx, 8
+                mov     ecx, 8          ; EVEX_P2VP = 8
                 push    ecx
                 mov     ecx, 0
                 push    ecx
-                mov     ecx, [ebp+var_58]
+                mov     ecx, [ebp+it]
                 push    ecx
-                mov     [ebp+var_A4], eax
+                mov     [ebp+tmp15], eax
                 call    evexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_A4]
+                add     esp, 16
+                mov     ecx, [ebp+tmp15]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_A4]
-                mov     [eax], cl
-                mov     eax, [ebp+var_58]
+                mov     eax, [ebp+tmp15]
+                mov     [eax], cl       ; ns->evex_p[2] |= ...
+                mov     eax, [ebp+it]
                 and     eax, 7
-                mov     [ebp+var_90], eax
-                jmp     pea_77
+                mov     [ebp+index], eax ; index = it & 7; /* it is known to be != -1 */
+                jmp     pea_77          ; switch (s) {
 ; ---------------------------------------------------------------------------
 
 pea_72:                                 ; ...
-                mov     eax, 0
-                mov     [ebp+var_8C], eax
+                mov     eax, 0          ; case 1:
+                mov     [ebp+scale], eax ; scale = 0;
                 jmp     pea_78
 ; ---------------------------------------------------------------------------
 
 pea_73:                                 ; ...
-                mov     eax, 1
-                mov     [ebp+var_8C], eax
-                jmp     pea_78
+                mov     eax, 1          ; case 2:
+                mov     [ebp+scale], eax ; scale = 1;
+                jmp     pea_78          ; break;
 ; ---------------------------------------------------------------------------
 
 pea_74:                                 ; ...
-                mov     eax, 2
-                mov     [ebp+var_8C], eax
+                mov     eax, 2          ; case 4:
+                mov     [ebp+scale], eax ; scale = 2;
                 jmp     pea_78
 ; ---------------------------------------------------------------------------
 
 pea_75:                                 ; ...
-                mov     eax, 3
-                mov     [ebp+var_8C], eax
-                jmp     pea_78
+                mov     eax, 3          ; case 8:
+                mov     [ebp+scale], eax ; scale = 3;
+                jmp     pea_78          ; break;
 ; ---------------------------------------------------------------------------
 
 pea_76:                                 ; ...
-                jmp     pea_239
+                jmp     pea_239         ; case default: /* then what the smeg is it? */
+                                        ; goto err; /* panic */
 ; ---------------------------------------------------------------------------
                 jmp     pea_78
 ; ---------------------------------------------------------------------------
 
 pea_77:                                 ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; switch (s) {
                 cmp     eax, 1
-                jz      short pea_72
+                jz      short pea_72    ; case 1:
                 cmp     eax, 2
-                jz      short pea_73
+                jz      short pea_73    ; case 2:
                 cmp     eax, 4
-                jz      short pea_74
+                jz      short pea_74    ; case 4:
                 cmp     eax, 8
-                jz      short pea_75
-                jmp     short pea_76
+                jz      short pea_75    ; case 8:
+                jmp     short pea_76    ; case default:
 ; ---------------------------------------------------------------------------
 
 pea_78:                                 ; ...
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+bt]   ; if (bt == -1) {
                 cmp     eax, 0FFFFFFFFh
                 jnz     pea_79
                 mov     eax, 5
-                mov     [ebp+var_94], eax
+                mov     [ebp+base], eax ; base = 5;
                 mov     eax, 0
-                mov     [ebp+var_88], eax
+                mov     [ebp+mod], eax  ; mod = 0;
                 jmp     pea_94
 ; ---------------------------------------------------------------------------
 
 pea_79:                                 ; ...
-                mov     eax, [ebp+var_5C]
-                and     eax, 7
-                mov     [ebp+var_94], eax
-                mov     eax, [ebp+var_94]
-                cmp     eax, 5
+                mov     eax, [ebp+bt]   ; } else {
+                and     eax, 7          ; base = (bt & 7);
+                mov     [ebp+base], eax
+                mov     eax, [ebp+base] ; if (base != REG_NUM_EBP && o == 0 &&
+                cmp     eax, 5          ; REG_NUM_EBP
                 jz      pea_82
-                mov     eax, [ebp+var_84]
+                mov     eax, [ebp+o]
                 cmp     eax, 0
                 jnz     pea_82
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]  ; seg == NO_SEG && !forw_ref &&
+                cmp     eax, 0FFFFFFFFh ; NO_SEG = -1
                 jnz     pea_82
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_80
                 jmp     pea_82
 ; ---------------------------------------------------------------------------
 
 pea_80:                                 ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 3
+                mov     eax, [ebp+eaflags] ; !(eaflags & (EAF_BYTEOFFS | EAF_WORDOFFS)))
+                and     eax, 3          ; EAF_BYTEOFFS | EAF_WORDOFFS
+                                        ;      1              2
                 cmp     eax, 0
-                jz      pea_81
+                jz      pea_81          ; (condition is true)
                 jmp     pea_82
 ; ---------------------------------------------------------------------------
 
 pea_81:                                 ; ...
                 mov     eax, 0
-                mov     [ebp+var_88], eax
+                mov     [ebp+mod], eax  ; mod = 0;
                 jmp     pea_94
 ; ---------------------------------------------------------------------------
 
 pea_82:                                 ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
-                mov     ecx, [eax]
-                and     ecx, 2
+                mov     eax, [ebp+input] ; else if (IS_MOD_01())
+                                        ;
+                                        ; #define IS_MOD_01() (!(input->eaflags & EAF_WORDOFFS) && \
+                                        ;          (ins->rex & REX_EV ? seg == NO_SEG && !forw_ref && \
+                                        ;          is_disp8n(input, ins, &output->disp8) : \
+                                        ;          input->eaflags & EAF_BYTEOFFS || (o >= -128 && \
+                                        ;          o <= 127 && seg == NO_SEG && !forw_ref)))
+                add     eax, 52
+                mov     ecx, [eax]      ; input->eaflags
+                and     ecx, 2          ; EAF_WORDOFFS = 2
                 cmp     ecx, 0
                 jz      pea_83
                 jmp     pea_93
 ; ---------------------------------------------------------------------------
 
 pea_83:                                 ; ...
-                mov     eax, [ebp+arg_18]
-                add     eax, 184h
-                mov     ecx, [eax]
-                and     ecx, 400h
+                mov     eax, [ebp+ins]
+                add     eax, 388
+                mov     ecx, [eax]      ; ins->rex
+                and     ecx, 1024       ; REX_EV = 1024 (400h)
                 cmp     ecx, 0
                 jz      pea_85
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; NO_SEG = -1
                 jnz     pea_91
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
-                jz      pea_84
-                jmp     pea_91
+                jz      pea_84          ; (condition is true)
+                jmp     pea_91          ; (condition is false)
 ; ---------------------------------------------------------------------------
 
 pea_84:                                 ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 14h
+                mov     eax, [ebp+output]
+                add     eax, 20         ; output->disp8 address
+                push    eax             ; &output->disp8
+                mov     eax, [ebp+ins]
                 push    eax
-                mov     eax, [ebp+arg_18]
-                push    eax
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input]
                 push    eax
                 call    is_disp8n
-                add     esp, 0Ch
+                add     esp, 12
                 cmp     eax, 0
-                jz      pea_91
-                jmp     pea_90
+                jz      pea_91          ; (condition is false)
+                jmp     pea_90          ; (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_85:                                 ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
-                mov     ecx, [eax]
-                and     ecx, 1
+                mov     eax, [ebp+input]
+                add     eax, 52
+                mov     ecx, [eax]      ; input->eaflags
+                and     ecx, 1          ; EAF_BYTEOFFS = 1
                 cmp     ecx, 0
                 jnz     pea_88
-                mov     eax, [ebp+var_84]
-                cmp     eax, 0FFFFFF80h
+                mov     eax, [ebp+o]
+                cmp     eax, 0FFFFFF80h ; -128
                 jl      pea_87
-                mov     eax, [ebp+var_84]
-                cmp     eax, 7Fh
+                mov     eax, [ebp+o]
+                cmp     eax, 127        ; if (o <= 127)
                 jg      pea_87
-                mov     eax, [ebp+var_48]
+                mov     eax, [ebp+seg]
                 cmp     eax, 0FFFFFFFFh
                 jnz     pea_87
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_86
                 jmp     pea_87
@@ -14651,37 +14694,41 @@ pea_89:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 pea_90:                                 ; ...
-                mov     eax, 1
+                mov     eax, 1          ; (condition is true)
                 jmp     short pea_92
 ; ---------------------------------------------------------------------------
 
 pea_91:                                 ; ...
-                mov     eax, 0
+                mov     eax, 0          ; (condition is false)
 
 pea_92:                                 ; ...
-                cmp     eax, 0
+                cmp     eax, 0          ; else if (IS_MOD_01())
+                                        ;          mod = 1;
+                                        ; else
+                                        ;          mod = 2;
                 jz      pea_93
                 mov     eax, 1
-                mov     [ebp+var_88], eax
+                mov     [ebp+mod], eax
                 jmp     pea_94
 ; ---------------------------------------------------------------------------
 
 pea_93:                                 ; ...
                 mov     eax, 2
-                mov     [ebp+var_88], eax
+                mov     [ebp+mod], eax
 
 pea_94:                                 ; ...
-                mov     eax, [ebp+arg_4]
+                mov     eax, [ebp+output]
                 add     eax, 4
                 mov     ecx, 1
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
+                mov     [eax], ecx      ; output->sib_present = true;
+                mov     eax, [ebp+output]
                 add     eax, 8
-                mov     ecx, [ebp+var_5C]
-                cmp     ecx, 0FFFFFFFFh
-                mov     [ebp+var_A8], eax
+                mov     ecx, [ebp+bt]   ; output->bytes =
+                                        ;  (bt == -1 || mod == 2 ? 4 : mod);
+                cmp     ecx, -1
+                mov     [ebp+tmp16], eax ; output->bytes address
                 jz      pea_95
-                mov     eax, [ebp+var_88]
+                mov     eax, [ebp+mod]
                 cmp     eax, 2
                 jz      pea_95
                 mov     eax, 0
@@ -14698,7 +14745,7 @@ pea_96:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 pea_97:                                 ; ...
-                mov     eax, [ebp+var_88]
+                mov     eax, [ebp+mod]
                 jmp     pea_99
 ; ---------------------------------------------------------------------------
 
@@ -14706,39 +14753,42 @@ pea_98:                                 ; ...
                 mov     eax, 4
 
 pea_99:                                 ; ...
-                mov     ecx, [ebp+var_A8]
-                mov     [ecx], eax
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+var_88]
-                shl     ecx, 6
-                mov     edx, [ebp+arg_C]
+                mov     ecx, [ebp+tmp16] ; output->bytes address
+                mov     [ecx], eax      ; output->bytes = ...
+                mov     eax, [ebp+output] ; output->modrm = GEN_MODRM(mod, rfield, 4);
+                add     eax, 16
+                mov     ecx, [ebp+mod]  ; #define GEN_MODRM(mod, reg, rm) \
+                                        ;  (((mod) << 6) | (((reg) & 7) << 3) | ((rm) & 7))
+                shl     ecx, 6          ; (mod) << 6)
+                mov     edx, [ebp+rfield]
                 and     edx, 7
-                shl     edx, 3
+                shl     edx, 3          ; (((reg) & 7) << 3)
                 or      ecx, edx
-                or      ecx, 4
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 11h
-                mov     ecx, [ebp+var_8C]
-                shl     ecx, 6
-                mov     edx, [ebp+var_90]
-                shl     edx, 3
-                or      ecx, edx
-                mov     edx, [ebp+var_94]
-                or      ecx, edx
-                mov     [eax], cl
+                or      ecx, 4          ; or ecx, ((rm) & 7) /// 4 & 7 = 4
+                mov     [eax], cl       ; output->modrm = ...
+                mov     eax, [ebp+output] ; output->sib = GEN_SIB(scale, index, base);
+                add     eax, 17
+                mov     ecx, [ebp+scale] ; #define GEN_SIB(scale, index, base) \
+                                        ;   (((scale) << 6) | ((index) << 3) | ((base)))
+                shl     ecx, 6          ; ((scale) << 6)
+                mov     edx, [ebp+index]
+                shl     edx, 3          ; ((index) << 3)
+                or      ecx, edx        ; .. | ..
+                mov     edx, [ebp+base]
+                or      ecx, edx        ; | (base)
+                mov     [eax], cl       ; output->sib = ...
                 jmp     pea_238
 ; ---------------------------------------------------------------------------
 
 pea_100:                                ; ...
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_78]
+                mov     eax, [ebp+ix]   ; } else if ((ix|bx) & (BITS32|BITS64)) {
+                mov     ecx, [ebp+_bx]
                 or      eax, ecx
-                mov     ecx, [ebp+var_6C]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+ix_h]
+                mov     edx, [ebp+_bx_h]
                 or      ecx, edx
-                and     ecx, 0Ch
+                and     ecx, 0Ch        ; BITS32|BITS64 = 0Ch:00000000h
+                                        ;  4h:0   8h:0
                 mov     eax, 0
                 cmp     ecx, 0
                 jnz     pea_101
@@ -14746,39 +14796,40 @@ pea_100:                                ; ...
                 jz      pea_193
 
 pea_101:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; /* It must be a 32/64-bit memory reference. Firstly we have
+                                        ;    to check that all registers involved are type E/Rxx. */
                 mov     ecx, 0Ch
-                mov     [ebp+var_B0], eax
-                mov     [ebp+var_AC], ecx
-                mov     eax, [ebp+arg_0]
-                add     eax, 28h
-                mov     ecx, [eax]
+                mov     [ebp+_sok], eax ; opflags_t sok = BITS32 | BITS64;
+                mov     [ebp+_sok_h], ecx
+                mov     eax, [ebp+input]
+                add     eax, 40
+                mov     ecx, [eax]      ; input->offset
                 add     eax, 4
                 mov     edx, [eax]
-                mov     [ebp+var_B4], ecx
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                mov     [ebp+_o], ecx   ; int32_t o = input->offset;
+                mov     eax, [ebp+it]
+                cmp     eax, 0FFFFFFFFh ; if (it != -1) {
                 jz      pea_106
-                mov     eax, [ebp+var_70]
-                xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_6C]
-                xor     ecx, 0FFFFFFFFh
+                mov     eax, [ebp+ix]   ; if (!(REG64 & ~ix) || !(REG32 & ~ix))
+                xor     eax, 0FFFFFFFFh ; ~ix
+                mov     ecx, [ebp+ix_h]
+                xor     ecx, 0FFFFFFFFh ; ~ix_h
                 and     eax, 105h
-                and     ecx, 8
+                and     ecx, 8          ; REG64 = 8h:105h
                 cmp     ecx, 0
                 jnz     pea_102
                 cmp     eax, 0
                 jz      pea_104
 
 pea_102:                                ; ...
-                mov     eax, [ebp+var_70]
+                mov     eax, [ebp+ix]
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_6C]
+                mov     ecx, [ebp+ix_h]
                 xor     ecx, 0FFFFFFFFh
                 and     eax, 105h
-                and     ecx, 4
+                and     ecx, 4          ; REG32 = 4h:105h
                 cmp     ecx, 0
-                jnz     pea_103
+                jnz     pea_103         ; else
                 cmp     eax, 0
                 jz      pea_104
 
@@ -14787,30 +14838,31 @@ pea_103:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_104:                                ; ...
-                mov     eax, [ebp+var_B0]
-                mov     ecx, [ebp+var_70]
+                mov     eax, [ebp+_sok]
+                mov     ecx, [ebp+ix]
                 and     eax, ecx
-                mov     ecx, [ebp+var_AC]
-                mov     edx, [ebp+var_6C]
+                mov     ecx, [ebp+_sok_h]
+                mov     edx, [ebp+ix_h]
                 and     ecx, edx
-                mov     [ebp+var_B0], eax
-                mov     [ebp+var_AC], ecx
+                mov     [ebp+_sok], eax ; sok &= ix;
+                mov     [ebp+_sok_h], ecx
                 jmp     pea_106
 ; ---------------------------------------------------------------------------
 
 pea_105:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; else
+                                        ;  goto err;
 ; ---------------------------------------------------------------------------
 
 pea_106:                                ; ...
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+bt]   ; if (bt != -1) {
                 cmp     eax, 0FFFFFFFFh
                 jz      pea_111
-                mov     eax, [ebp+var_78]
+                mov     eax, [ebp+_bx]  ; if (REG_GPR & ~bx)
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_74]
+                mov     ecx, [ebp+_bx_h]
                 xor     ecx, 0FFFFFFFFh
-                and     eax, 105h
+                and     eax, 105h       ; REG_GPR = 261 (105h)
                 mov     ecx, 0
                 cmp     ecx, 0
                 jnz     pea_107
@@ -14818,98 +14870,98 @@ pea_106:                                ; ...
                 jz      pea_108
 
 pea_107:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err; /* Invalid register */
 ; ---------------------------------------------------------------------------
 
 pea_108:                                ; ...
-                mov     eax, [ebp+var_B0]
+                mov     eax, [ebp+_sok] ; if (~sok & bx & SIZE_MASK)
                 xor     eax, 0FFFFFFFFh
-                mov     ecx, [ebp+var_AC]
+                mov     ecx, [ebp+_sok_h]
                 xor     ecx, 0FFFFFFFFh
-                mov     edx, [ebp+var_78]
+                mov     edx, [ebp+_bx]
                 and     eax, edx
-                mov     edx, [ebp+var_74]
+                mov     edx, [ebp+_bx_h]
                 and     ecx, edx
-                and     ecx, 7FFh
+                and     ecx, 7FFh       ; SIZE_MASK = 2047 (7FFh)
                 mov     eax, 0
                 cmp     ecx, 0
-                jnz     pea_109
+                jnz     pea_109         ; goto err; /* Invalid size */
                 cmp     eax, 0
                 jz      pea_110
 
 pea_109:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_110:                                ; ...
-                mov     eax, [ebp+var_B0]
-                mov     ecx, [ebp+var_78]
+                mov     eax, [ebp+_sok]
+                mov     ecx, [ebp+_bx]
                 and     eax, ecx
-                mov     ecx, [ebp+var_AC]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+_sok_h]
+                mov     edx, [ebp+_bx_h]
                 and     ecx, edx
-                mov     [ebp+var_B0], eax
-                mov     [ebp+var_AC], ecx
+                mov     [ebp+_sok], eax ; sok &= bx;
+                mov     [ebp+_sok_h], ecx
 
 pea_111:                                ; ...
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input] ; /* Ensure the user didn't specify WORD or QWORD */
+                add     eax, 8          ; input->disp_size address
+                mov     ecx, [eax]      ; if (input->disp_size == 16 || input->disp_size == 64)
+                cmp     ecx, 16
+                jz      pea_112         ; goto err;
+                mov     eax, [ebp+input]
                 add     eax, 8
                 mov     ecx, [eax]
-                cmp     ecx, 10h
-                jz      pea_112
-                mov     eax, [ebp+arg_0]
-                add     eax, 8
-                mov     ecx, [eax]
-                cmp     ecx, 40h
-                jz      pea_112
+                cmp     ecx, 64
+                jz      pea_112         ; goto err;
                 jmp     pea_113
 ; ---------------------------------------------------------------------------
 
 pea_112:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_113:                                ; ...
-                mov     eax, [ebp+var_8]
-                cmp     eax, 10h
+                mov     eax, [ebp+addrbits] ; if (addrbits == 16 ||
+                cmp     eax, 16
                 jz      pea_120
-                mov     eax, [ebp+var_8]
-                cmp     eax, 20h
+                mov     eax, [ebp+addrbits] ; (addrbits == 32 && !(sok & BITS32)) ||
+                cmp     eax, 32
                 jnz     pea_116
-                mov     eax, [ebp+var_AC]
-                and     eax, 4
+                mov     eax, [ebp+_sok_h]
+                and     eax, 4          ; & BITS32 /// BITS32 = 4h:0
                 mov     ecx, 0
                 cmp     eax, 0
-                jnz     pea_114
+                jnz     pea_114         ; or ...
                 cmp     ecx, 0
-                jz      pea_115
+                jz      pea_115         ; (condition is true)
 
 pea_114:                                ; ...
-                jmp     pea_116
+                jmp     pea_116         ; or ...
 ; ---------------------------------------------------------------------------
 
 pea_115:                                ; ...
-                jmp     pea_120
+                jmp     pea_120         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_116:                                ; ...
-                mov     eax, [ebp+var_8]
-                cmp     eax, 40h
+                mov     eax, [ebp+addrbits] ; (addrbits == 64 && !(sok & BITS64)))
+                cmp     eax, 64
                 jnz     pea_119
-                mov     eax, [ebp+var_AC]
-                and     eax, 8
+                mov     eax, [ebp+_sok_h]
+                and     eax, 8          ; & BITS64 /// BITS64 = 8h:0
                 mov     ecx, 0
                 cmp     eax, 0
                 jnz     pea_117
                 cmp     ecx, 0
-                jz      pea_118
+                jz      pea_118         ; goto err;
 
 pea_117:                                ; ...
                 jmp     pea_119
 ; ---------------------------------------------------------------------------
 
 pea_118:                                ; ...
-                jmp     pea_120
+                jmp     pea_120         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_119:                                ; ...
@@ -14921,37 +14973,37 @@ pea_120:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_121:                                ; ...
-                mov     eax, [ebp+var_44]
-                cmp     eax, 1
+                mov     eax, [ebp+s]    ; /* now reorganize base/index */
+                cmp     eax, 1          ; if (s == 1 && bt != it && bt != -1 && it != -1 &&
                 jnz     pea_125
-                mov     eax, [ebp+var_5C]
-                mov     ecx, [ebp+var_58]
+                mov     eax, [ebp+bt]
+                mov     ecx, [ebp+it]
                 cmp     eax, ecx
                 jz      pea_125
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]
+                cmp     eax, -1
+                jz      pea_125         ; (condition is false)
+                mov     eax, [ebp+it]
+                cmp     eax, -1
                 jz      pea_125
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
-                jz      pea_125
-                mov     eax, [ebp+var_4C]
-                mov     ecx, [ebp+var_40]
+                mov     eax, [ebp+hb]   ; ((hb == b && ht == EAH_NOTBASE) ||
+                mov     ecx, [ebp+b]
                 cmp     eax, ecx
                 jnz     pea_122
-                mov     eax, [ebp+var_50]
-                cmp     eax, 2
-                jnz     pea_122
-                jmp     pea_124
+                mov     eax, [ebp+ht]
+                cmp     eax, 2          ; EAH_NOTBASE = 2
+                jnz     pea_122         ; or ...
+                jmp     pea_124         ; (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_122:                                ; ...
-                mov     eax, [ebp+var_4C]
-                mov     ecx, [ebp+var_3C]
+                mov     eax, [ebp+hb]   ; (hb == i && ht == EAH_MAKEBASE))) {
+                mov     ecx, [ebp+i]
                 cmp     eax, ecx
                 jnz     pea_123
-                mov     eax, [ebp+var_50]
-                cmp     eax, 1
-                jnz     pea_123
+                mov     eax, [ebp+ht]
+                cmp     eax, 1          ; EAH_MAKEBASE = 1
+                jnz     pea_123         ; (condition is false)
                 jmp     pea_124
 ; ---------------------------------------------------------------------------
 
@@ -14960,123 +15012,124 @@ pea_123:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_124:                                ; ...
-                mov     eax, [ebp+var_5C]
-                mov     [ebp+var_54], eax
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_54]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_78]
-                mov     ecx, [ebp+var_74]
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], ecx
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
-                mov     eax, [ebp+var_68]
-                mov     ecx, [ebp+var_64]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
+                mov     eax, [ebp+bt]   ; /* swap if hints say so */
+                mov     [ebp+t], eax    ; t = bt, bt = it, it = t;
+                mov     eax, [ebp+it]
+                mov     [ebp+bt], eax
+                mov     eax, [ebp+t]
+                mov     [ebp+it], eax
+                mov     eax, [ebp+_bx]  ; x = bx, bx = ix, ix = x;
+                mov     ecx, [ebp+_bx_h]
+                mov     [ebp+x], eax
+                mov     [ebp+x_h], ecx
+                mov     eax, [ebp+ix]
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
+                mov     eax, [ebp+x]
+                mov     ecx, [ebp+x_h]
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
 
 pea_125:                                ; ...
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]   ; if (bt == -1 && s == 1 && !(hb == i && ht == EAH_NOTBASE)) {
+                cmp     eax, -1
                 jnz     pea_127
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 1
                 jnz     pea_127
-                mov     eax, [ebp+var_4C]
-                mov     ecx, [ebp+var_3C]
+                mov     eax, [ebp+hb]
+                mov     ecx, [ebp+i]
                 cmp     eax, ecx
                 jnz     pea_126
-                mov     eax, [ebp+var_50]
-                cmp     eax, 2
+                mov     eax, [ebp+ht]
+                cmp     eax, 2          ; EAH_NOTBASE = 2
                 jnz     pea_126
                 jmp     pea_127
 ; ---------------------------------------------------------------------------
 
 pea_126:                                ; ...
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_58], eax
+                mov     eax, [ebp+it]   ; /* make single reg base, unless hint */
+                mov     [ebp+bt], eax   ; bt = it, bx = ix, it = -1, ix = 0;
+                mov     eax, [ebp+ix]
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
+                mov     eax, -1
+                mov     [ebp+it], eax
                 mov     eax, 0
                 mov     ecx, 0
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
 
 pea_127:                                ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 40h
+                mov     eax, [ebp+eaflags] ; if (eaflags & EAF_MIB) {
+                and     eax, 64         ; EAF_MIB = 64
                 cmp     eax, 0
-                jz      pea_130
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                jz      pea_130         ; } else {
+                mov     eax, [ebp+it]   ; /* only for mib operands */
+                cmp     eax, -1         ; if (it == -1 && (hb == b && ht == EAH_NOTBASE)) {
                 jnz     pea_128
-                mov     eax, [ebp+var_4C]
-                mov     ecx, [ebp+var_40]
+                mov     eax, [ebp+hb]
+                mov     ecx, [ebp+b]
                 cmp     eax, ecx
                 jnz     pea_128
-                mov     eax, [ebp+var_50]
-                cmp     eax, 2
+                mov     eax, [ebp+ht]
+                cmp     eax, 2          ; EAH_NOTBASE = 2
                 jnz     pea_128
-                mov     eax, [ebp+var_5C]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_78]
-                mov     ecx, [ebp+var_74]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_5C], eax
+                mov     eax, [ebp+bt]   ; /* make a single reg index [reg*1].
+                                        ;    gas uses this form for an explicit index register. */
+                mov     [ebp+it], eax   ; it = bt, ix = bx, bt = -1, bx = 0, s = 1;
+                mov     eax, [ebp+_bx]
+                mov     ecx, [ebp+_bx_h]
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
+                mov     eax, -1
+                mov     [ebp+bt], eax
                 mov     eax, 0
                 mov     ecx, 0
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
                 mov     eax, 1
-                mov     [ebp+var_44], eax
+                mov     [ebp+s], eax
 
 pea_128:                                ; ...
-                mov     eax, [ebp+var_50]
-                cmp     eax, 3
+                mov     eax, [ebp+ht]   ; if ((ht == EAH_SUMMED) && bt == -1) {
+                cmp     eax, 3          ; EAH_SUMMED = 3
                 jnz     pea_129
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
-                jnz     pea_129
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+bt]
+                cmp     eax, -1
+                jnz     pea_129         ; (condition is false)
+                mov     eax, [ebp+it]   ; /* separate once summed index into [base, index] */
+                mov     [ebp+bt], eax   ; bt = it, bx = ix, s--;
+                mov     eax, [ebp+ix]
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
+                mov     eax, [ebp+s]
                 mov     ecx, eax
-                add     eax, 0FFFFFFFFh
-                mov     [ebp+var_44], eax
+                add     eax, -1
+                mov     [ebp+s], eax
 
 pea_129:                                ; ...
                 jmp     pea_135
 ; ---------------------------------------------------------------------------
 
 pea_130:                                ; ...
-                mov     eax, [ebp+var_44]
-                cmp     eax, 2
+                mov     eax, [ebp+s]    ; } else {
+                cmp     eax, 2          ; f (((s == 2 && it != REG_NUM_ESP &&
                 jnz     pea_132
-                mov     eax, [ebp+var_58]
-                cmp     eax, 4
+                mov     eax, [ebp+it]
+                cmp     eax, 4          ; REG_NUM_ESP = 4
                 jz      pea_132
-                mov     eax, [ebp+var_C]
-                and     eax, 4
+                mov     eax, [ebp+eaflags] ; (!(eaflags & EAF_TIMESTWO) || (ht == EAH_SUMMED))) ||
+                and     eax, 4          ; EAF_TIMESTWO = 4
                 cmp     eax, 0
                 jz      pea_131
-                mov     eax, [ebp+var_50]
-                cmp     eax, 3
+                mov     eax, [ebp+ht]
+                cmp     eax, 3          ; EAH_SUMMED = 3
                 jz      pea_131
-                jmp     pea_132
+                jmp     pea_132         ; 0 (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_131:                                ; ...
@@ -15084,113 +15137,114 @@ pea_131:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_132:                                ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; s == 3 || s == 5 || s == 9) && bt == -1) {
                 cmp     eax, 3
                 jz      pea_133
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 5
                 jz      pea_133
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 9
                 jz      pea_133
                 jmp     pea_134
 ; ---------------------------------------------------------------------------
 
 pea_133:                                ; ...
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]
+                cmp     eax, -1
                 jnz     pea_134
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+it]   ; /* convert 3*EAX to EAX+2*EAX */
+                mov     [ebp+bt], eax   ; bt = it, bx = ix, s--;
+                mov     eax, [ebp+ix]
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
+                mov     eax, [ebp+s]
                 mov     ecx, eax
-                add     eax, 0FFFFFFFFh
-                mov     [ebp+var_44], eax
+                add     eax, -1
+                mov     [ebp+s], eax
 
 pea_134:                                ; ...
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+it]   ; if (it == -1 && (bt & 7) != REG_NUM_ESP &&
+                cmp     eax, -1
                 jnz     pea_135
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+bt]
                 and     eax, 7
-                cmp     eax, 4
-                jz      pea_135
-                mov     eax, [ebp+var_C]
-                and     eax, 4
+                cmp     eax, 4          ; REG_NUM_ESP = 4
+                jz      pea_135         ; ("!=" condition is false)
+                mov     eax, [ebp+eaflags] ; (eaflags & EAF_TIMESTWO) &&
+                and     eax, 4          ; EAF_TIMESTWO = 4
                 cmp     eax, 0
                 jz      pea_135
-                mov     eax, [ebp+var_4C]
-                mov     ecx, [ebp+var_40]
+                mov     eax, [ebp+hb]   ; (hb == b && ht == EAH_NOTBASE)) {
+                mov     ecx, [ebp+b]
                 cmp     eax, ecx
                 jnz     pea_135
-                mov     eax, [ebp+var_50]
-                cmp     eax, 2
+                mov     eax, [ebp+ht]
+                cmp     eax, 2          ; EAH_NOTBASE = 2
                 jnz     pea_135
-                mov     eax, [ebp+var_5C]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_78]
-                mov     ecx, [ebp+var_74]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_5C], eax
+                mov     eax, [ebp+bt]   ; /* convert [NOSPLIT EAX*1]
+                                        ; to sib format with 0x0 displacement - [EAX*1+0]. */
+                mov     [ebp+it], eax   ; it = bt, ix = bx, bt = -1, bx = 0, s = 1;
+                mov     eax, [ebp+_bx]
+                mov     ecx, [ebp+_bx_h]
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
+                mov     eax, -1
+                mov     [ebp+bt], eax
                 mov     eax, 0
                 mov     ecx, 0
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
                 mov     eax, 1
-                mov     [ebp+var_44], eax
+                mov     [ebp+s], eax
 
 pea_135:                                ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; if (s == 1 && it == REG_NUM_ESP) {
                 cmp     eax, 1
                 jnz     pea_136
-                mov     eax, [ebp+var_58]
-                cmp     eax, 4
+                mov     eax, [ebp+it]
+                cmp     eax, 4          ; REG_NUM_ESP = 4
                 jnz     pea_136
-                mov     eax, [ebp+var_58]
-                mov     [ebp+var_54], eax
-                mov     eax, [ebp+var_5C]
-                mov     [ebp+var_58], eax
-                mov     eax, [ebp+var_54]
-                mov     [ebp+var_5C], eax
-                mov     eax, [ebp+var_70]
-                mov     ecx, [ebp+var_6C]
-                mov     [ebp+var_68], eax
-                mov     [ebp+var_64], ecx
-                mov     eax, [ebp+var_78]
-                mov     ecx, [ebp+var_74]
-                mov     [ebp+var_70], eax
-                mov     [ebp+var_6C], ecx
-                mov     eax, [ebp+var_68]
-                mov     ecx, [ebp+var_64]
-                mov     [ebp+var_78], eax
-                mov     [ebp+var_74], ecx
+                mov     eax, [ebp+it]   ; /* swap ESP into base if scale is 1 */
+                mov     [ebp+t], eax    ; t = it, it = bt, bt = t;
+                mov     eax, [ebp+bt]
+                mov     [ebp+it], eax
+                mov     eax, [ebp+t]
+                mov     [ebp+bt], eax
+                mov     eax, [ebp+ix]   ; x = ix, ix = bx, bx = x;
+                mov     ecx, [ebp+ix_h]
+                mov     [ebp+x], eax
+                mov     [ebp+x_h], ecx
+                mov     eax, [ebp+_bx]
+                mov     ecx, [ebp+_bx_h]
+                mov     [ebp+ix], eax
+                mov     [ebp+ix_h], ecx
+                mov     eax, [ebp+x]
+                mov     ecx, [ebp+x_h]
+                mov     [ebp+_bx], eax
+                mov     [ebp+_bx_h], ecx
 
 pea_136:                                ; ...
-                mov     eax, [ebp+var_58]
+                mov     eax, [ebp+it]   ; if (it == REG_NUM_ESP ||
                 cmp     eax, 4
                 jz      pea_138
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; (s != 1 && s != 2 && s != 4 && s != 8 && it != -1))
                 cmp     eax, 1
                 jz      pea_137
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 2
                 jz      pea_137
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 4
                 jz      pea_137
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]
                 cmp     eax, 8
                 jz      pea_137
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+it]
+                cmp     eax, -1
                 jz      pea_137
-                jmp     pea_138
+                jmp     pea_138         ; ("!=" condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_137:                                ; ...
@@ -15198,207 +15252,214 @@ pea_137:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_138:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;  /* wrong, for various reasons */
 ; ---------------------------------------------------------------------------
 
 pea_139:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 2
+                mov     eax, [ebp+output] ; output->rex |= rexflags(it, ix, REX_X);
+                add     eax, 18
+                mov     ecx, 2          ; REX_X = 2
                 push    ecx
-                mov     ecx, [ebp+var_70]
-                mov     edx, [ebp+var_6C]
+                mov     ecx, [ebp+ix]
+                mov     edx, [ebp+ix_h]
                 push    edx
                 push    ecx
-                mov     ecx, [ebp+var_58]
+                mov     ecx, [ebp+it]
                 push    ecx
-                mov     [ebp+var_B8], eax
+                mov     [ebp+tmp17], eax ; output->rex address
                 call    rexflags
-                add     esp, 10h
-                mov     ecx, [ebp+var_B8]
-                movzx   ecx, [byte ptr ecx]
+                add     esp, 16
+                mov     ecx, [ebp+tmp17]
+                movzx   ecx, [byte ptr ecx] ; output->rex value
                 or      ecx, eax
-                mov     eax, [ebp+var_B8]
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 12h
-                mov     ecx, 1
+                mov     eax, [ebp+tmp17]
+                mov     [eax], cl       ; output->rex |= ...
+                mov     eax, [ebp+output] ; output->rex |= rexflags(bt, bx, REX_B);
+                add     eax, 18
+                mov     ecx, 1          ; REX_B = 1
                 push    ecx
-                mov     ecx, [ebp+var_78]
-                mov     edx, [ebp+var_74]
+                mov     ecx, [ebp+_bx]
+                mov     edx, [ebp+_bx_h]
                 push    edx
                 push    ecx
-                mov     ecx, [ebp+var_5C]
+                mov     ecx, [ebp+bt]
                 push    ecx
-                mov     [ebp+var_BC], eax
+                mov     [ebp+tmp18], eax
                 call    rexflags
                 add     esp, 10h
-                mov     ecx, [ebp+var_BC]
+                mov     ecx, [ebp+tmp18]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
-                mov     eax, [ebp+var_BC]
-                mov     [eax], cl
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
-                jnz     pea_161
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+tmp18]
+                mov     [eax], cl       ; output->rex |= ...
+                mov     eax, [ebp+it]
+                cmp     eax, -1         ; if (it == -1 && (bt & 7) != REG_NUM_ESP) {
+                jnz     pea_161         ; } else {
+                mov     eax, [ebp+bt]
                 and     eax, 7
                 cmp     eax, 4
                 jz      pea_161
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]   ; /* no SIB needed */
+                                        ; int mod, rm;
+                cmp     eax, -1         ; if (bt == -1) {
                 jnz     pea_140
                 mov     eax, 5
-                mov     [ebp+var_C4], eax
+                mov     [ebp+rm], eax   ; rm = 5;
                 mov     eax, 0
-                mov     [ebp+var_C0], eax
+                mov     [ebp+_mod], eax ; mod = 0;
                 jmp     pea_155
 ; ---------------------------------------------------------------------------
 
 pea_140:                                ; ...
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+bt]   ; } else {
                 and     eax, 7
-                mov     [ebp+var_C4], eax
-                mov     eax, [ebp+var_C4]
-                cmp     eax, 5
+                mov     [ebp+rm], eax   ; rm = (bt & 7);
+                mov     eax, [ebp+rm]   ; if (rm != REG_NUM_EBP && o == 0 &&
+                cmp     eax, 5          ; REG_NUM_EBP = 5
                 jz      pea_143
-                mov     eax, [ebp+var_B4]
+                mov     eax, [ebp+_o]
                 cmp     eax, 0
                 jnz     pea_143
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]  ; seg == NO_SEG && !forw_ref &&
+                cmp     eax, 0FFFFFFFFh ; NO_SEG = -1
                 jnz     pea_143
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_141
-                jmp     pea_143
+                jmp     pea_143         ; else
 ; ---------------------------------------------------------------------------
 
 pea_141:                                ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 3
+                mov     eax, [ebp+eaflags] ; !(eaflags & (EAF_BYTEOFFS | EAF_WORDOFFS)))
+                and     eax, 3          ; EAF_BYTEOFFS | EAF_WORDOFFS = 3
                 cmp     eax, 0
-                jz      pea_142
-                jmp     pea_143
+                jz      pea_142         ; (condition is true)
+                jmp     pea_143         ; else (condition is false)
 ; ---------------------------------------------------------------------------
 
 pea_142:                                ; ...
-                mov     eax, 0
-                mov     [ebp+var_C0], eax
+                mov     eax, 0          ; mod = 0;
+                mov     [ebp+_mod], eax
                 jmp     pea_155
 ; ---------------------------------------------------------------------------
 
 pea_143:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
+                mov     eax, [ebp+input] ; else if (IS_MOD_01())
+                add     eax, 52         ; #define IS_MOD_01() (!(input->eaflags & EAF_WORDOFFS) && \
+                                        ;          (ins->rex & REX_EV ? seg == NO_SEG && !forw_ref && \
+                                        ;          is_disp8n(input, ins, &output->disp8) : \
+                                        ;          input->eaflags & EAF_BYTEOFFS || (o >= -128 && \
+                                        ;          o <= 127 && seg == NO_SEG && !forw_ref)))
                 mov     ecx, [eax]
-                and     ecx, 2
+                and     ecx, 2          ; input->eaflags & EAF_WORDOFFS
                 cmp     ecx, 0
                 jz      pea_144
-                jmp     pea_154
+                jmp     pea_154         ; else (condition is false)
 ; ---------------------------------------------------------------------------
 
 pea_144:                                ; ...
-                mov     eax, [ebp+arg_18]
-                add     eax, 184h
-                mov     ecx, [eax]
-                and     ecx, 400h
-                cmp     ecx, 0
-                jz      pea_146
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+ins]
+                add     eax, 388
+                mov     ecx, [eax]      ; ins->rex
+                and     ecx, 400h       ; REX_EV = 1024
+                cmp     ecx, 0          ; ? seg == NO_SEG && !forw_ref &&
+                                        ;   is_disp8n(input, ins, &output->disp8) :
+                jz      pea_146         ; (condition false - ":" option 2)
+                mov     eax, [ebp+seg]  ; (condition true - ":" option 1)
+                cmp     eax, -1
                 jnz     pea_152
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
-                jz      pea_145
+                jz      pea_145         ; (condition is true)
                 jmp     pea_152
 ; ---------------------------------------------------------------------------
 
 pea_145:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 14h
+                mov     eax, [ebp+output] ; is_disp8n(input, ins, &output->disp8)
+                add     eax, 20
+                push    eax             ; &output->disp8
+                mov     eax, [ebp+ins]
                 push    eax
-                mov     eax, [ebp+arg_18]
-                push    eax
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input]
                 push    eax
                 call    is_disp8n
                 add     esp, 12
                 cmp     eax, 0
-                jz      pea_152
-                jmp     pea_151
+                jz      pea_152         ; (condition is false)
+                jmp     pea_151         ; (condition is true)
 ; ---------------------------------------------------------------------------
 
 pea_146:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
+                mov     eax, [ebp+input] ; (if) input->eaflags & EAF_BYTEOFFS
+                add     eax, 52
                 mov     ecx, [eax]
-                and     ecx, 1
+                and     ecx, 1          ; EAF_BYTEOFFS = 1
                 cmp     ecx, 0
-                jnz     pea_149
-                mov     eax, [ebp+var_B4]
-                cmp     eax, 0FFFFFF80h
+                jnz     pea_149         ; (condition is true)
+                mov     eax, [ebp+_o]   ; or
+                cmp     eax, 0FFFFFF80h ; o >= -128 && o <= 127 && seg == NO_SEG && !forw_ref
                 jl      pea_148
-                mov     eax, [ebp+var_B4]
-                cmp     eax, 7Fh
+                mov     eax, [ebp+_o]
+                cmp     eax, 127
                 jg      pea_148
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; NO_SEG
                 jnz     pea_148
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
-                jz      pea_147
-                jmp     pea_148
+                jz      pea_147         ; (condition is true)
+                jmp     pea_148         ; (condition is false)
 ; ---------------------------------------------------------------------------
 
 pea_147:                                ; ...
-                jmp     pea_149
+                jmp     pea_149         ; mod = 1;
 ; ---------------------------------------------------------------------------
 
 pea_148:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
                 jmp     short pea_150
 ; ---------------------------------------------------------------------------
 
 pea_149:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
 
 pea_150:                                ; ...
                 jmp     pea_153
 ; ---------------------------------------------------------------------------
 
 pea_151:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
                 jmp     short pea_153
 ; ---------------------------------------------------------------------------
 
 pea_152:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
 
 pea_153:                                ; ...
-                cmp     eax, 0
+                cmp     eax, 0          ; else if (IS_MOD_01())
+                                        ;         mod = 1;
                 jz      pea_154
                 mov     eax, 1
-                mov     [ebp+var_C0], eax
+                mov     [ebp+_mod], eax
                 jmp     pea_155
 ; ---------------------------------------------------------------------------
 
 pea_154:                                ; ...
-                mov     eax, 2
-                mov     [ebp+var_C0], eax
+                mov     eax, 2          ; else
+                mov     [ebp+_mod], eax ; mod = 2;
 
 pea_155:                                ; ...
-                mov     eax, [ebp+arg_4]
+                mov     eax, [ebp+output]
                 add     eax, 4
                 mov     ecx, 0
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
+                mov     [eax], ecx      ; output->sib_present = false;
+                mov     eax, [ebp+output] ; output->bytes = (bt == -1 || mod == 2 ? 4 : mod);
                 add     eax, 8
-                mov     ecx, [ebp+var_5C]
-                cmp     ecx, 0FFFFFFFFh
-                mov     [ebp+var_C8], eax
+                mov     ecx, [ebp+bt]
+                cmp     ecx, -1
+                mov     [ebp+tmp19], eax ; output->bytes (address)
                 jz      pea_156
-                mov     eax, [ebp+var_C0]
+                mov     eax, [ebp+_mod] ; mod == 2 ? 4 : mod
                 cmp     eax, 2
                 jz      pea_156
                 mov     eax, 0
@@ -15415,127 +15476,129 @@ pea_157:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_158:                                ; ...
-                mov     eax, [ebp+var_C0]
-                jmp     pea_160
+                mov     eax, [ebp+_mod]
+                jmp     pea_160         ; output->bytes = mod
 ; ---------------------------------------------------------------------------
 
 pea_159:                                ; ...
-                mov     eax, 4
+                mov     eax, 4          ; output->bytes = 4
 
 pea_160:                                ; ...
-                mov     ecx, [ebp+var_C8]
-                mov     [ecx], eax
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+var_C0]
+                mov     ecx, [ebp+tmp19] ; output->bytes (address)
+                mov     [ecx], eax      ; output->bytes = ... (4 or mod)
+                mov     eax, [ebp+output] ; output->modrm = GEN_MODRM(mod, rfield, rm);
+                add     eax, 16
+                mov     ecx, [ebp+_mod] ; GEN_MODRM(mod, rfield, rm);
                 shl     ecx, 6
-                mov     edx, [ebp+arg_C]
+                mov     edx, [ebp+rfield]
                 and     edx, 7
                 shl     edx, 3
                 or      ecx, edx
-                mov     edx, [ebp+var_C4]
+                mov     edx, [ebp+rm]
                 and     edx, 7
                 or      ecx, edx
-                mov     [eax], cl
+                mov     [eax], cl       ; output->modrm = ...
                 jmp     pea_192
 ; ---------------------------------------------------------------------------
 
 pea_161:                                ; ...
-                mov     eax, [ebp+var_58]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+it]   ; } else {  /* we need a SIB */
+                                        ; int mod, scale, index, base;
+                cmp     eax, -1         ; if (it == -1)
                 jnz     pea_162
                 mov     eax, 4
-                mov     [ebp+var_D4], eax
+                mov     [ebp+_index], eax ; index = 4, s = 1;
                 mov     eax, 1
-                mov     [ebp+var_44], eax
+                mov     [ebp+s], eax
                 jmp     pea_163
 ; ---------------------------------------------------------------------------
 
 pea_162:                                ; ...
-                mov     eax, [ebp+var_58]
+                mov     eax, [ebp+it]   ; else
                 and     eax, 7
-                mov     [ebp+var_D4], eax
+                mov     [ebp+_index], eax ; index = (it & 7);
 
 pea_163:                                ; ...
-                jmp     pea_169
+                jmp     pea_169         ; switch (s) {
 ; ---------------------------------------------------------------------------
 
 pea_164:                                ; ...
-                mov     eax, 0
-                mov     [ebp+var_D0], eax
-                jmp     pea_170
+                mov     eax, 0          ; case 1:
+                mov     [ebp+_scale], eax ; scale = 0;
+                jmp     pea_170         ; break;
 ; ---------------------------------------------------------------------------
 
 pea_165:                                ; ...
-                mov     eax, 1
-                mov     [ebp+var_D0], eax
+                mov     eax, 1          ; case 2:
+                mov     [ebp+_scale], eax ; scale = 1;
                 jmp     pea_170
 ; ---------------------------------------------------------------------------
 
 pea_166:                                ; ...
-                mov     eax, 2
-                mov     [ebp+var_D0], eax
-                jmp     pea_170
+                mov     eax, 2          ; case 4:
+                mov     [ebp+_scale], eax ; scale = 2;
+                jmp     pea_170         ; break;
 ; ---------------------------------------------------------------------------
 
 pea_167:                                ; ...
-                mov     eax, 3
-                mov     [ebp+var_D0], eax
+                mov     eax, 3          ; case 8:
+                mov     [ebp+_scale], eax ; scale = 3;
                 jmp     pea_170
 ; ---------------------------------------------------------------------------
 
 pea_168:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; default: /* then what the smeg is it? */
+                                        ; goto err;  /* panic */
 ; ---------------------------------------------------------------------------
                 jmp     pea_170
 ; ---------------------------------------------------------------------------
 
 pea_169:                                ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; switch (s) {
                 cmp     eax, 1
-                jz      short pea_164
+                jz      short pea_164   ; case 1:
                 cmp     eax, 2
-                jz      short pea_165
+                jz      short pea_165   ; case 2:
                 cmp     eax, 4
-                jz      short pea_166
+                jz      short pea_166   ; case 4:
                 cmp     eax, 8
-                jz      short pea_167
-                jmp     short pea_168
+                jz      short pea_167   ; case 8:
+                jmp     short pea_168   ; caser default:
 ; ---------------------------------------------------------------------------
 
 pea_170:                                ; ...
-                mov     eax, [ebp+var_5C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+bt]   ; if (bt == -1) {
+                cmp     eax, -1
                 jnz     pea_171
                 mov     eax, 5
-                mov     [ebp+var_D8], eax
+                mov     [ebp+_base], eax ; base = 5;
                 mov     eax, 0
-                mov     [ebp+var_CC], eax
+                mov     [ebp+__mod], eax
                 jmp     pea_186
 ; ---------------------------------------------------------------------------
 
 pea_171:                                ; ...
-                mov     eax, [ebp+var_5C]
+                mov     eax, [ebp+bt]   ; } else {
                 and     eax, 7
-                mov     [ebp+var_D8], eax
-                mov     eax, [ebp+var_D8]
-                cmp     eax, 5
+                mov     [ebp+_base], eax ; base = (bt & 7);
+                mov     eax, [ebp+_base]
+                cmp     eax, 5          ; if (base != REG_NUM_EBP && o == 0 &&
                 jz      pea_174
-                mov     eax, [ebp+var_B4]
+                mov     eax, [ebp+_o]
                 cmp     eax, 0
                 jnz     pea_174
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; seg == NO_SEG && !forw_ref &&
                 jnz     pea_174
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_172
                 jmp     pea_174
 ; ---------------------------------------------------------------------------
 
 pea_172:                                ; ...
-                mov     eax, [ebp+var_C]
-                and     eax, 3
+                mov     eax, [ebp+eaflags] ; !(eaflags & (EAF_BYTEOFFS | EAF_WORDOFFS)))
+                and     eax, 3          ; EAF_BYTEOFFS | EAF_WORDOFFS
                 cmp     eax, 0
                 jz      pea_173
                 jmp     pea_174
@@ -15543,45 +15606,49 @@ pea_172:                                ; ...
 
 pea_173:                                ; ...
                 mov     eax, 0
-                mov     [ebp+var_CC], eax
+                mov     [ebp+__mod], eax ; mod = 0;
                 jmp     pea_186
 ; ---------------------------------------------------------------------------
 
 pea_174:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
-                mov     ecx, [eax]
-                and     ecx, 2
+                mov     eax, [ebp+input] ; else if (IS_MOD_01())
+                add     eax, 52         ; #define IS_MOD_01() (!(input->eaflags & EAF_WORDOFFS) && \
+                                        ;          (ins->rex & REX_EV ? seg == NO_SEG && !forw_ref && \
+                                        ;          is_disp8n(input, ins, &output->disp8) : \
+                                        ;          input->eaflags & EAF_BYTEOFFS || (o >= -128 && \
+                                        ;          o <= 127 && seg == NO_SEG && !forw_ref)))
+                mov     ecx, [eax]      ; input->eaflags
+                and     ecx, 2          ; EAF_WORDOFFS
                 cmp     ecx, 0
                 jz      pea_175
                 jmp     pea_185
 ; ---------------------------------------------------------------------------
 
 pea_175:                                ; ...
-                mov     eax, [ebp+arg_18]
-                add     eax, 184h
+                mov     eax, [ebp+ins]
+                add     eax, 388        ; ins->rex address
                 mov     ecx, [eax]
-                and     ecx, 400h
+                and     ecx, 1024       ; REX_EV = 1024
                 cmp     ecx, 0
                 jz      pea_177
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1
                 jnz     pea_183
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_176
                 jmp     pea_183
 ; ---------------------------------------------------------------------------
 
 pea_176:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 14h
+                mov     eax, [ebp+output]
+                add     eax, 20         ; &output->disp8
                 push    eax
-                mov     eax, [ebp+arg_18]
+                mov     eax, [ebp+ins]
                 push    eax
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input]
                 push    eax
-                call    is_disp8n
+                call    is_disp8n       ; is_disp8n(input, ins, &output->disp8)
                 add     esp, 12
                 cmp     eax, 0
                 jz      pea_183
@@ -15589,83 +15656,84 @@ pea_176:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_177:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
-                mov     ecx, [eax]
-                and     ecx, 1
+                mov     eax, [ebp+input]
+                add     eax, 52
+                mov     ecx, [eax]      ; input->eaflags
+                and     ecx, 1          ; EAF_BYTEOFFS = 1
                 cmp     ecx, 0
                 jnz     pea_180
-                mov     eax, [ebp+var_B4]
-                cmp     eax, 0FFFFFF80h
+                mov     eax, [ebp+_o]
+                cmp     eax, -128       ; (if) o >= -128
                 jl      pea_179
-                mov     eax, [ebp+var_B4]
-                cmp     eax, 7Fh
+                mov     eax, [ebp+_o]
+                cmp     eax, 127        ; (if) o <= 127
                 jg      pea_179
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1
                 jnz     pea_179
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
-                jz      pea_178
+                jz      pea_178         ; (condition is true)
                 jmp     pea_179
 ; ---------------------------------------------------------------------------
 
 pea_178:                                ; ...
-                jmp     pea_180
+                jmp     pea_180         ; (true)
 ; ---------------------------------------------------------------------------
 
 pea_179:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
                 jmp     short pea_181
 ; ---------------------------------------------------------------------------
 
 pea_180:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
 
 pea_181:                                ; ...
                 jmp     pea_184
 ; ---------------------------------------------------------------------------
 
 pea_182:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
                 jmp     short pea_184
 ; ---------------------------------------------------------------------------
 
 pea_183:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
 
 pea_184:                                ; ...
-                cmp     eax, 0
+                cmp     eax, 0          ; else if (IS_MOD_01())
                 jz      pea_185
-                mov     eax, 1
-                mov     [ebp+var_CC], eax
+                mov     eax, 1          ; mod = 1;
+                mov     [ebp+__mod], eax
                 jmp     pea_186
 ; ---------------------------------------------------------------------------
 
 pea_185:                                ; ...
-                mov     eax, 2
-                mov     [ebp+var_CC], eax
+                mov     eax, 2          ; else
+                mov     [ebp+__mod], eax ; mod = 2;
 
 pea_186:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 4
+                mov     eax, [ebp+output]
+                add     eax, 4          ; output->sib_present address
                 mov     ecx, 1
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
+                mov     [eax], ecx      ; output->sib_present = true;
+                mov     eax, [ebp+output]
                 add     eax, 8
-                mov     ecx, [ebp+var_5C]
-                cmp     ecx, 0FFFFFFFFh
-                mov     [ebp+var_DC], eax
+                mov     ecx, [ebp+bt]   ; output->bytes =
+                                        ;   (bt == -1 || mod == 2 ? 4 : mod);
+                cmp     ecx, -1
+                mov     [ebp+tmp20], eax ; output->bytes address
                 jz      pea_187
-                mov     eax, [ebp+var_CC]
-                cmp     eax, 2
+                mov     eax, [ebp+__mod]
+                cmp     eax, 2          ; mod == 2 ? 4 : mod
                 jz      pea_187
-                mov     eax, 0
+                mov     eax, 0          ; mod != 2 (condition is false)
                 jmp     short pea_188
 ; ---------------------------------------------------------------------------
 
 pea_187:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; mod == 2 (condition is true)
 
 pea_188:                                ; ...
                 cmp     eax, 0
@@ -15674,329 +15742,333 @@ pea_188:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_189:                                ; ...
-                mov     eax, [ebp+var_CC]
+                mov     eax, [ebp+__mod] ; if (mod != 2) then output->bytes = mod
                 jmp     pea_191
 ; ---------------------------------------------------------------------------
 
 pea_190:                                ; ...
-                mov     eax, 4
+                mov     eax, 4          ; if (mod == 2) then output->bytes = 4
 
 pea_191:                                ; ...
-                mov     ecx, [ebp+var_DC]
+                mov     ecx, [ebp+tmp20]
                 mov     [ecx], eax
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+var_CC]
+                mov     eax, [ebp+output]
+                add     eax, 16         ; output->modrm address
+                mov     ecx, [ebp+__mod] ; output->modrm = GEN_MODRM(mod, rfield, 4);
                 shl     ecx, 6
-                mov     edx, [ebp+arg_C]
+                mov     edx, [ebp+rfield]
                 and     edx, 7
                 shl     edx, 3
                 or      ecx, edx
                 or      ecx, 4
-                mov     [eax], cl
-                mov     eax, [ebp+arg_4]
-                add     eax, 11h
-                mov     ecx, [ebp+var_D0]
+                mov     [eax], cl       ; output->modrm = ...
+                mov     eax, [ebp+output] ; output->sib = GEN_SIB(scale, index, base);
+                add     eax, 17         ; output->sib address
+                mov     ecx, [ebp+_scale]
                 shl     ecx, 6
-                mov     edx, [ebp+var_D4]
+                mov     edx, [ebp+_index]
                 shl     edx, 3
                 or      ecx, edx
-                mov     edx, [ebp+var_D8]
+                mov     edx, [ebp+_base]
                 or      ecx, edx
-                mov     [eax], cl
+                mov     [eax], cl       ; output->sib = ...
 
 pea_192:                                ; ...
                 jmp     pea_238
 ; ---------------------------------------------------------------------------
 
 pea_193:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 28h
+                mov     eax, [ebp+input] ; } else {  /* it's 16-bit */
+                                        ; int mod, rm;
+                add     eax, 40         ; input->offset address
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                shl     ecx, 10h
+                shl     ecx, 16
                 mov     eax, 0
-                sar     ecx, 10h
+                sar     ecx, 16
                 mov     eax, ecx
-                sar     eax, 1Fh
-                mov     [ebp+var_E6], cx
-                mov     eax, [ebp+var_8]
-                cmp     eax, 40h
+                sar     eax, 31
+                mov     [ebp+__o], cx   ; int16_t o = input->offset;
+                mov     eax, [ebp+addrbits] ; /* check for 64-bit long mode */
+                cmp     eax, 64         ; if (addrbits == 64)
                 jnz     pea_194
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_194:                                ; ...
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+b]    ; /* check all registers are BX, BP, SI or DI */
+                cmp     eax, -1         ; if ((b != -1 && b != R_BP && b != R_BX
+                                        ;      && b != R_SI && b != R_DI) ||
                 jz      pea_195
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0Ah
+                mov     eax, [ebp+b]
+                cmp     eax, 10         ; R_BP = 10
                 jz      pea_195
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0Ch
+                mov     eax, [ebp+b]
+                cmp     eax, 12         ; R_BX = 12
                 jz      pea_195
-                mov     eax, [ebp+var_40]
-                cmp     eax, 7Ch
+                mov     eax, [ebp+b]
+                cmp     eax, 124        ; R_SI = 124
                 jz      pea_195
-                mov     eax, [ebp+var_40]
-                cmp     eax, 22h
-                jz      pea_195
-                jmp     pea_197
+                mov     eax, [ebp+b]
+                cmp     eax, 34         ; R_DI = 34
+                jz      pea_195         ; ... or
+                jmp     pea_197         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_195:                                ; ...
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+i]    ; (i != -1 && i != R_BP && i != R_BX &&
+                                        ;  i != R_SI && i != R_DI))
+                cmp     eax, -1
                 jz      pea_196
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0Ah
+                mov     eax, [ebp+i]
+                cmp     eax, 10         ; R_BP
                 jz      pea_196
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0Ch
+                mov     eax, [ebp+i]
+                cmp     eax, 12         ; R_BX
                 jz      pea_196
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 7Ch
+                mov     eax, [ebp+i]
+                cmp     eax, 124        ; R_SI
                 jz      pea_196
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 22h
+                mov     eax, [ebp+i]
+                cmp     eax, 34         ; R_DI
                 jz      pea_196
-                jmp     pea_197
+                jmp     pea_197         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_196:                                ; ...
-                jmp     pea_198
+                jmp     pea_198         ; /* ensure the user didn't specify DWORD/QWORD */
 ; ---------------------------------------------------------------------------
 
 pea_197:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_198:                                ; ...
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input] ; if (input->disp_size == 32 || input->disp_size == 64)
+                add     eax, 8
+                mov     ecx, [eax]      ; input->disp_size
+                cmp     ecx, 32
+                jz      pea_199
+                mov     eax, [ebp+input]
                 add     eax, 8
                 mov     ecx, [eax]
-                cmp     ecx, 20h
-                jz      pea_199
-                mov     eax, [ebp+arg_0]
-                add     eax, 8
-                mov     ecx, [eax]
-                cmp     ecx, 40h
-                jz      pea_199
+                cmp     ecx, 64
+                jz      pea_199         ; goto err;
                 jmp     pea_200
 ; ---------------------------------------------------------------------------
 
 pea_199:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;
 ; ---------------------------------------------------------------------------
 
 pea_200:                                ; ...
-                mov     eax, [ebp+var_44]
+                mov     eax, [ebp+s]    ; if (s != 1 && i != -1)
                 cmp     eax, 1
                 jz      pea_201
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+i]
+                cmp     eax, -1
                 jz      pea_201
-                jmp     pea_239
+                jmp     pea_239         ; goto err; /* no can do, in 16-bit EA */
 ; ---------------------------------------------------------------------------
 
 pea_201:                                ; ...
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+b]    ; if (b == -1 && i != -1) {
+                cmp     eax, -1
                 jnz     pea_202
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+i]
+                cmp     eax, -1
                 jz      pea_202
-                mov     eax, [ebp+var_40]
-                mov     [ebp+var_EC], eax
-                mov     eax, [ebp+var_3C]
-                mov     [ebp+var_40], eax
-                mov     eax, [ebp+var_EC]
-                mov     [ebp+var_3C], eax
+                mov     eax, [ebp+b]
+                mov     [ebp+tmp], eax  ; int tmp = b;
+                mov     eax, [ebp+i]
+                mov     [ebp+b], eax    ; b = i;
+                mov     eax, [ebp+tmp]
+                mov     [ebp+i], eax    ; i = tmp;
 
 pea_202:                                ; ...
-                mov     eax, [ebp+var_40]
-                cmp     eax, 7Ch
+                mov     eax, [ebp+b]    ; }  /* swap */
+                cmp     eax, 124        ; if ((b == R_SI || b == R_DI) && i != -1) {
                 jz      pea_203
-                mov     eax, [ebp+var_40]
-                cmp     eax, 22h
+                mov     eax, [ebp+b]
+                cmp     eax, 34         ; R_DI
                 jz      pea_203
                 jmp     pea_204
 ; ---------------------------------------------------------------------------
 
 pea_203:                                ; ...
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+i]
+                cmp     eax, -1
                 jz      pea_204
-                mov     eax, [ebp+var_40]
-                mov     [ebp+var_F0], eax
-                mov     eax, [ebp+var_3C]
-                mov     [ebp+var_40], eax
-                mov     eax, [ebp+var_F0]
-                mov     [ebp+var_3C], eax
+                mov     eax, [ebp+b]    ; int tmp = b;
+                mov     [ebp+_tmp], eax
+                mov     eax, [ebp+i]
+                mov     [ebp+b], eax    ; b = i;
+                mov     eax, [ebp+_tmp]
+                mov     [ebp+i], eax    ; i = tmp;
 
 pea_204:                                ; ...
-                mov     eax, [ebp+var_40]
-                mov     ecx, [ebp+var_3C]
+                mov     eax, [ebp+b]    ; /* have BX/BP as base, SI/DI index */
+                mov     ecx, [ebp+i]    ; if (b == i)
                 cmp     eax, ecx
                 jnz     pea_205
-                jmp     pea_239
+                jmp     pea_239         ; goto err;  /* shouldn't ever happen, in theory */
 ; ---------------------------------------------------------------------------
 
 pea_205:                                ; ...
-                mov     eax, [ebp+var_3C]
+                mov     eax, [ebp+i]    ; if (i != -1 && b != -1 &&
                 cmp     eax, 0FFFFFFFFh
                 jz      pea_207
-                mov     eax, [ebp+var_40]
+                mov     eax, [ebp+b]
                 cmp     eax, 0FFFFFFFFh
                 jz      pea_207
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0Ah
+                mov     eax, [ebp+i]    ; (i == R_BP || i == R_BX || b == R_SI || b == R_DI))
+                cmp     eax, 10         ; R_BP
                 jz      pea_206
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0Ch
+                mov     eax, [ebp+i]
+                cmp     eax, 12         ; R_BX
                 jz      pea_206
-                mov     eax, [ebp+var_40]
-                cmp     eax, 7Ch
+                mov     eax, [ebp+b]
+                cmp     eax, 124        ; R_SI
                 jz      pea_206
-                mov     eax, [ebp+var_40]
-                cmp     eax, 22h
+                mov     eax, [ebp+b]
+                cmp     eax, 34         ; R_DI
                 jz      pea_206
                 jmp     pea_207
 ; ---------------------------------------------------------------------------
 
 pea_206:                                ; ...
-                jmp     pea_239
+                jmp     pea_239         ; goto err;  /* invalid combinations */
 ; ---------------------------------------------------------------------------
 
 pea_207:                                ; ...
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+b]    ; if (b == -1)  /* pure offset: handled above */
+                cmp     eax, -1
                 jnz     pea_208
-                jmp     pea_239
+                jmp     pea_239         ; goto err;  /* so if it gets to here, panic! */
 ; ---------------------------------------------------------------------------
 
 pea_208:                                ; ...
-                mov     eax, 0FFFFFFFFh
-                mov     [ebp+var_E4], eax
-                mov     eax, [ebp+var_3C]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, -1
+                mov     [ebp+_rm], eax  ; rm = -1;
+                mov     eax, [ebp+i]
+                cmp     eax, -1         ; if (i != -1)
                 jz      pea_215
-                mov     eax, [ebp+var_3C]
+                mov     eax, [ebp+i]    ; switch (i * 256 + b) {
                 shl     eax, 8
-                mov     ecx, [ebp+var_40]
+                mov     ecx, [ebp+b]
                 add     eax, ecx
                 jmp     pea_213
 ; ---------------------------------------------------------------------------
 
 pea_209:                                ; ...
-                mov     eax, 0
-                mov     [ebp+var_E4], eax
-                jmp     pea_214
+                mov     eax, 0          ; case R_SI * 256 + R_BX:
+                mov     [ebp+_rm], eax  ; rm = 0;
+                jmp     pea_214         ; break;
 ; ---------------------------------------------------------------------------
 
 pea_210:                                ; ...
-                mov     eax, 1
-                mov     [ebp+var_E4], eax
+                mov     eax, 1          ; case R_DI * 256 + R_BX:
+                mov     [ebp+_rm], eax  ; rm = 1;
                 jmp     pea_214
 ; ---------------------------------------------------------------------------
 
 pea_211:                                ; ...
-                mov     eax, 2
-                mov     [ebp+var_E4], eax
+                mov     eax, 2          ; case R_SI * 256 + R_BP:
+                mov     [ebp+_rm], eax  ; rm = 2;
                 jmp     pea_214
 ; ---------------------------------------------------------------------------
 
 pea_212:                                ; ...
-                mov     eax, 3
-                mov     [ebp+var_E4], eax
-                jmp     pea_214
+                mov     eax, 3          ; case R_DI * 256 + R_BP:
+                mov     [ebp+_rm], eax  ; rm = 3;
+                jmp     pea_214         ; break;
 ; ---------------------------------------------------------------------------
                 jmp     pea_214
 ; ---------------------------------------------------------------------------
 
 pea_213:                                ; ...
-                cmp     eax, 220Ah
-                jz      short pea_212
-                cmp     eax, 220Ch
-                jz      short pea_210
-                cmp     eax, 7C0Ah
-                jz      short pea_211
-                cmp     eax, 7C0Ch
-                jz      short pea_209
+                cmp     eax, 8714       ; switch (i * 256 + b) {
+                jz      short pea_212   ; case R_DI * 256 + R_BP:
+                cmp     eax, 8716
+                jz      short pea_210   ; case R_DI * 256 + R_BX:
+                cmp     eax, 31754
+                jz      short pea_211   ; case R_SI * 256 + R_BP:
+                cmp     eax, 31756
+                jz      short pea_209   ; case R_SI * 256 + R_BX:
 
 pea_214:                                ; ...
                 jmp     pea_221
 ; ---------------------------------------------------------------------------
 
 pea_215:                                ; ...
-                jmp     pea_220
+                jmp     pea_220         ; } else
+                                        ;   switch (b) {
 ; ---------------------------------------------------------------------------
 
 pea_216:                                ; ...
-                mov     eax, 4
-                mov     [ebp+var_E4], eax
-                jmp     pea_221
+                mov     eax, 4          ; case R_SI:
+                mov     [ebp+_rm], eax  ; rm = 4;
+                jmp     pea_221         ; break;
 ; ---------------------------------------------------------------------------
 
 pea_217:                                ; ...
-                mov     eax, 5
-                mov     [ebp+var_E4], eax
+                mov     eax, 5          ; case R_DI:
+                mov     [ebp+_rm], eax  ; rm = 5;
                 jmp     pea_221
 ; ---------------------------------------------------------------------------
 
 pea_218:                                ; ...
-                mov     eax, 6
-                mov     [ebp+var_E4], eax
-                jmp     pea_221
+                mov     eax, 6          ; case R_BP:
+                mov     [ebp+_rm], eax  ; rm = 6;
+                jmp     pea_221         ; break;
 ; ---------------------------------------------------------------------------
 
 pea_219:                                ; ...
-                mov     eax, 7
-                mov     [ebp+var_E4], eax
+                mov     eax, 7          ; case R_BX:
+                mov     [ebp+_rm], eax  ; rm = 7;
                 jmp     pea_221
 ; ---------------------------------------------------------------------------
                 jmp     pea_221
 ; ---------------------------------------------------------------------------
 
 pea_220:                                ; ...
-                mov     eax, [ebp+var_40]
-                cmp     eax, 0Ah
-                jz      short pea_218
-                cmp     eax, 0Ch
-                jz      short pea_219
-                cmp     eax, 22h
-                jz      short pea_217
-                cmp     eax, 7Ch
-                jz      short pea_216
+                mov     eax, [ebp+b]    ; switch (b) {
+                cmp     eax, 10
+                jz      short pea_218   ; case R_BP:
+                cmp     eax, 12
+                jz      short pea_219   ; case R_BX:
+                cmp     eax, 34
+                jz      short pea_217   ; case R_DI:
+                cmp     eax, 124
+                jz      short pea_216   ; case R_SI:
 
 pea_221:                                ; ...
-                mov     eax, [ebp+var_E4]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+_rm]  ; if (rm == -1)  /* can't happen, in theory */
+                cmp     eax, -1
                 jnz     pea_222
-                jmp     pea_239
+                jmp     pea_239         ; goto err;  /* so panic if it does */
 ; ---------------------------------------------------------------------------
 
 pea_222:                                ; ...
-                movsx   eax, [ebp+var_E6]
+                movsx   eax, [ebp+__o]  ; if (o == 0 && seg == NO_SEG && !forw_ref && rm != 6 &&
                 cmp     eax, 0
                 jnz     pea_225
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; NO_SEG
                 jnz     pea_225
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_223
                 jmp     pea_225
 ; ---------------------------------------------------------------------------
 
 pea_223:                                ; ...
-                mov     eax, [ebp+var_E4]
+                mov     eax, [ebp+_rm]
                 cmp     eax, 6
                 jz      pea_225
-                mov     eax, [ebp+var_C]
-                and     eax, 3
+                mov     eax, [ebp+eaflags] ; !(eaflags & (EAF_BYTEOFFS | EAF_WORDOFFS)))
+                and     eax, 3          ; EAF_BYTEOFFS | EAF_WORDOFFS = 3
                 cmp     eax, 0
                 jz      pea_224
                 jmp     pea_225
@@ -16004,45 +16076,49 @@ pea_223:                                ; ...
 
 pea_224:                                ; ...
                 mov     eax, 0
-                mov     [ebp+var_E0], eax
+                mov     [ebp+___mod], eax ; mod = 0;
                 jmp     pea_237
 ; ---------------------------------------------------------------------------
 
 pea_225:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
-                mov     ecx, [eax]
-                and     ecx, 2
+                mov     eax, [ebp+input] ; else if (IS_MOD_01())
+                add     eax, 52         ; input->eaflags address
+                mov     ecx, [eax]      ; #define IS_MOD_01() (!(input->eaflags & EAF_WORDOFFS) && \
+                                        ;          (ins->rex & REX_EV ? seg == NO_SEG && !forw_ref && \
+                                        ;          is_disp8n(input, ins, &output->disp8) : \
+                                        ;          input->eaflags & EAF_BYTEOFFS || (o >= -128 && \
+                                        ;          o <= 127 && seg == NO_SEG && !forw_ref)))
+                and     ecx, 2          ; EAF_WORDOFFS
                 cmp     ecx, 0
                 jz      pea_226
                 jmp     pea_236
 ; ---------------------------------------------------------------------------
 
 pea_226:                                ; ...
-                mov     eax, [ebp+arg_18]
-                add     eax, 184h
+                mov     eax, [ebp+ins]
+                add     eax, 388        ; ins->rex address
                 mov     ecx, [eax]
-                and     ecx, 400h
+                and     ecx, 1024       ; REX_EV
                 cmp     ecx, 0
                 jz      pea_228
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; NO_SEG
                 jnz     pea_234
-                mov     eax, [ebp+var_4]
+                mov     eax, [ebp+forw_ref]
                 cmp     eax, 0
                 jz      pea_227
                 jmp     pea_234
 ; ---------------------------------------------------------------------------
 
 pea_227:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 14h
+                mov     eax, [ebp+output]
+                add     eax, 20
                 push    eax
-                mov     eax, [ebp+arg_18]
+                mov     eax, [ebp+ins]
                 push    eax
-                mov     eax, [ebp+arg_0]
+                mov     eax, [ebp+input]
                 push    eax
-                call    is_disp8n
+                call    is_disp8n       ; is_disp8n(input, ins, &output->disp8)
                 add     esp, 12
                 cmp     eax, 0
                 jz      pea_234
@@ -16050,45 +16126,45 @@ pea_227:                                ; ...
 ; ---------------------------------------------------------------------------
 
 pea_228:                                ; ...
-                mov     eax, [ebp+arg_0]
-                add     eax, 34h
+                mov     eax, [ebp+input]
+                add     eax, 52
                 mov     ecx, [eax]
-                and     ecx, 1
+                and     ecx, 1          ; input->eaflags & EAF_BYTEOFFS
                 cmp     ecx, 0
                 jnz     pea_231
-                movsx   eax, [ebp+var_E6]
-                cmp     eax, 0FFFFFF80h
+                movsx   eax, [ebp+__o]
+                cmp     eax, -128       ; (if) o >= -128
                 jl      pea_230
-                movsx   eax, [ebp+var_E6]
-                cmp     eax, 7Fh
+                movsx   eax, [ebp+__o]
+                cmp     eax, 127        ; (and if) o <= 127
                 jg      pea_230
-                mov     eax, [ebp+var_48]
-                cmp     eax, 0FFFFFFFFh
+                mov     eax, [ebp+seg]
+                cmp     eax, -1         ; (and if) seg = NO_SEG
                 jnz     pea_230
-                mov     eax, [ebp+var_4]
-                cmp     eax, 0
+                mov     eax, [ebp+forw_ref]
+                cmp     eax, 0          ; (and if) forw_ref = 0
                 jz      pea_229
                 jmp     pea_230
 ; ---------------------------------------------------------------------------
 
 pea_229:                                ; ...
-                jmp     pea_231
+                jmp     pea_231         ; true
 ; ---------------------------------------------------------------------------
 
 pea_230:                                ; ...
-                mov     eax, 0
+                mov     eax, 0          ; false
                 jmp     short pea_232
 ; ---------------------------------------------------------------------------
 
 pea_231:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
 
 pea_232:                                ; ...
                 jmp     pea_235
 ; ---------------------------------------------------------------------------
 
 pea_233:                                ; ...
-                mov     eax, 1
+                mov     eax, 1          ; true
                 jmp     short pea_235
 ; ---------------------------------------------------------------------------
 
@@ -16096,64 +16172,65 @@ pea_234:                                ; ...
                 mov     eax, 0
 
 pea_235:                                ; ...
-                cmp     eax, 0
-                jz      pea_236
+                cmp     eax, 0          ; else if (IS_MOD_01())
+                jz      pea_236         ; else
                 mov     eax, 1
-                mov     [ebp+var_E0], eax
+                mov     [ebp+___mod], eax ; mod = 1;
                 jmp     pea_237
 ; ---------------------------------------------------------------------------
 
 pea_236:                                ; ...
-                mov     eax, 2
-                mov     [ebp+var_E0], eax
+                mov     eax, 2          ; else
+                mov     [ebp+___mod], eax ; mod = 2;
 
 pea_237:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 4
+                mov     eax, [ebp+output]
+                add     eax, 4          ; output->sib_present address
                 mov     ecx, 0
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 8
-                mov     ecx, [ebp+var_E0]
-                mov     [eax], ecx
-                mov     eax, [ebp+arg_4]
-                add     eax, 10h
-                mov     ecx, [ebp+var_E0]
+                mov     [eax], ecx      ; output->sib_present = false;  /* no SIB - it's 16-bit */
+                mov     eax, [ebp+output]
+                add     eax, 8          ; output->byte address
+                mov     ecx, [ebp+___mod]
+                mov     [eax], ecx      ; output->bytes = mod;  /* bytes of offset needed */
+                mov     eax, [ebp+output] ; output->modrm = GEN_MODRM(mod, rfield, rm);
+                add     eax, 16         ; output->modrm address
+                mov     ecx, [ebp+___mod] ; #define GEN_MODRM(mod, reg, rm) \
+                                        ;        (((mod) << 6) | (((reg) & 7) << 3) | ((rm) & 7))
                 shl     ecx, 6
-                mov     edx, [ebp+arg_C]
+                mov     edx, [ebp+rfield]
                 and     edx, 7
                 shl     edx, 3
                 or      ecx, edx
-                mov     edx, [ebp+var_E4]
+                mov     edx, [ebp+_rm]
                 and     edx, 7
                 or      ecx, edx
-                mov     [eax], cl
+                mov     [eax], cl       ; output->modrm = ...
 
 pea_238:                                ; ...
-                mov     eax, [ebp+arg_4]
-                add     eax, 0Ch
-                mov     ecx, [ebp+arg_4]
-                add     ecx, 4
-                mov     edx, [ecx]
-                inc     edx
-                mov     ecx, [ebp+arg_4]
-                add     ecx, 8
-                mov     [ebp+var_F4], eax
-                mov     eax, [ecx]
-                add     edx, eax
-                mov     eax, [ebp+var_F4]
-                mov     [eax], edx
-                mov     eax, [ebp+arg_4]
-                mov     [ebp+var_F8], eax
-                mov     eax, [ebp+var_F8]
-                mov     eax, [eax]
+                mov     eax, [ebp+output] ; output->size = 1 + output->sib_present + output->bytes;
+                add     eax, 12         ; output->size (address)
+                mov     ecx, [ebp+output]
+                add     ecx, 4          ; output->sib_present (address)
+                mov     edx, [ecx]      ; output->sib_present (value)
+                inc     edx             ; + 1
+                mov     ecx, [ebp+output]
+                add     ecx, 8          ; output->bytes (address)
+                mov     [ebp+tmp21], eax
+                mov     eax, [ecx]      ; output->bytes (value)
+                add     edx, eax        ; + output->bytes
+                mov     eax, [ebp+tmp21]
+                mov     [eax], edx      ; output->size = ...
+                mov     eax, [ebp+output]
+                mov     [ebp+tmp22], eax
+                mov     eax, [ebp+tmp22]
+                mov     eax, [eax]      ; return output->type;
                 jmp     pea_240
 ; ---------------------------------------------------------------------------
 
 pea_239:                                ; ...
-                mov     eax, [ebp+arg_4]
-                mov     ecx, 0
-                mov     [eax], ecx
+                mov     eax, [ebp+output] ; err:
+                mov     ecx, 0          ; EA_INVALID = 0
+                mov     [eax], ecx      ; return output->type = EA_INVALID;
                 mov     eax, ecx
 
 pea_240:                                ; ...
