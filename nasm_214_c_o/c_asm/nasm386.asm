@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from NASM v2.14.02 (Windows) object files (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 03/11/2026
+; Last Update: 07/12/2026
 ; ===========================================================================
 ; nasm nasm386.asm -l nasm386.txt -o NASM.PRG -Z error.txt
 ; ---------------------------------------------------------------------------
@@ -64,8 +64,8 @@ ORG 0x00000000 ; TRDOS 386 Flat Binary base/start address
 %include 'float.asm'
 %include 'directiv.asm'
 %include 'pragma.asm'
-
 %include 'assemble.asm'
+
 %include 'labels.asm'
 %include 'parser.asm'
 %include 'preproc.asm'
