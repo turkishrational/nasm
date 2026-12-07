@@ -15284,7 +15284,7 @@
 .text:080093AD                 push    ecx
 .text:080093AE                 mov     [ebp+tmp18], eax
 .text:080093B4                 call    rexflags
-.text:080093B9                 add     esp, 10h
+.text:080093B9                 add     esp, 16
 .text:080093BC                 mov     ecx, [ebp+tmp18]
 .text:080093C2                 movzx   ecx, [byte ptr ecx]
 .text:080093C5                 or      ecx, eax
@@ -15561,7 +15561,7 @@
 .text:080096A7                 jz      short pea_166   ; case 4:
 .text:080096A9                 cmp     eax, 8
 .text:080096AC                 jz      short pea_167   ; case 8:
-.text:080096AE                 jmp     short pea_168   ; caser default:
+.text:080096AE                 jmp     short pea_168   ; case default:
 .text:080096B0 ; ---------------------------------------------------------------------------
 .text:080096B0
 .text:080096B0 pea_170:                                ; ...

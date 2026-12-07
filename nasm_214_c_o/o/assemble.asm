@@ -15286,7 +15286,7 @@ pea_139:                                ; ...
                 push    ecx
                 mov     [ebp+tmp18], eax
                 call    rexflags
-                add     esp, 10h
+                add     esp, 16
                 mov     ecx, [ebp+tmp18]
                 movzx   ecx, [byte ptr ecx]
                 or      ecx, eax
@@ -15563,7 +15563,7 @@ pea_169:                                ; ...
                 jz      short pea_166   ; case 4:
                 cmp     eax, 8
                 jz      short pea_167   ; case 8:
-                jmp     short pea_168   ; caser default:
+                jmp     short pea_168   ; case default:
 ; ---------------------------------------------------------------------------
 
 pea_170:                                ; ...
