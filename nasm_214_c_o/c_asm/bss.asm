@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from "nasm.c" (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 16/10/2026
+; Last Update: 12/11/2026
 ; ===========================================================================
 ; bss.asm
 ; -------
@@ -139,6 +139,21 @@ buf:            resb 64                   ; ...
 warning_state:      resb 26
 warning_state_init: resb 26
 nasm_verror:        resd 1
+
+; ---------------------------------------------------------------------------
+; labels.asm (labels.c)
+; ---------------------------------------------------------------------------
+
+; alignb 4
+global_offset_changed: resd 1
+; alignb 16
+ltab:           resb 16
+ldata:          resd 1
+lfree:          resd 1
+perm_head:      resd 1
+perm_tail:      resd 1
+prevlabel:      resd 1
+mangle_string_set:  resb 16
 
 ; ---------------------------------------------------------------------------
 

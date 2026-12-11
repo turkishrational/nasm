@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from "nasm.c" (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 03/11/2026
+; Last Update: 12/11/2026
 ; ===========================================================================
 ; data.asm
 ; --------
@@ -168637,6 +168637,62 @@ A_107:   db 'absolute address can not be RIP-relative',0 ; ...
 A_108:   db 'RIP-relative addressing is prohibited for MIB',0 ; ...
 A_109:   db 'displacement size ignored on absolute address',0 ; ...
 A_110:   db 'impossible combination of address sizes',0 ; ...
+
+; ---------------------------------------------------------------------------
+; labels.asm (labels.c)
+; ---------------------------------------------------------------------------
+
+; %include 'lblsdata.asm'
+
+types:   dd L_401    ; "local"
+         dd L_402    ; "global"
+         dd L_403    ; "static"
+         dd L_404    ; "extern"
+         dd L_405    ; "common"
+         dd L_406    ; "special"
+         dd L_407    ; "output format special"
+
+L_401:   db 'local',0
+L_402:   db 'global',0
+L_403:   db 'static',0
+L_404:   db 'extern',0
+L_405:   db 'common',0
+L_406:   db 'special',0
+L_407:   db 'output format special',0
+initialized:
+         dd 0
+L_415:
+L_408:   db 'labels.c',0
+L_409:   db 'label != NULL',0
+
+align 4
+
+mangle_strings:
+         dd L_410
+         dd L_411
+         dd L_412
+         dd L_413
+
+L_410:   ;db 0
+L_411:   ;db 0
+L_412:   ;db 0
+L_413:   ;db 0
+L_414:   db 0
+
+;L_415:  db 'labels.c',0
+
+L_416:   db 'lptr->defn.mangled',0
+L_417:   db 'symbol `%s',27h,' has inconsistent attributes `%s',27h,' and `%s',27h,0
+L_418:   db 'symbol `%s',27h,' declared both as %s and %s',0
+L_419:   db 'label `%s',27h,' inconsistently redefined',0
+L_420:   db 'label `%s',27h,' redefined to an identical value',0
+L_421:   db 'label `%s',27h,' originally defined',0
+L_422:   db 'label `%s',27h,' %s during code generation',0
+L_423:   db 'defined',0
+L_424:   db 'changed',0
+
+L_425:  ;db 0
+L_426:   db 0
  
 ; ---------------------------------------------------------------------------
 ; end of initialized data
