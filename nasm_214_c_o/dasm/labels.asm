@@ -1861,7 +1861,7 @@ hhl_9:                                  ; ...
                 add     ecx, 36         ; lptr->defn.mangled (address)
                 mov     edx, [ebp+lptr]
                 add     edx, 52         ; lptr->defn.type (address)
-                mov     [ebp+tmp1], eax ; ofmt->herelabel( (address)
+                mov     [ebp+tmp1], eax ; ofmt->herelabel (address)
                 mov     eax, [ebp+lptr]
                 add     eax, 4          ; &lptr->defn.subsection
                 mov     [ebp+tmp2], ecx
@@ -2209,7 +2209,7 @@ endp            declare_label
                 public define_label
 proc            define_label near       ; ...
 
-var_38          = dword ptr -38h
+tmp             = dword ptr -38h
 noteflags       = dword ptr -34h
 saved_fname     = dword ptr -30h
 saved_line      = dword ptr -2Ch
@@ -2577,7 +2577,7 @@ defl_24:                                ; ...
                 mov     eax, [ebp+lptr]
                 add     eax, 32         ; lptr->defn.label (address)
                 mov     ecx, [ebp+created]
-                mov     [ebp+var_38], eax
+                mov     [ebp+tmp], eax
                 cmp     ecx, 0
                 jz      defl_25
                 jmp     defl_26
@@ -2595,7 +2595,7 @@ defl_27:                                ; ...
                 push    eax             ; nasm_error(ERR_WARNING|WARN_LABEL_LATE,
                                         ;   "label `%s' %s during code generation",
                                         ;    lptr->defn.label, created ? "defined" : "changed");
-                mov     eax, [ebp+var_38]
+                mov     eax, [ebp+tmp]
                 mov     eax, [eax]
                 push    eax
                 mov     eax, offset L_422 ; "label `%s' %s during code generation"
