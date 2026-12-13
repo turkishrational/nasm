@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from "labels.c" (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 11/12/2026
+; Last Update: 13/12/2026
 ; ===========================================================================
 ; labels.asm
 ; ----------
@@ -608,8 +608,6 @@ osd_15:                                 ; ...
 ; Modified Registers: EAX, ECX, (EDX)
 ; ---------------------------------------------------------------------------
 
-proc            find_label near         ; ...
-
 ;%assign tmp2  -28h
 ;%assign tmp1  -24h
 %assign _ip    -20h
@@ -930,7 +928,7 @@ ll_5:                                   ; ...
 ;
 ; Output [EAX]: true (1) or false (0)
 ;
-; Modified Registers: EAX, ECX, EDX
+; Modified Registers: EAX, ECX, (EDX)
 ; ---------------------------------------------------------------------------
 
 %assign lptr   -4
@@ -987,71 +985,159 @@ ie_4:                                   ; ...
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: set_label_mangle
+;
+; Description: Set a prefix or suffix.
+;
+; C Declaration:
+;         void set_label_mangle(enum mangle_index which, const char *what)
+;
+; Input (Stack): [EBP+8] = which
+;                [EBP+12] = *what
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-proc            mangle_label_name near  ; ...
+;%assign tmp1  -4
+%assign which   8
+%assign what    0Ch
 
-tmp3            = dword ptr -14h
-tmp2            = dword ptr -10h
-tmp1            = dword ptr -0Ch
-suffix          = dword ptr -8
-prefix          = dword ptr -4
-lptr            = dword ptr  8
+set_label_mangle:
+                push    ebp
+                mov     ebp, esp
+                ;sub    esp, 4
+                ;nop
+                mov     eax, [ebp+which]
+                shl     eax, 2          ; * 4 (integer size)
+                mov     ecx, mangle_string_set
+                add     ecx, eax
+                mov     eax, [ecx]      ; if (mangle_string_set[which])
+                ;cmp    eax, 0
+                ;jz     slm_1
+                ;jmp    slm_2           ; return;  /* Once set, do not change */
+                and     eax, eax
+                jnz     slm_2
+; ---------------------------------------------------------------------------
 
-                push    ebp             ; /* Format a label name with appropriate prefixes and suffixes */
+slm_1:                                  ; ...
+                ;mov    eax, [ebp+which]
+                ;shl    eax, 2
+                ;mov    ecx, mangle_strings
+                ;add    ecx, eax
+                mov     eax, [ebp+what]
+                push    eax
+                ;mov    [ebp+tmp1], ecx
+                call    perm_copy
+                add     esp, 4
+                ;mov    ecx, [ebp+tmp1]
+                mov     ecx, [ebp+which]
+                shl     ecx, 2
+                add     ecx, mangle_strings
+                mov     [ecx], eax      ; mangle_strings[which] = perm_copy(what);
+                ;mov    eax, [ebp+which]
+                ;shl    eax, 2
+                ;mov    ecx, mangle_string_set
+                ;add    ecx, eax
+                add     ecx, mangle_string_set - mangle_strings
+                mov     eax, 1
+                mov     [ecx], eax      ; mangle_string_set[which] = true;
+
+slm_2:                                  ; ...
+                leave
+                retn
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ---------------------------------------------------------------------------
+; Function: mangle_label_name
+;
+; Description: Format a label name with appropriate prefixes and suffixes.
+;
+; C Declaration: static const char *mangle_label_name(union label *lptr)
+;
+; Input (Stack): [EBP+8] = *lptr
+;
+; Output [EAX]: mangled label name
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
+
+;%assign tmp3  -14h
+;%assign tmp2  -10h
+;%assign tmp1  -0Ch
+%assign suffix -8
+%assign prefix -4
+%assign lptr    8
+
+mangle_label_name:
+                push    ebp
                 mov     ebp, esp        ; static const char *mangle_label_name(union label *lptr)
-                sub     esp, 20         ; const char *prefix;
+                ;sub    esp, 20         ; const char *prefix;
                                         ; const char *suffix;
-                nop
+                ;nop
+                sub     esp, 8  
                 mov     eax, [ebp+lptr] ; if (likely(lptr->defn.mangled &&
                 add     eax, 36
                 mov     ecx, [eax]
-                cmp     ecx, 0
-                jz      mln_1
+                ;cmp    ecx, 0
+                ;jz     mln_1
+                jecxz   mln_1
                 mov     eax, [ebp+lptr] ; lptr->defn.mangled_type == lptr->defn.type))
-                add     eax, 56
+                ;add    eax, 56
+                add     eax, 52         ; lptr->defn.type (address)
                 mov     ecx, [ebp+lptr]
-                add     ecx, 52
-                mov     edx, [eax]
-                mov     eax, [ecx]
-                cmp     edx, eax
+                ;add    ecx, 52
+                add     ecx, 56         ; lptr->defn.mangled_type (address)
+                ;mov    edx, [eax]
+                mov     edx, [ecx]      ; lptr->defn.mangled_type  
+                ;mov    eax, [ecx]
+                mov     ecx, [eax]      ; lptr->defn.type ; *
+                ;cmp    edx, eax
+                cmp     edx, ecx  
                 jnz     mln_1
-                jmp     mln_2
+                ;jmp    mln_2
 ; ---------------------------------------------------------------------------
 
-mln_1:                                  ; ...
-                jmp     mln_3           ; switch (lptr->defn.type) {
+;mln_1:                                 ; ...
+                ;jmp    mln_3           ; switch (lptr->defn.type) {
 ; ---------------------------------------------------------------------------
 
 mln_2:                                  ; ...
                 mov     eax, [ebp+lptr] ; return lptr->defn.mangled; /* Already mangled */
                 add     eax, 36
-                mov     [ebp+tmp1], eax
-                mov     eax, [ebp+tmp1]
+                ;mov    [ebp+tmp1], eax
+                ;mov    eax, [ebp+tmp1]
                 mov     eax, [eax]
                 jmp     mln_14
 ; ---------------------------------------------------------------------------
 
-mln_3:                                  ; ...
-                mov     eax, [ebp+lptr] ; switch (lptr->defn.type) {
-                add     eax, 52
-                jmp     mln_7
+;mln_1:
+;mln_3:                                 ; ...
+                ;mov    eax, [ebp+lptr] ; switch (lptr->defn.type) {
+                ;add    eax, 52
+                ;;mov   ecx, [eax] ; *
+                ;jmp    mln_7
 ; ---------------------------------------------------------------------------
 
 mln_4:                                  ; ...
                 mov     eax, [mangle_strings+8] ; case LBL_GLOBAL:
                                         ; case LBL_STATIC:
                                         ; case LBL_EXTERN:
-                mov     [ebp+prefix], eax ; static const char *mangle_strings[] = {"", "", "", ""};
+                mov     [ebp+prefix], eax
+                                        ; static const char *mangle_strings[] = {"", "", "", ""};
                                         ; prefix = mangle_strings[LM_GPREFIX];
-                mov     eax, [mangle_strings+0Ch] ; LM_GPREFIX = 2
+                mov     eax, [mangle_strings+12] ; LM_GPREFIX = 2
                                         ; LM_GSUFFIX = 3
                 mov     [ebp+suffix], eax ; suffix = mangle_strings[LM_GSUFFIX];
                 jmp     mln_9           ; break;
 ; ---------------------------------------------------------------------------
 
 mln_5:                                  ; ...
-                mov     eax, offset L_414 ; case LBL_SPECIAL:
+                mov     eax, L_414      ; case LBL_SPECIAL:
                                         ; case LBL_BACKEND:
                 mov     [ebp+suffix], eax
                 mov     [ebp+prefix], eax ; prefix = suffix = "";
@@ -1067,11 +1153,13 @@ mln_6:                                  ; ...
                                         ; LM_LSUFFIX = 1
                 jmp     mln_9           ; break;
 ; ---------------------------------------------------------------------------
-                jmp     mln_9
+                ;jmp    mln_9
 ; ---------------------------------------------------------------------------
 
+mln_1:
+mln_3:
 mln_7:                                  ; ...
-                mov     ecx, [eax]      ; switch (lptr->defn.type) {
+                ;mov    ecx, [eax]      ; switch (lptr->defn.type) {
                 cmp     ecx, 3
                 ja      mln_8
                 cmp     ecx, 3          ; LBL_EXTERN
@@ -1093,39 +1181,54 @@ mln_8:                                  ; ...
 
 mln_9:                                  ; ...
                 mov     eax, [ebp+lptr]
+                mov     ecx, eax
                 add     eax, 56         ; lptr->defn.mangled_type (address)
-                mov     ecx, [ebp+lptr]
+                ;mov    ecx, [ebp+lptr]
                 add     ecx, 52         ; lptr->defn.type (address)
                 mov     edx, [ecx]
                 mov     [eax], edx      ; lptr->defn.mangled_type = lptr->defn.type;
                 mov     eax, [ebp+prefix]
-                movsx   ecx, byte [eax] ; if (!(*prefix) && !(*suffix))
-                cmp     ecx, 0
-                jz      mln_10
-                jmp     mln_12
+                ;movsx  ecx, byte [eax] ; if (!(*prefix) && !(*suffix))
+                mov     cl, [eax]
+                ;cmp    ecx, 0
+                ;jz     mln_10
+                ;jmp    mln_12
+                cmp     cl, 0
+                jnz     mln_12
 ; ---------------------------------------------------------------------------
 
 mln_10:                                 ; ...
                 mov     eax, [ebp+suffix]
-                movsx   ecx, byte [eax]
-                cmp     ecx, 0
-                jz      mln_11
-                jmp     mln_12          ; else
+                ;movsx  ecx, byte [eax]
+                mov     cl, [eax]
+                ;cmp    ecx, 0
+                ;jz     mln_11
+                ;jmp    mln_12          ; else
+                cmp     cl, 0
+                jnz     mln_12
 ; ---------------------------------------------------------------------------
 
 mln_11:                                 ; ...
-                mov     eax, [ebp+lptr]
-                add     eax, 36         ; lptr->defn.mangled (address)
-                mov     ecx, [ebp+lptr]
+                ;mov    eax, [ebp+lptr]
+                mov     edx, [ebp+lptr]
+                mov     ecx, edx 
+                ;add    eax, 36         ; lptr->defn.mangled (address)
+                add     edx, 36 
+                ;mov    ecx, [ebp+lptr]
                 add     ecx, 32         ; lptr->defn.label (address)
-                mov     edx, [ecx]
-                mov     [eax], edx      ; lptr->defn.mangled = lptr->defn.label;
+                ;mov    edx, [ecx]
+                mov     eax, [ecx]      ; lptr->defn.label
+                ;mov    [eax], edx      ; lptr->defn.mangled = lptr->defn.label;
+                ;mov    eax, edx ; *
+                mov     [edx], eax
+                ; eax = lptr->defn.mangled (value) ; *
                 jmp     mln_13
 ; ---------------------------------------------------------------------------
 
 mln_12:                                 ; ...
-                mov     eax, [ebp+lptr] ; else
-                add     eax, 36         ; lptr->defn.mangled =
+                ;mov    eax, [ebp+lptr] ; else
+                ;mov    ecx, eax
+                ;add    eax, 36         ; lptr->defn.mangled =
                                         ;  perm_copy3(prefix, lptr->defn.label, suffix);
                 mov     ecx, [ebp+lptr]
                 add     ecx, 32
@@ -1135,90 +1238,117 @@ mln_12:                                 ; ...
                 push    edx             ; lptr->defn.label
                 mov     ecx, [ebp+prefix]
                 push    ecx
-                mov     [ebp+tmp2], eax ; lptr->defn.mangled (address)
+                ;mov    [ebp+tmp2], eax ; lptr->defn.mangled (address)
                 call    perm_copy3
                 add     esp, 12
-                mov     ecx, [ebp+tmp2]
-                mov     [ecx], eax
-
+                ;mov    ecx, [ebp+tmp2]
+                mov     ecx, [ebp+lptr]
+                add     ecx, 32
+                mov     [ecx], eax      ; lptr->defn.mangled = 
 mln_13:                                 ; ...
-                mov     eax, [ebp+lptr] ; return lptr->defn.mangled;
-                add     eax, 36
-                mov     [ebp+tmp3], eax
-                mov     eax, [ebp+tmp3]
-                mov     eax, [eax]
+                ; eax = lptr->defn.mangled (value) ; *
+                ;mov    eax, [ebp+lptr] ; return lptr->defn.mangled;
+                ;add    eax, 36
+                ;mov    [ebp+tmp3], eax
+                ;mov    eax, [ebp+tmp3]
+                ;mov    eax, [eax]
 
 mln_14:                                 ; ...
                 leave
                 retn
-endp            mangle_label_name
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: handle_herelabel
+;
+; Description:
+;     static void
+;     handle_herelabel(union label *lptr, int32_t *segment, int64_t *offset)
+;
+; C Declaration: static void out_symdef(union label *lptr)
+;
+; Input (Stack): [EBP+8] = *lptr
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
+
+;%assign tmp6            -28h
 
 proc            handle_herelabel near   ; ...
 
-tmp3            = dword ptr -18h
-tmp2            = dword ptr -14h
-tmp1            = dword ptr -10h
-copyoffset      = dword ptr -0Ch
-newseg          = dword ptr -8
-oldseg          = dword ptr -4
-lptr            = dword ptr  8
-_segment        = dword ptr  0Ch
-_offset         = dword ptr  10h
+;%assign tmp3   -18h
+;%assign tmp2   -14h
+;%assign tmp1   -10h
+%assign copyoffset -0Ch
+%assign newseg  -8
+%assign oldseg  -4
+%assign lptr     8
+%assign _segment 0Ch
+%assign _offset  10h
 
-                push    ebp             ; static void
-                                        ; handle_herelabel(union label *lptr, int32_t *segment, int64_t *offset)
+handle_herelabel:
+                push    ebp
                 mov     ebp, esp        ; int32_t oldseg;
-                sub     esp, 24
-                nop
-                mov     eax, [ds:ofmt]  ; if (likely(!ofmt->herelabel))
+                ;sub    esp, 24
+                ;nop
+                sub     esp, 12
+                mov     eax, [ofmt]     ; if (likely(!ofmt->herelabel))
                 add     eax, 56
                 mov     ecx, [eax]      ; ofmt->herelabel
                 cmp     ecx, 0
-                jz      hhl_1           ; return;
-                jmp     hhl_2
+                ;jz     hhl_1           ; return;
+                ;jmp    hhl_2
+                jnz     short hhl_2
+                
 ; ---------------------------------------------------------------------------
 
-hhl_1:                                  ; ...
-                jmp     hhl_3
+;hhl_1:                                 ; ...
+                ;jmp    hhl_3
 ; ---------------------------------------------------------------------------
 
-hhl_2:                                  ; ...
-                jmp     hhl_4
+;hhl_2:                                 ; ...
+                ;jmp    hhl_4
 ; ---------------------------------------------------------------------------
 
+hhl_1:
 hhl_3:                                  ; ...
                 jmp     hhl_12          ; return;
 ; ---------------------------------------------------------------------------
 
+hhl_2:
 hhl_4:                                  ; ...
-                mov     eax, [ds:location+8] ; if (unlikely(location.segment == NO_SEG))
+                mov     eax, [location+8]
+                                        ; if (unlikely(location.segment == NO_SEG))
                 cmp     eax, -1         ; NO_SEG
-                jnz     hhl_5
-                jmp     hhl_12          ; return;
+                ;jnz    hhl_5
+                ;jmp    hhl_12          ; return;
+                jz      hhl_12 
 ; ---------------------------------------------------------------------------
 
 hhl_5:                                  ; ...
-                mov     eax, [ebp+_segment]
-                mov     ecx, [eax]
-                mov     [ebp+oldseg], ecx ; oldseg = *segment;
-                mov     eax, [ebp+oldseg] ; if (oldseg == location.segment &&
-                                        ;     *offset == location.offset) {
-                mov     ecx, [ds:location+8]
+                ;mov    eax, [ebp+_segment]
+                ;mov    ecx, [eax]
+                ;mov    [ebp+oldseg], ecx ; oldseg = *segment;
+                mov     ecx, [ebp+_segment]
+                mov     eax, [ecx]
+                mov     [ebp+oldseg], eax    
+                ;mov    eax, [ebp+oldseg] ; if (oldseg == location.segment &&
+                                          ;    *offset == location.offset) {
+                mov     ecx, [location+8]
                 cmp     eax, ecx
                 jnz     hhl_12
                 mov     eax, [ebp+_offset]
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                mov     eax, [ds:location+4]
+                mov     eax, [location+4]
                 cmp     edx, eax
                 jnz     hhl_12
-                mov     eax, [ds:location]
+                mov     eax, [location]
                 cmp     ecx, eax
                 jnz     hhl_12
                 mov     eax, 0          ; /* This label is defined at this location */
@@ -1228,40 +1358,44 @@ hhl_5:                                  ; ...
                 add     eax, 36         ; nasm_assert(lptr->defn.mangled);
                 mov     ecx, [eax]
                 cmp     ecx, 0
-                jz      hhl_6
-                jmp     hhl_7
+                ;jz     hhl_6
+                ;jmp    hhl_7
+                jnz     short hhl_7
 ; ---------------------------------------------------------------------------
 
-hhl_6:                                  ; ...
-                jmp     hhl_8
+;hhl_6:                                 ; ...
+                ;jmp    hhl_8
 ; ---------------------------------------------------------------------------
 
-hhl_7:                                  ; ...
-                jmp     hhl_9
+;hhl_7:                                 ; ...
+                ;jmp    hhl_9
 ; ---------------------------------------------------------------------------
 
+hhl_6:
 hhl_8:                                  ; ...
-                mov     eax, offset L_416 ; "lptr->defn.mangled"
+                mov     eax, L_416      ; "lptr->defn.mangled"
                 push    eax
                 mov     eax, 361        ; ('labels.c' file, line 361)
                 push    eax
-                mov     eax, offset L_415 ; "labels.c"
+                mov     eax, L_415      ; "labels.c"
                 push    eax
                 call    nasm_assert_failed
                 add     esp, 12
 
+hhl_7:
 hhl_9:                                  ; ...
-                mov     eax, [ds:ofmt]  ; newseg =
+                ;mov    eax, [ofmt]     ; newseg =
                                         ; ofmt->herelabel(lptr->defn.mangled, lptr->defn.type,
-                add     eax, 56         ;     oldseg, &lptr->defn.subsection, &copyoffset);
-                mov     ecx, [ebp+lptr]
-                add     ecx, 36         ; lptr->defn.mangled (address)
+                ;add    eax, 56  ; *    ;     oldseg, &lptr->defn.subsection, &copyoffset);
+                ;mov    ecx, [ebp+lptr]
+                ;mov    edx, ecx
+                add     ecx, 36 ; **    ; lptr->defn.mangled (address)
                 mov     edx, [ebp+lptr]
                 add     edx, 52         ; lptr->defn.type (address)
-                mov     [ebp+tmp1], eax ; ofmt->herelabel( (address)
+                ;mov    [ebp+tmp1], eax ; ofmt->herelabel (address)
                 mov     eax, [ebp+lptr]
                 add     eax, 4          ; &lptr->defn.subsection
-                mov     [ebp+tmp2], ecx
+                ;mov    [ebp+tmp2], ecx ; **
                 lea     ecx, [ebp+copyoffset]
                 push    ecx             ; &copyoffset
                 push    eax
@@ -1269,49 +1403,60 @@ hhl_9:                                  ; ...
                 push    eax
                 mov     eax, [edx]      ; lptr->defn.type
                 push    eax
-                mov     eax, [ebp+tmp2]
-                mov     eax, [eax]      ; lptr->defn.mangled
+                ;mov    eax, [ebp+tmp2]
+                ;mov    eax, [eax]      ; lptr->defn.mangled
+                mov     ecx, [ebp+lptr]
+                add     ecx, 36 
+                mov     eax, [ecx] ; ** ; lptr->defn.mangled
                 push    eax
-                mov     eax, [ebp+tmp1]
+                ;mov    eax, [ebp+tmp1] ; *
+                mov     eax, [ofmt]
+                add     eax, 56         ; ofmt->herelabel (address, pointer)
                 mov     eax, [eax]      ; ofmt->herelabel
                 call    eax
                 add     esp, 20
                 mov     [ebp+newseg], eax ; newseg = ...
-                mov     eax, [ebp+newseg]
+                ;mov    eax, [ebp+newseg] ; +
                 mov     ecx, [ebp+oldseg] ; if (likely(newseg == oldseg))
                 cmp     eax, ecx
-                jnz     hhl_10
-                jmp     hhl_12          ; return;
+                ;jnz    hhl_10
+                ;jmp    hhl_12          ; return;
+                jz      short hhl_12 
 ; ---------------------------------------------------------------------------
 
 hhl_10:                                 ; ...
-                mov     eax, [ebp+_segment]
-                mov     ecx, [ebp+newseg]
-                mov     [eax], ecx      ; *segment = newseg;
+                ;mov    eax, [ebp+_segment]
+                ;mov    ecx, [ebp+newseg]
+                ;mov    [eax], ecx      ; *segment = newseg;
+                ; eax = newseg
+                mov     ecx, [ebp+_segment]
+                mov     [ecx], eax ; +
                 mov     eax, [ebp+copyoffset]
                 cmp     eax, 0          ; if (copyoffset) {
                 jz      hhl_11
-                mov     eax, [ebp+newseg] ; /* Maintain the offset from the old to the new segment */
-                push    eax
+                ;mov    eax, [ebp+newseg] ; /* Maintain the offset from the old to the new segment */
+                ;push   eax
+                push    ecx
                 call    switch_segment  ; switch_segment(newseg);
                 add     esp, 4
                 mov     eax, [ebp+_offset]
                 mov     ecx, [eax]
                 add     eax, 4
                 mov     edx, [eax]
-                mov     [ds:location], ecx ; location.offset = *offset;
-                mov     [ds:location+4], edx
+                mov     [location], ecx ; location.offset = *offset;
+                mov     [location+4], edx
                 jmp     hhl_12
 ; ---------------------------------------------------------------------------
 
 hhl_11:                                 ; ...
-                mov     eax, [ebp+_offset] ; } else {
+                ;mov    eax, [ebp+_offset] ; } else {
                 mov     ecx, [ebp+newseg] ; /* Keep a separate offset for the new segment */
                 push    ecx
-                mov     [ebp+tmp3], eax
+                ;mov    [ebp+tmp3], eax
                 call    switch_segment
                 add     esp, 4
-                mov     ecx, [ebp+tmp3]
+                ;mov    ecx, [ebp+tmp3]
+                mov     ecx, [ebp+_offset]
                 mov     [ecx], eax      ; *offset = switch_segment(newseg);
                 add     ecx, 4
                 mov     [ecx], edx
@@ -1319,41 +1464,57 @@ hhl_11:                                 ; ...
 hhl_12:                                 ; ...
                 leave
                 retn
-endp            handle_herelabel
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: declare_label_lptr
+;
+; Description:
+;
+; C Declaration: static bool declare_label_lptr(union label *lptr,
+;                               enum label_type type, const char *special)
+;
+; Input (Stack): [EBP+8] = *lptr
+;                [EBP+12] = type
+;                [EBP+16] = *special
+;
+; Output [EAX]: true (1) or false (0)
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
 
-proc            declare_label_lptr near ; ...
+;%assign tmp4  -10h
+;%assign tmp3  -0Ch
+;%assign tmp2  -8
+;%assign tmp1  -4
+%assign lptr    8
+%assign type    0Ch
+%assign special 10h
 
-tmp4            = dword ptr -10h
-tmp3            = dword ptr -0Ch
-tmp2            = dword ptr -8
-tmp1            = dword ptr -4
-lptr            = dword ptr  8
-type            = dword ptr  0Ch
-special         = dword ptr  10h
-
-                push    ebp             ; static bool
-                                        ; declare_label_lptr(union label *lptr,
-                                        ;                    enum label_type type, const char *special)
+declare_label_lptr:
+                push    ebp
                 mov     ebp, esp
-                sub     esp, 16
-                nop
+                ;sub    esp, 16
+                ;nop
                 mov     eax, [ebp+special] ; if (special && !special[0])
-                cmp     eax, 0
+                ;cmp    eax, 0
+                and     eax, eax 
                 jz      dllp_2
                 mov     eax, [ebp+special]
-                movsx   ecx, byte [eax]
-                cmp     ecx, 0
-                jz      dllp_1
-                jmp     dllp_2
+                ;movsx  ecx, byte [eax]
+                mov     cl, [eax]
+                ;cmp    ecx, 0
+                cmp     cl, 0
+                ;jz     dllp_1
+                ;jmp    dllp_2
+                jnz     short dllp_2  
 ; ---------------------------------------------------------------------------
 
 dllp_1:                                 ; ...
-                mov     eax, 0
+                ;mov    eax, 0
+                sub     eax, eax ; 0
                 mov     [ebp+special], eax ; special = NULL;
 
 dllp_2:                                 ; ...
@@ -1363,19 +1524,20 @@ dllp_2:                                 ; ...
                 mov     eax, [ebp+type]
                 cmp     ecx, eax
                 jz      dllp_4
-                mov     eax, [ds:pass0] ; (pass0 == 0 && lptr->defn.type == LBL_LOCAL)) {
+                mov     eax, [pass0]    ; (pass0 == 0 && lptr->defn.type == LBL_LOCAL)) {
                 cmp     eax, 0
                 jnz     dllp_3
-                mov     eax, [ebp+lptr]
-                add     eax, 52         ; lptr->defn.type
-                mov     ecx, [eax]
-                cmp     ecx, 0          ; LBL_LOCAL = 0
-                jnz     dllp_3
-                jmp     dllp_4
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 52         ; lptr->defn.type
+                ;mov    ecx, [eax]
+                ;cmp    ecx, 0          ; LBL_LOCAL = 0
+                ;jnz    dllp_3
+                ;jmp    dllp_4
+                jecxz   dllp_4 
 ; ---------------------------------------------------------------------------
 
 dllp_3:                                 ; ...
-                jmp     dllp_8
+                jmp    dllp_8
 ; ---------------------------------------------------------------------------
 
 dllp_4:                                 ; ...
@@ -1388,32 +1550,37 @@ dllp_4:                                 ; ...
                 jz      dllp_7
                 mov     eax, [ebp+lptr]
                 add     eax, 40         ; lptr->defn.special (address)
-                mov     ecx, [eax]      ; if (!lptr->defn.special)
+                mov     ecx, [eax] ; ** ; if (!lptr->defn.special)
                 cmp     ecx, 0
-                jz      dllp_5
-                jmp     dllp_6
+                ;jz     dllp_5
+                ;jmp    dllp_6
+                jnz     short dllp_6
 ; ---------------------------------------------------------------------------
 
 dllp_5:                                 ; ...
-                mov     eax, [ebp+lptr] ; lptr->defn.special = perm_copy(special);
-                add     eax, 40
+                ;mov    eax, [ebp+lptr] ; lptr->defn.special = perm_copy(special);
+                ;add    eax, 40
                 mov     ecx, [ebp+special]
                 push    ecx
-                mov     [ebp+tmp1], eax
+                ;mov    [ebp+tmp1], eax
                 call    perm_copy
                 add     esp, 4
-                mov     ecx, [ebp+tmp1]
-                mov     [ecx], eax
+                ;mov    ecx, [ebp+tmp1]
+                mov     ecx, [ebp+lptr]
+                add     ecx, 40
+                mov     [ecx], eax      ; lptr->defn.special = perm_copy(special);
                 jmp     dllp_7
 ; ---------------------------------------------------------------------------
 
 dllp_6:                                 ; ...
-                mov     eax, [ebp+lptr] ; else
+                ;mov    eax, [ebp+lptr] ; else
                                         ; if (nasm_stricmp(lptr->defn.special, special))
-                add     eax, 40
-                mov     ecx, [ebp+special]
-                push    ecx
-                mov     ecx, [eax]
+                ;add    eax, 40
+                ;mov    ecx, [ebp+special]
+                ;push   ecx
+                mov     edx, [ebp+special]
+                push    edx
+                ;mov    ecx, [eax] ; **
                 push    ecx
                 call    nasm_stricmp
                 add     esp, 8
@@ -1422,8 +1589,9 @@ dllp_6:                                 ; ...
                 mov     eax, [ebp+lptr] ; nasm_error(ERR_NONFATAL,
                                         ; "symbol `%s' has inconsistent attributes `%s' and `%s'",
                                         ;   lptr->defn.label, lptr->defn.special, special);
+                mov     ecx, eax
                 add     eax, 32
-                mov     ecx, [ebp+lptr]
+                ;mov    ecx, [ebp+lptr]
                 add     ecx, 40
                 mov     edx, [ebp+special]
                 push    edx
@@ -1431,7 +1599,7 @@ dllp_6:                                 ; ...
                 push    edx
                 mov     ecx, [eax]      ; lptr->defn.label
                 push    ecx
-                mov     eax, offset L_417 ; "symbol `%s' has inconsistent attributes"...
+                mov     eax, L_417      ; "symbol `%s' has inconsistent attributes"...
                 push    eax
                 mov     eax, 3          ; ERR_NONFATAL
                 push    eax
@@ -1452,10 +1620,11 @@ dllp_8:                                 ; ...
                 mov     eax, [ebp+type] ; (type == LBL_GLOBAL || type == LBL_COMMON)) {
                 cmp     eax, 1          ; LBL_GLOBAL
                 jz      dllp_9
-                mov     eax, [ebp+type]
+                ;mov    eax, [ebp+type]
                 cmp     eax, 4          ; LBL_COMMON
-                jz      dllp_9
-                jmp     dllp_11
+                ;jz     dllp_9
+                ;jmp    dllp_11
+                jnz     dllp_11
 ; ---------------------------------------------------------------------------
 
 dllp_9:                                 ; ...
@@ -1463,17 +1632,21 @@ dllp_9:                                 ; ...
                 add     eax, 52
                 mov     ecx, [ebp+type]
                 mov     [eax], ecx      ; lptr->defn.type = type;
-                mov     eax, [ebp+special] ; /* Override special unconditionally */
-                cmp     eax, 0          ; if (special)
-                jz      dllp_10
-                mov     eax, [ebp+lptr]
-                add     eax, 40
+                ;mov    eax, [ebp+special] ; /* Override special unconditionally */
+                ;cmp    eax, 0          ; if (special)
+                ;jz     dllp_10
                 mov     ecx, [ebp+special]
+                jecxz   dllp_10
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 40 ; ***
+                ;mov    ecx, [ebp+special]
                 push    ecx
-                mov     [ebp+tmp2], eax
+                ;mov    [ebp+tmp2], eax ; ***
                 call    perm_copy
                 add     esp, 4
-                mov     ecx, [ebp+tmp2]
+                ;mov    ecx, [ebp+tmp2]
+                mov     ecx, [ebp+lptr]
+                add     ecx, 40 ; *** 
                 mov     [ecx], eax      ; lptr->defn.special = perm_copy(special);
 
 dllp_10:                                ; ...
@@ -1488,12 +1661,13 @@ dllp_11:                                ; ...
                                         ;      lptr->defn.type == LBL_COMMON) &&
                 cmp     ecx, 1          ; LBL_GLOBAL
                 jz      dllp_12
-                mov     eax, [ebp+lptr]
-                add     eax, 52
-                mov     ecx, [eax]
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 52
+                ;mov    ecx, [eax]
                 cmp     ecx, 4          ; LBL_COMMON
-                jz      dllp_12
-                jmp     dllp_15
+                ;jz     dllp_12
+                ;jmp    dllp_15
+                jnz     dllp_15 
 ; ---------------------------------------------------------------------------
 
 dllp_12:                                ; ...
@@ -1503,20 +1677,24 @@ dllp_12:                                ; ...
                 mov     eax, [ebp+lptr] ; if (!lptr->defn.special)
                 add     eax, 40
                 mov     ecx, [eax]
-                cmp     ecx, 0
-                jz      dllp_13         ; lptr->defn.special = perm_copy(special);
-                jmp     dllp_14
+                ;cmp    ecx, 0
+                ;jz     dllp_13         ; lptr->defn.special = perm_copy(special);
+                ;jmp    dllp_14
+                or      ecx, ecx
+                jnz     dllp_14
 ; ---------------------------------------------------------------------------
 
 dllp_13:                                ; ...
-                mov     eax, [ebp+lptr]
-                add     eax, 40
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 40
                 mov     ecx, [ebp+special]
                 push    ecx
-                mov     [ebp+tmp3], eax
+                ;mov    [ebp+tmp3], eax
                 call    perm_copy
                 add     esp, 4
-                mov     ecx, [ebp+tmp3]
+                ;mov    ecx, [ebp+tmp3]
+                mov     ecx, [ebp+lptr]
+                add     ecx, 40
                 mov     [ecx], eax
 
 dllp_14:                                ; ...
@@ -1525,28 +1703,31 @@ dllp_14:                                ; ...
 ; ---------------------------------------------------------------------------
 
 dllp_15:                                ; ...
-                mov     eax, [ebp+lptr] ; nasm_error(ERR_NONFATAL, "symbol `%s' declared both as %s and %s",
+                ;mov    eax, [ebp+lptr] ; nasm_error(ERR_NONFATAL, "symbol `%s' declared both as %s and %s",
                                         ;            lptr->defn.label, types[lptr->defn.type], types[type]);
-                add     eax, 32
+                ;add    eax, 32
                 mov     ecx, [ebp+lptr]
                 add     ecx, 52
                 mov     edx, [ecx]
                 shl     edx, 2
-                mov     ecx, offset types
+                mov     ecx, types
                 add     ecx, edx
                 mov     edx, [ebp+type]
                 shl     edx, 2
-                mov     [ebp+tmp4], eax
-                mov     eax, offset types
+                ;mov    [ebp+tmp4], eax
+                mov     eax, types
                 add     eax, edx
                 mov     edx, [eax]      ; types[type]
                 push    edx
                 mov     eax, [ecx]      ; types[lptr->defn.type]
                 push    eax
-                mov     eax, [ebp+tmp4]
-                mov     eax, [eax]      ; ptr->defn.label
+                ;mov    eax, [ebp+tmp4] ; ****
+                ;mov    eax, [eax]      ; ptr->defn.label
+                mov     edx, [ebp+lptr]
+                add     edx, 32
+                mov     eax, [edx] ; ****
                 push    eax
-                mov     eax, offset L_418 ; "symbol `%s' declared both as %s and %s"
+                mov     eax, L_418      ; "symbol `%s' declared both as %s and %s"
                 push    eax
                 mov     eax, 3          ; ERR_NONFATAL
                 push    eax
@@ -1557,93 +1738,126 @@ dllp_15:                                ; ...
 dllp_16:                                ; ...
                 leave
                 retn
-endp            declare_label_lptr
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: declare_label
+;
+; Description: The "normal" argument decides if the local segment
+;              base name will be updated or not.
+;
+; C Declaration:
+; bool
+; declare_label(const char *label, enum label_type type, const char *special)
+;
+; Input (Stack): [EBP+8] = *label
+;                [EBP+12] = type
+;                [EBP+16] = *special
+;
+; Output [EAX]: true (1) or false (0)
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
 
-                public declare_label
-proc            declare_label near      ; ...
+%assign lptr   -4
+%assign label   8
+%assign type    0Ch
+%assign special 10h
 
-lptr            = dword ptr -4
-label           = dword ptr  8
-type            = dword ptr  0Ch
-special         = dword ptr  10h
-
+declare_label:
                 push    ebp
-                mov     ebp, esp        ; bool declare_label(const char *label, enum label_type type,
-                                        ;                    const char *special)
+                mov     ebp, esp
                 sub     esp, 4
-                nop
+                ;nop
                 mov     eax, 0
                 push    eax
-                mov     eax, 1
+                ;mov    eax, 1
+                mov     al, 1 
                 push    eax
                 mov     eax, [ebp+label]
                 push    eax
                 call    find_label
                 add     esp, 12
                 mov     [ebp+lptr], eax ; union label *lptr = find_label(label, true, NULL);
-                mov     eax, [ebp+special]
-                push    eax
-                mov     eax, [ebp+type]
-                push    eax
-                mov     eax, [ebp+lptr]
+                ;mov    eax, [ebp+special]
+                ;push   eax
+                mov     edx, [ebp+special]
+                push    edx
+                ;mov    eax, [ebp+type]
+                ;push   eax
+                mov     ecx, [ebp+type]
+                push    ecx
+                ;mov    eax, [ebp+lptr]
                 push    eax
                 call    declare_label_lptr ; return declare_label_lptr(lptr, type, special);
                 add     esp, 12
                 leave
                 retn
-endp            declare_label
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: define_label
+;
+; Description: The "normal" argument decides if the local segment
+;              base name will be updated or not.
+;
+; C Declaration: void define_label(const char *label, int32_t segment,
+;                                  int64_t offset, bool normal)
+;
+; Input (Stack): [EBP+8] = *label
+;                [EBP+12] = segment
+;                [EBP+16] = ofset (low 32-bit)
+;                [EBP+20] = offset (high 32-bit)
+;                [EBP+24] = normal
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
 
-                public define_label
-proc            define_label near       ; ...
+;%assign tmp        -38h
+%assign noteflags   -34h
+%assign saved_fname -30h
+%assign saved_line  -2Ch
+%assign lpass       -28h
+%assign lpass_h     -24h
+%assign lastdef     -20h
+%assign lastdef_h   -1Ch
+%assign _size       -18h
+%assign _size_h     -14h
+%assign changed     -0Ch
+%assign created     -8
+%assign lptr        -4
+%assign label        8
+%assign _segment     0Ch
+%assign _offset      10h
+%assign _offset_h    14h
+%assign normal       18h
 
-var_38          = dword ptr -38h
-noteflags       = dword ptr -34h
-saved_fname     = dword ptr -30h
-saved_line      = dword ptr -2Ch
-lpass           = dword ptr -28h
-lpass_h         = dword ptr -24h
-lastdef         = dword ptr -20h
-lastdef_h       = dword ptr -1Ch
-_size           = dword ptr -18h
-_size_h         = dword ptr -14h
-changed         = dword ptr -0Ch
-created         = dword ptr -8
-lptr            = dword ptr -4
-label           = dword ptr  8
-_segment        = dword ptr  0Ch
-_offset         = dword ptr  10h
-_offset_h       = dword ptr  14h
-normal          = dword ptr  18h
-
-                push    ebp             ; /* The "normal" argument decides if we should update
-                                        ;    the local segment base name or not. */
-                mov     ebp, esp        ; void define_label(const char *label, int32_t segment,
-                                        ;                   int64_t offset, bool normal)
-                sub     esp, 56         ; union label *lptr;
+define_label:
+                push    ebp
+                mov     ebp, esp
+                ;sub    esp, 56         ; union label *lptr;
                                         ; bool created, changed;
                                         ; int64_t size;
                                         ; int64_t lastdef;
-                nop                     ; /* The backend may invoke this before pass 1,
+                ;nop                    ; /* The backend may invoke this before pass 1,
                                         ;    so treat that as a special "pass". */
-                mov     eax, [ds:passn]
+                sub     esp, 52
+                mov     eax, [passn]
                 add     eax, 1
-                mov     ecx, [ds:passn+4]
+                mov     ecx, [passn+4]
                 adc     ecx, 0
                 mov     [ebp+lpass], eax ; const int64_t lpass = passn + 1;
                 mov     [ebp+lpass_h], ecx
-                lea     eax, [ebp+created] ; /* Phase errors here can be one of two types: a new label appears,
-                                        ; or the offset changes. Increment global_offset_changed when that
-                                        ; happens, to tell the assembler core to make another pass. */
+                lea     eax, [ebp+created]
+                                   ; /* Phase errors here can be one of two types: a new label appears,
+                                   ; or the offset changes. Increment global_offset_changed when that
+                                   ; happens, to tell the assembler core to make another pass. */
                 push    eax
                 mov     eax, 1
                 push    eax
@@ -1652,7 +1866,7 @@ normal          = dword ptr  18h
                 call    find_label
                 add     esp, 12
                 mov     [ebp+lptr], eax ; lptr = find_label(label, true, &created);
-                mov     eax, [ebp+lptr]
+                ;mov    eax, [ebp+lptr]
                 add     eax, 24         ; lptr->defn.defined (address, low 32-bit)
                 mov     ecx, [eax]
                 add     eax, 4          ; lptr->defn.defined (address, high 32-bit)
@@ -1660,34 +1874,41 @@ normal          = dword ptr  18h
                 mov     [ebp+lastdef], ecx ; lastdef = lptr->defn.defined;
                 mov     [ebp+lastdef_h], edx
                 mov     eax, [ebp+_segment] ; if (segment) {
-                cmp     eax, 0
+                ;cmp    eax, 0
+                and     eax, eax
                 jz      defl_2
                 mov     eax, [ebp+lptr]
                 add     eax, 52         ; /* We are actually defining this label */
                 mov     ecx, [eax]      ; if (lptr->defn.type == LBL_EXTERN) {
                 cmp     ecx, 3          ; LBL_EXTERN
                 jnz     defl_1
-                mov     eax, [ebp+lptr] ; /* auto-promote EXTERN to GLOBAL */
-                add     eax, 52         ; lptr->defn.type = LBL_GLOBAL;
-                mov     ecx, 1          ; LBL_GLOBAL
+                ;mov    eax, [ebp+lptr] ; /* auto-promote EXTERN to GLOBAL */
+                ;add    eax, 52         ; lptr->defn.type = LBL_GLOBAL;
+                ;mov    ecx, 1          ; LBL_GLOBAL
+                mov     cl, 1
                 mov     [eax], ecx
-                mov     eax, 0
-                mov     ecx, 0
-                mov     [ebp+lastdef], eax ; lastdef = 0; /* We are "re-creating" this label */
-                mov     [ebp+lastdef_h], ecx
+                ;mov    eax, 0
+                ;mov    ecx, 0
+                xor     eax, eax ; 0
+                mov     [ebp+lastdef], eax
+                                        ; lastdef = 0; /* We are "re-creating" this label */
+                ;mov    [ebp+lastdef_h], ecx
+                mov     [ebp+lastdef_h], eax ; 0
 
-defl_1:                                 ; ...
+;defl_1:                                ; ...
                 jmp     defl_6
 ; ---------------------------------------------------------------------------
 
 defl_2:                                 ; ...
                 mov     eax, [ebp+lptr] ; } else {
                 mov     ecx, [eax]      ; /* It's a pseudo-segment (extern, common) */
-                cmp     ecx, 0          ; segment =
+                ;cmp    ecx, 0          ; segment =
                                         ; lptr->defn.segment ? lptr->defn.segment : seg_alloc();
-                jz      defl_3
-                mov     eax, [ebp+lptr]
-                jmp     defl_4
+                ;jz     defl_3
+                ;mov    eax, [ebp+lptr]
+                ;jmp    defl_4
+                and     ecx, ecx
+                jnz     defl_4 
 ; ---------------------------------------------------------------------------
 
 defl_3:                                 ; ...
@@ -1706,22 +1927,27 @@ defl_3:                                 ; ...
 ; ---------------------------------------------------------------------------
 
 defl_4:                                 ; ...
-                mov     ecx, [eax]      ; lptr->defn.segment
+                ;mov    ecx, [eax]      ; lptr->defn.segment
                 mov     eax, ecx
 
 defl_5:                                 ; ...
                 mov     [ebp+_segment], eax
 
+defl_1:
 defl_6:                                 ; ...
-                mov     eax, [ebp+lastdef_h] ; if (lastdef || lptr->defn.type == LBL_BACKEND) {
-                cmp     eax, 0
+                mov     eax, [ebp+lastdef_h]
+                                        ; if (lastdef || lptr->defn.type == LBL_BACKEND) {
+                ;cmp    eax, 0
+                or      eax, eax ; 0  
                 jnz     defl_7
                 mov     eax, [ebp+lastdef]
-                cmp     eax, 0
-                jz      defl_8
+                ;cmp    eax, 0
+                ;jz     defl_8
+                and     eax, eax ; 0 
+                jnz     defl_7 
 
-defl_7:                                 ; ...
-                jmp     defl_9
+;defl_7:                                ; ...
+                ;jmp    defl_9
 ; ---------------------------------------------------------------------------
 
 defl_8:                                 ; ...
@@ -1729,10 +1955,12 @@ defl_8:                                 ; ...
                 add     eax, 52
                 mov     ecx, [eax]
                 cmp     ecx, 6          ; LBL_BACKEND
-                jz      defl_9
-                jmp     defl_10
+                ;jz     defl_9
+                ;jmp    defl_10
+                jnz     defl_10
 ; ---------------------------------------------------------------------------
 
+defl_7:
 defl_9:                                 ; ...
                 mov     eax, [ebp+lptr]
                 push    eax
@@ -1759,9 +1987,10 @@ defl_10:                                ; ...
                 mov     ecx, [eax]
                 cmp     ecx, 0
                 jnz     defl_11
-                mov     eax, [ebp+lptr]
-                add     eax, 52
-                mov     ecx, 5
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 52
+                ;mov    ecx, 5
+                mov     cl, 5
                 mov     [eax], ecx      ; lptr->defn.type = LBL_SPECIAL;
 
 defl_11:                                ; ...
@@ -1769,15 +1998,17 @@ defl_11:                                ; ...
                 push    eax
                 call    set_prevlabel   ; if (set_prevlabel(label) && normal)
                 add     esp, 4
-                cmp     eax, 0
+                ;cmp    eax, 0
+                or      eax, eax  
                 jz      defl_12
                 mov     eax, [ebp+normal]
-                cmp     eax, 0
+                ;cmp    eax, 0
+                and     eax, eax
                 jz      defl_12
                 mov     eax, [ebp+lptr]
                 add     eax, 32
                 mov     ecx, [eax]
-                mov     [ds:prevlabel], ecx ; prevlabel = lptr->defn.label;
+                mov     [prevlabel], ecx ; prevlabel = lptr->defn.label;
 
 defl_12:                                ; ...
                 mov     eax, [ebp+lptr] ; if (lptr->defn.type == LBL_COMMON) {
@@ -1790,27 +2021,33 @@ defl_12:                                ; ...
                 mov     [ebp+_size], eax ; size = offset;
                 mov     [ebp+_size_h], ecx
                 mov     eax, 0
-                mov     ecx, 0
+                ;mov    ecx, 0
                 mov     [ebp+_offset], eax ; offset = 0;
-                mov     [ebp+_offset_h], ecx
+                ;mov    [ebp+_offset_h], ecx
+                mov     [ebp+_offset_h], eax ; 0
                 jmp     defl_14
 ; ---------------------------------------------------------------------------
 
 defl_13:                                ; ...
-                mov     eax, 0          ; } else {
-                mov     ecx, 0
+                ;mov    eax, 0          ; } else {
+                ;mov    ecx, 0
+                xor     eax, eax  ; 0  
                 mov     [ebp+_size], eax ; size = 0; /* This is a hack... */
-                mov     [ebp+_size_h], ecx
+                ;mov    [ebp+_size_h], ecx
+                mov     [ebp+_size_h], eax ; 0
 
 defl_14:                                ; ...
                 mov     eax, [ebp+created]
-                cmp     eax, 0          ; changed = created || !lastdef ||
+                ;cmp    eax, 0          ; changed = created || !lastdef ||
+                or      eax, eax ; 0 
                 jnz     defl_20
                 mov     eax, [ebp+lastdef_h]
-                cmp     eax, 0
+                ;cmp    eax, 0
+                and     eax, eax ; 0 
                 jnz     defl_15
                 mov     eax, [ebp+lastdef]
-                cmp     eax, 0
+                ;cmp    eax, 0
+                or      eax, eax ; 0
                 jz      defl_20
 
 defl_15:                                ; ...
@@ -1846,10 +2083,11 @@ defl_17:                                ; ...
                 jnz     defl_18
                 mov     eax, [ebp+_size]
                 cmp     ecx, eax
-                jz      defl_19
+                ;jz     defl_19
+                jne     defl_20
 
-defl_18:                                ; ...
-                jmp     defl_20
+;defl_18:                                ; ...
+                ;jmp    defl_20
 ; ---------------------------------------------------------------------------
 
 defl_19:                                ; ...
@@ -1857,19 +2095,20 @@ defl_19:                                ; ...
                 jmp     short defl_21
 ; ---------------------------------------------------------------------------
 
+defl_18:
 defl_20:                                ; ...
                 mov     eax, 1          ; (true)
 
 defl_21:                                ; ...
                 mov     [ebp+changed], eax
-                mov     eax, [ebp+changed] ; global_offset_changed += changed;
+                ;mov    eax, [ebp+changed] ; global_offset_changed += changed;
                 mov     ecx, 0
-                mov     edx, [ds:global_offset_changed]
+                mov     edx, [global_offset_changed]
                 add     edx, eax
-                mov     eax, [ds:global_offset_changed+4]
+                mov     eax, [global_offset_changed+4]
                 adc     eax, ecx
-                mov     [ds:global_offset_changed], edx
-                mov     [ds:global_offset_changed+4], eax
+                mov     [global_offset_changed], edx
+                mov     [global_offset_changed+4], eax
                 mov     eax, [ebp+lastdef_h] ; if (lastdef == lpass) {
                 mov     ecx, [ebp+lpass_h]
                 cmp     eax, ecx
@@ -1880,11 +2119,12 @@ defl_21:                                ; ...
                 jnz     defl_24
                 mov     eax, 0
                 mov     [ebp+saved_line], eax ; int32_t saved_line = 0;
-                mov     eax, 0
+                ;mov    eax, 0
                 mov     [ebp+saved_fname], eax ; const char *saved_fname = NULL;
                                         ; int noteflags;
                 mov     eax, [ebp+changed] ; /* Defined elsewhere in the program, seen in this pass. */
-                cmp     eax, 0          ; if (changed) {
+                ;cmp    eax, 0          ; if (changed) {
+                and     eax, eax ; 0
                 jz      defl_22
                 mov     eax, [ebp+lptr] ; nasm_error(ERR_NONFATAL,
                                         ;   "label `%s' inconsistently redefined",
@@ -1892,14 +2132,14 @@ defl_21:                                ; ...
                 add     eax, 32
                 mov     ecx, [eax]      ; lptr->defn.label
                 push    ecx
-                mov     eax, offset L_419 ; "label `%s' inconsistently redefined"
+                mov     eax, L_419      ; "label `%s' inconsistently redefined"
                 push    eax
                 mov     eax, 3          ; ERR_NONFATAL
                 push    eax
                 call    nasm_error
                 add     esp, 12
                 mov     eax, 33         ; ERR_NOTE|ERR_HERE = 1+32 = 33
-                mov     [ebp+noteflags], eax ; noteflags = ERR_NOTE|ERR_HERE;
+                ;mov    [ebp+noteflags], eax ; noteflags = ERR_NOTE|ERR_HERE;
                 jmp     defl_23
 ; ---------------------------------------------------------------------------
 
@@ -1909,7 +2149,7 @@ defl_22:                                ; ...
                                         ; "label `%s' redefined to an identical value", lptr->defn.label);
                 mov     ecx, [eax]      ; lptr->defn.label
                 push    ecx
-                mov     eax, offset L_420 ; "label `%s' redefined to an identical va"...
+                mov     eax, L_420      ; "label `%s' redefined to an identical va"...
                 push    eax
                 mov     eax, 17102h     ; ERR_WARNING|WARN_LABEL_REDEF|ERR_PASS2
                                         ;     2       23*4906 (23<<12)    256
@@ -1918,9 +2158,11 @@ defl_22:                                ; ...
                 add     esp, 12
                 mov     eax, 17121h     ; ERR_NOTE|ERR_HERE|WARN_LABEL_REDEF|ERR_PASS2
                                         ;    01h      20h        17000h         100h
-                mov     [ebp+noteflags], eax ; noteflags = ERR_NOTE|ERR_HERE|WARN_LABEL_REDEF|ERR_PASS2;
+                ;mov    [ebp+noteflags], eax ; noteflags = ERR_NOTE|ERR_HERE|WARN_LABEL_REDEF|ERR_PASS2;
 
-defl_23:                                ; ...
+defl_23:
+                mov    [ebp+noteflags], eax
+                                        ; ...
                 lea     eax, [ebp+saved_fname]
                 push    eax
                 lea     eax, [ebp+saved_line]
@@ -1928,8 +2170,9 @@ defl_23:                                ; ...
                 call    src_get         ; src_get(&saved_line, &saved_fname);
                 add     esp, 8
                 mov     eax, [ebp+lptr]
+                mov     ecx, eax 
                 add     eax, 48         ; lptr->defn.def_line (address)
-                mov     ecx, [ebp+lptr]
+                ;mov    ecx, [ebp+lptr]
                 add     ecx, 44         ; lptr->defn.def_file (address)
                 mov     edx, [ecx]
                 push    edx
@@ -1942,7 +2185,7 @@ defl_23:                                ; ...
                 add     eax, 32
                 mov     ecx, [eax]
                 push    ecx
-                mov     eax, offset L_421 ; "label `%s' originally defined"
+                mov     eax, L_421      ; "label `%s' originally defined"
                 push    eax
                 mov     eax, [ebp+noteflags]
                 push    eax
@@ -1963,7 +2206,7 @@ defl_24:                                ; ...
                                         ;    && lptr->defn.type != LBL_SPECIAL) {
                 cmp     eax, 0
                 jz      defl_28
-                mov     eax, [ds:pass0]
+                mov     eax, [pass0]
                 cmp     eax, 1
                 jle     defl_28
                 mov     eax, [ebp+lptr]
@@ -1971,31 +2214,35 @@ defl_24:                                ; ...
                 mov     ecx, [eax]      ; lptr->defn.type != LBL_SPECIAL
                 cmp     ecx, 5          ; LBL_SPECIAL = 5
                 jz      defl_28
-                mov     eax, [ebp+lptr]
-                add     eax, 32         ; lptr->defn.label (address)
+                ;mov    eax, [ebp+lptr]
+                ;add    eax, 32         ; lptr->defn.label (address)
                 mov     ecx, [ebp+created]
-                mov     [ebp+var_38], eax
+                ;mov    [ebp+tmp], eax ; *
                 cmp     ecx, 0
-                jz      defl_25
-                jmp     defl_26
+                ;jz     defl_25
+                ;jmp    defl_26
+                jnz     defl_26
 ; ---------------------------------------------------------------------------
 
 defl_25:                                ; ...
-                mov     eax, offset L_424 ; "changed"
+                mov     eax, L_424      ; "changed"
                 jmp     defl_27
 ; ---------------------------------------------------------------------------
 
 defl_26:                                ; ...
-                mov     eax, offset L_423 ; "defined"
+                mov     eax, L_423      ; "defined"
 
 defl_27:                                ; ...
                 push    eax             ; nasm_error(ERR_WARNING|WARN_LABEL_LATE,
                                         ;   "label `%s' %s during code generation",
                                         ;    lptr->defn.label, created ? "defined" : "changed");
-                mov     eax, [ebp+var_38]
-                mov     eax, [eax]
+                ;mov    eax, [ebp+tmp] ; *
+                ;mov    eax, [eax]
+                mov     edx, [ebp+lptr]
+                add     edx, 32
+                mov     eax, [edx] ; *
                 push    eax
-                mov     eax, offset L_422 ; "label `%s' %s during code generation"
+                mov     eax, L_422      ; "label `%s' %s during code generation"
                 push    eax
                 mov     eax, 18002h     ; ERR_WARNING|WARN_LABEL_LATE
                                         ;    2      or 24*4096 (24<<12)
@@ -2007,7 +2254,7 @@ defl_28:                                ; ...
                 mov     eax, [ebp+lptr]
                 mov     ecx, [ebp+_segment]
                 mov     [eax], ecx      ; lptr->defn.segment = segment;
-                mov     eax, [ebp+lptr]
+                ;mov    eax, [ebp+lptr]
                 add     eax, 8
                 mov     ecx, [ebp+_offset]
                 mov     edx, [ebp+_offset_h]
@@ -2029,7 +2276,8 @@ defl_28:                                ; ...
                 add     eax, 4
                 mov     [eax], edx
                 mov     eax, [ebp+changed] ; if (changed || lastdef != lpass)
-                cmp     eax, 0
+                ;cmp    eax, 0
+                or      eax, eax ; 0
                 jnz     defl_31
                 mov     eax, [ebp+lastdef_h]
                 mov     ecx, [ebp+lpass_h]
@@ -2040,24 +2288,27 @@ defl_28:                                ; ...
                 cmp     eax, ecx
                 jz      defl_30
 
-defl_29:                                ; ...
-                jmp     defl_31
+;defl_29:                               ; ...
+                ;jmp    defl_31
 ; ---------------------------------------------------------------------------
 
-defl_30:                                ; ...
-                jmp     defl_32
+;defl_30:                               ; ...
+                ;jmp    defl_32
 ; ---------------------------------------------------------------------------
 
+defl_29:
 defl_31:                                ; ...
                 mov     eax, [ebp+lptr]
+                mov     ecx, eax
                 add     eax, 48         ; &lptr->defn.def_line
-                mov     ecx, [ebp+lptr]
+                ;mov    ecx, [ebp+lptr]
                 add     ecx, 44         ; &lptr->defn.def_file
                 push    ecx
                 push    eax
                 call    src_get         ; src_get(&lptr->defn.def_line, &lptr->defn.def_file);
                 add     esp, 8
 
+defl_30:
 defl_32:                                ; ...
                 mov     eax, [ebp+lastdef_h]
                 mov     ecx, [ebp+lpass_h] ; if (lastdef != lpass)
@@ -2078,44 +2329,61 @@ defl_33:                                ; ...
 defl_34:                                ; ...
                 leave
                 retn
-endp            define_label
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: backend_label
+;
+; Description: Define a special backend label
+;
+; C Declaration:
+;   void backend_label(const char *label, int32_t segment, int64_t offset)
+;
+; Input (Stack): [EBP+8] = *label
+;                [EBP+12] = segment
+;                [EBP+16] = ofset (low 32-bit)
+;                [EBP+20] = offset (high 32-bit)
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-                public backend_label
-proc            backend_label near
+%assign label     8
+%assign _segment  0Ch
+%assign _offset   10h
+%assign _offset_h 14h
 
-label           = dword ptr  8
-_segment        = dword ptr  0Ch
-_offset         = dword ptr  10h
-_offset_h       = dword ptr  14h
-
-                push    ebp             ; /* Define a special backend label */
-                mov     ebp, esp        ; void backend_label(const char *label, int32_t segment, int64_t offset)
-                sub     esp, 0
-                nop
-                mov     eax, 0          ; NULL
+backend_label:
+                push    ebp
+                mov     ebp, esp
+                ;sub    esp, 0
+                ;nop
+                ;mov    eax, 0          ; NULL
+                xor     eax, eax ; 0
                 push    eax
-                mov     eax, 6          ; LBL_BACKEND = 6
+                ;mov    eax, 6          ; LBL_BACKEND = 6
+                mov     al, 6 
                 push    eax
                 mov     eax, [ebp+label]
                 push    eax
                 call    declare_label
                 add     esp, 12
-                cmp     eax, 0          ; if (!declare_label(label, LBL_BACKEND, NULL))
+                ;cmp    eax, 0          ; if (!declare_label(label, LBL_BACKEND, NULL))
+                or      eax, eax
                 jz      bl_1
-                jmp     bl_2
+                ;jmp    bl_2
 ; ---------------------------------------------------------------------------
 
-bl_1:                                   ; ...
-                jmp     bl_3            ; return;
+;bl_1:                                  ; ...
+                ;jmp    bl_3            ; return;
 ; ---------------------------------------------------------------------------
 
 bl_2:                                   ; ...
-                mov     eax, 0
+                ;mov    eax, 0
+                sub     eax, eax ; 0
                 push    eax
                 mov     eax, [ebp+_offset]
                 mov     ecx, [ebp+_offset_h]
@@ -2128,25 +2396,36 @@ bl_2:                                   ; ...
                 call    define_label    ; define_label(label, segment, offset, false);
                 add     esp, 20
 
+bl_1:
 bl_3:                                   ; ...
                 leave
                 retn
-endp            backend_label
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: init_labels
+;
+; Description:
+;
+; C Declaration: int init_labels(void)
+;
+; Input (Stack): none
+;
+; Output [EAX]: 0
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-                public init_labels
-proc            init_labels near
+init_labels:
                 push    ebp
                 mov     ebp, esp        ; int init_labels(void)
-                sub     esp, 0
-                nop
+                ;sub    esp, 0
+                ;nop
                 mov     eax, 256        ; HASH_LARGE = 256
                 push    eax
-                mov     eax, offset ltab
+                mov     eax, ltab
                 push    eax
                 call    hash_init       ; hash_init(&ltab, HASH_LARGE);
                 add     esp, 8
@@ -2154,9 +2433,9 @@ proc            init_labels near
                 push    eax
                 call    nasm_malloc
                 add     esp, 4
-                mov     [ds:lfree], eax ; ldata = lfree = nasm_malloc(LBLK_SIZE);
-                mov     [ds:ldata], eax
-                mov     eax, [ds:lfree]
+                mov     [lfree], eax    ; ldata = lfree = nasm_malloc(LBLK_SIZE);
+                mov     [ldata], eax
+                ;mov    eax, [lfree]
                 push    eax
                 call    init_block      ; init_block(lfree);
                 add     esp, 4
@@ -2164,111 +2443,144 @@ proc            init_labels near
                 push    eax
                 call    nasm_malloc
                 add     esp, 4
-                mov     [ds:perm_tail], eax ; perm_head = perm_tail =
+                mov     [perm_tail], eax ; perm_head = perm_tail =
                                         ; nasm_malloc(sizeof(struct permts));
-                mov     [ds:perm_head], eax
-                mov     eax, [ds:perm_head]
+                mov     [perm_head], eax
+                ;mov    eax, [perm_head]
                 mov     ecx, 0
                 mov     [eax], ecx      ; perm_head->next = NULL;
-                mov     eax, [ds:perm_head]
+                ;mov    eax, [perm_head]
                 add     eax, 4
                 mov     ecx, 16384      ; PERMTS_SIZE = 16384
                 mov     [eax], ecx      ; perm_head->size = PERMTS_SIZE;
-                mov     eax, [ds:perm_head]
-                add     eax, 8
-                mov     ecx, 0
+                ;mov    eax, [perm_head]
+                ;add    eax, 8
+                add     eax, 8-4  
+                ;mov    ecx, 0
+                xor     ecx, ecx ; 0
                 mov     [eax], ecx      ; perm_head->usage = 0;
-                mov     eax, offset L_425
-                mov     [ds:prevlabel], eax ; prevlabel = "";
+                mov     eax, L_425
+                mov     [prevlabel], eax ; prevlabel = "";
                 mov     eax, 1
                 mov     [initialized], eax ; initialized = true;
-                mov     eax, 0          ; return 0;
+                ;mov    eax, 0          ; return 0;
+                dec     eax ; 0
                 leave
                 retn
-endp            init_labels
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: cleanup_labels
+;
+; Description:
+;
+; C Declaration: void cleanup_labels(void)
+;
+; Input (Stack): none
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-                public cleanup_labels
-proc            cleanup_labels near
+%assign lhold  -8
+%assign lptr   -4
 
-lhold           = dword ptr -8
-lptr            = dword ptr -4
-
+cleanup_labels:
                 push    ebp
                 mov     ebp, esp        ; void cleanup_labels(void)
-                sub     esp, 8          ; union label *lptr, *lhold;
-                nop
-                mov     eax, 0
+                ;sub    esp, 8          ; union label *lptr, *lhold;
+                ;nop
+                ;mov    eax, 0
+                xor     eax, eax ; 0
                 mov     [initialized], eax ; initialized = false;
-                mov     eax, offset ltab
+                mov     eax, ltab
                 push    eax
                 call    hash_free       ; hash_free(&ltab);
-                add     esp, 4
-                mov     eax, [ds:ldata]
-                mov     [ebp+lhold], eax
-                mov     [ebp+lptr], eax ; ptr = lhold = ldata;
+                ;add    esp, 4
+                pop     eax
+                ;mov    eax, [ldata]
+                ;mov    [ebp+lhold], eax
+                ;mov    [ebp+lptr], eax ; ptr = lhold = ldata;
+                mov     ecx, [ldata]
+                mov     [ebp+lhold], ecx
+                mov     [ebp+lptr], ecx ; ptr = lhold = ldata;
 
-cl_1:                                   ; ...
+;cl_1:                                  ; ...
                 mov     eax, [ebp+lptr] ; while (lptr) {
-                cmp     eax, 0
+cl_1:
+                ;cmp    eax, 0
+                or      eax, eax ; 0   
                 jz      cl_2
                 mov     eax, [ebp+lptr] ; lptr = &lptr[LABEL_BLOCK-1];
                 add     eax, 8128       ; 127*64
                 mov     [ebp+lptr], eax
-                mov     eax, [ebp+lptr]
+                ;mov    eax, [ebp+lptr]
                 add     eax, 16
                 mov     ecx, [eax]
                 mov     [ebp+lptr], ecx ; lptr = lptr->admin.next;
                 mov     eax, [ebp+lhold]
                 push    eax
                 call    nasm_free       ; nasm_free(lhold);
-                add     esp, 4
+                ;add    esp, 4
+                pop     eax
                 mov     eax, [ebp+lptr]
                 mov     [ebp+lhold], eax ; lhold = lptr;
                 jmp     short cl_1
 ; ---------------------------------------------------------------------------
 
 cl_2:                                   ; ...
-                mov     eax, [ds:perm_head] ; while (perm_head) {
-                cmp     eax, 0
+                mov     eax, [perm_head] ; while (perm_head) {
+                ;cmp    eax, 0
+                and     eax, eax ; 0 
                 jz      cl_3
-                mov     eax, [ds:perm_head]
-                mov     [ds:perm_tail], eax ; perm_tail = perm_head;
-                mov     eax, [ds:perm_head]
+                ;mov    eax, [perm_head]
+                mov     [perm_tail], eax ; perm_tail = perm_head;
+                ;mov    eax, [perm_head]
                 mov     ecx, [eax]
-                mov     [ds:perm_head], ecx ; perm_head = perm_head->next;
-                mov     eax, [ds:perm_tail]
+                mov     [perm_head], ecx ; perm_head = perm_head->next;
+                mov     eax, [perm_tail]
                 push    eax
                 call    nasm_free       ; nasm_free(perm_tail);
-                add     esp, 4
+                ;add    esp, 4
+                pop     eax
                 jmp     short cl_2
 ; ---------------------------------------------------------------------------
 
 cl_3:                                   ; ...
                 leave
                 retn
-endp            cleanup_labels
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: init_block
+;
+; Description:
+;
+; C Declaration: static void init_block(union label *blk)
+;
+; Input (Stack): [EBP+8] = *blk
+;
+; Output: none
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-proc            init_block near         ; ...
+%assign j      -4
+%assign blk     8
 
-j               = dword ptr -4
-blk             = dword ptr  8
-
-                push    ebp             ; static void init_block(union label *blk)
+init_block:
+                push    ebp
                 mov     ebp, esp        ; int j;
                 sub     esp, 4
-                nop
-                mov     eax, 0
-                mov     [ebp+j], eax    ; for (j = 0; j < LABEL_BLOCK - 1; j++)
+                ;nop
+                ;mov    eax, 0
+                ;mov    [ebp+j], eax    ; for (j = 0; j < LABEL_BLOCK - 1; j++)
+                mov     dword [ebp+j], 0 
 
 ib_1:                                   ; ...
                 mov     eax, [ebp+j]
@@ -2279,10 +2591,11 @@ ib_1:                                   ; ...
 ; ---------------------------------------------------------------------------
 
 ib_2:                                   ; ...
-                mov     eax, [ebp+j]
-                mov     ecx, eax
-                inc     eax
-                mov     [ebp+j], eax    ; j++
+                ;mov    eax, [ebp+j]
+                ;mov    ecx, eax
+                ;inc    eax
+                ;mov    [ebp+j], eax    ; j++
+                inc     dword [ebp+j]
                 jmp     short ib_1      ; (next for)
 ; ---------------------------------------------------------------------------
 
@@ -2301,14 +2614,14 @@ ib_4:                                   ; ...
                 add     eax, 8128       ; 127*64 = 8128
                 mov     ecx, -2         ; #define END_BLOCK -2
                 mov     [eax], ecx
-                mov     eax, [ebp+blk]  ; blk[LABEL_BLOCK - 1].admin.next = NULL;
-                add     eax, 8128
+                ;mov    eax, [ebp+blk]  ; blk[LABEL_BLOCK - 1].admin.next = NULL;
+                ;add    eax, 8128
                 add     eax, 16         ; (blk[127].admin.next = blk[127].admin + 16)
-                mov     ecx, 0
+                ;mov    ecx, 0
+                sub     ecx, ecx ; 0
                 mov     [eax], ecx
                 leave
                 retn
-endp            init_block
 
 
 ; =============== S U B R O U T I N E =======================================
