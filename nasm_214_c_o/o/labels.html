@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-<title>IDA - labels.i64 (labels.o) C:\Users\90542\OneDrive\Masaüstü\nasm_214_c_o\labels.i64</title>
+<title>IDA - labels.i64 (labels.o) C:\Users\90542\OneDrive\Masaüstü\nasm_214_c_o\dasm\labels.i64</title>
 </head>
 <body bgcolor="#ffffff">
 <span style="white-space: pre; font-family: Consolas; color: blue; background: #ffffff">
@@ -1913,7 +1913,7 @@
 </span><span style="color:black">.text:08000ED8                 </span><span style="color:navy">add     ecx, </span><span style="color:green">36         </span>; lptr-&gt;defn.mangled (address)
 <span style="color:black">.text:08000EDB                 </span><span style="color:navy">mov     edx, [ebp+</span><span style="color:green">lptr</span><span style="color:navy">]
 </span><span style="color:black">.text:08000EDE                 </span><span style="color:navy">add     edx, </span><span style="color:green">52         </span>; lptr-&gt;defn.type (address)
-<span style="color:black">.text:08000EE1                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp1</span><span style="color:navy">], eax </span>; ofmt-&gt;herelabel( (address)
+<span style="color:black">.text:08000EE1                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp1</span><span style="color:navy">], eax </span>; ofmt-&gt;herelabel (address)
 <span style="color:black">.text:08000EE4                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">lptr</span><span style="color:navy">]
 </span><span style="color:black">.text:08000EE7                 </span><span style="color:navy">add     eax, </span><span style="color:green">4          </span>; &amp;lptr-&gt;defn.subsection
 <span style="color:black">.text:08000EEA                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp2</span><span style="color:navy">], ecx
@@ -2271,7 +2271,7 @@
 .text:080011E5                 </span>public define_label
 <span style="color:black">.text:080011E5 </span>proc            define_label near       <span style="color:green">; backend_label+4B↓p
 </span><span style="color:black">.text:080011E5
-.text:080011E5 </span><span style="color:green">var_38          </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-38h
+.text:080011E5 </span><span style="color:green">tmp             </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-38h
 </span><span style="color:black">.text:080011E5 </span><span style="color:green">noteflags       </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-34h
 </span><span style="color:black">.text:080011E5 </span><span style="color:green">saved_fname     </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-30h
 </span><span style="color:black">.text:080011E5 </span><span style="color:green">saved_line      </span><span style="color:navy">= dword ptr </span><span style="color:#008040">-2Ch
@@ -2644,7 +2644,7 @@
 </span><span style="color:black">.text:08001554                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">lptr</span><span style="color:navy">]
 </span><span style="color:black">.text:08001557                 </span><span style="color:navy">add     eax, </span><span style="color:green">32         </span>; lptr-&gt;defn.label (address)
 <span style="color:black">.text:0800155A                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">created</span><span style="color:navy">]
-</span><span style="color:black">.text:0800155D                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">var_38</span><span style="color:navy">], eax
+</span><span style="color:black">.text:0800155D                 </span><span style="color:navy">mov     [ebp+</span><span style="color:green">tmp</span><span style="color:navy">], eax
 </span><span style="color:black">.text:08001560                 </span><span style="color:navy">cmp     ecx, </span><span style="color:green">0
 </span><span style="color:black">.text:08001563                 </span><span style="color:navy">jz      </span><span style="color:gray">defl_25
 </span><span style="color:black">.text:08001569                 </span><span style="color:navy">jmp     </span><span style="color:gray">defl_26
@@ -2662,7 +2662,7 @@
 </span><span style="color:black">.text:0800157D                 </span><span style="color:navy">push    eax             </span>; nasm_error(ERR_WARNING|WARN_LABEL_LATE,
 <span style="color:black">.text:0800157D                                         </span>;   &quot;label `%s&#039; %s during code generation&quot;,
 <span style="color:black">.text:0800157D                                         </span>;    lptr-&gt;defn.label, created ? &quot;defined&quot; : &quot;changed&quot;);
-<span style="color:black">.text:0800157E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">var_38</span><span style="color:navy">]
+<span style="color:black">.text:0800157E                 </span><span style="color:navy">mov     eax, [ebp+</span><span style="color:green">tmp</span><span style="color:navy">]
 </span><span style="color:black">.text:08001581                 </span><span style="color:navy">mov     eax, [eax]
 </span><span style="color:black">.text:08001583                 </span><span style="color:navy">push    eax
 </span><span style="color:black">.text:08001584                 </span><span style="color:navy">mov     eax, offset </span>L_422 <span style="color:gray">; &quot;label `%s&#039; %s during code generation&quot;

@@ -1859,7 +1859,7 @@
 .text:08000ED8                 add     ecx, 36         ; lptr->defn.mangled (address)
 .text:08000EDB                 mov     edx, [ebp+lptr]
 .text:08000EDE                 add     edx, 52         ; lptr->defn.type (address)
-.text:08000EE1                 mov     [ebp+tmp1], eax ; ofmt->herelabel( (address)
+.text:08000EE1                 mov     [ebp+tmp1], eax ; ofmt->herelabel (address)
 .text:08000EE4                 mov     eax, [ebp+lptr]
 .text:08000EE7                 add     eax, 4          ; &lptr->defn.subsection
 .text:08000EEA                 mov     [ebp+tmp2], ecx
@@ -2207,7 +2207,7 @@
 .text:080011E5                 public define_label
 .text:080011E5 proc            define_label near       ; ...
 .text:080011E5
-.text:080011E5 var_38          = dword ptr -38h
+.text:080011E5 tmp             = dword ptr -38h
 .text:080011E5 noteflags       = dword ptr -34h
 .text:080011E5 saved_fname     = dword ptr -30h
 .text:080011E5 saved_line      = dword ptr -2Ch
@@ -2575,7 +2575,7 @@
 .text:08001554                 mov     eax, [ebp+lptr]
 .text:08001557                 add     eax, 32         ; lptr->defn.label (address)
 .text:0800155A                 mov     ecx, [ebp+created]
-.text:0800155D                 mov     [ebp+var_38], eax
+.text:0800155D                 mov     [ebp+tmp], eax
 .text:08001560                 cmp     ecx, 0
 .text:08001563                 jz      defl_25
 .text:08001569                 jmp     defl_26
@@ -2593,7 +2593,7 @@
 .text:0800157D                 push    eax             ; nasm_error(ERR_WARNING|WARN_LABEL_LATE,
 .text:0800157D                                         ;   "label `%s' %s during code generation",
 .text:0800157D                                         ;    lptr->defn.label, created ? "defined" : "changed");
-.text:0800157E                 mov     eax, [ebp+var_38]
+.text:0800157E                 mov     eax, [ebp+tmp]
 .text:08001581                 mov     eax, [eax]
 .text:08001583                 push    eax
 .text:08001584                 mov     eax, offset L_422 ; "label `%s' %s during code generation"
