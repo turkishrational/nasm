@@ -2,7 +2,7 @@
 ; NASM v2.14.02 - NETWIDE ASSEMBLER FOR TRDOS 386 - Erdogan Tan - 18/09/2026 
 ; Disassembled from "labels.c" (Dissassembler: IDA)
 ; NASM Syntax: Erdogan Tan
-; Last Update: 13/12/2026
+; Last Update: 15/12/2026
 ; ===========================================================================
 ; labels.asm
 ; ----------
@@ -2626,22 +2626,35 @@ ib_4:                                   ; ...
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: perm_alloc
+;
+; Description:
+;
+; C Declaration: static char * safe_alloc perm_alloc(size_t len)
+;
+; Input (Stack): [EBP+8] = len
+;
+; Output [EAX]: start address of the new block
+;
+; Modified Registers: EAX, ECX, EDX
+; ---------------------------------------------------------------------------
 
-proc            perm_alloc near         ; ...
+;%assign tmp   -0Ch
+%assign alloc_len -8
+%assign p      -4
+%assign len     8
 
-tmp             = dword ptr -0Ch
-alloc_len       = dword ptr -8
-p               = dword ptr -4
-len             = dword ptr  8
-
+perm_alloc:
                 push    ebp             ; static char * safe_alloc perm_alloc(size_t len)
                 mov     ebp, esp        ; char *p;
-                sub     esp, 12
-                nop
-                mov     eax, [ds:perm_tail] ; if (perm_tail->size - perm_tail->usage < len) {
+                ;sub    esp, 12
+                ;nop
+                sub     esp, 8   
+                mov     eax, [perm_tail] ; if (perm_tail->size - perm_tail->usage < len) {
+                mov     ecx, eax 
                 add     eax, 4
-                mov     ecx, [ds:perm_tail]
+                ;mov    ecx, [perm_tail]
                 add     ecx, 8
                 mov     edx, [eax]
                 mov     eax, [ecx]
@@ -2650,16 +2663,20 @@ len             = dword ptr  8
                 cmp     edx, eax
                 jnb     pa_4
                 mov     eax, [ebp+len]  ; size_t alloc_len = (len > PERMTS_SIZE) ? len : PERMTS_SIZE;
-                cmp     eax, 16384      ; PERMTS_SIZE = 16384
-                mov     eax, 0
-                setnbe  al
-                cmp     eax, 0
-                jz      pa_1
-                jmp     pa_2
+                mov     ecx, 16384 
+                ;cmp    eax, 16384      ; PERMTS_SIZE = 16384
+                ;mov    eax, 0
+                ;setnbe al
+                ;cmp    eax, 0
+                ;jz     pa_1
+                ;jmp    pa_2
+                cmp     eax, ecx   
+                jnb     short pa_2 
 ; ---------------------------------------------------------------------------
 
 pa_1:                                   ; ...
-                mov     eax, 16384
+                ;mov    eax, 16384
+                mov     eax, ecx
                 jmp     pa_3
 ; ---------------------------------------------------------------------------
 
@@ -2668,123 +2685,162 @@ pa_2:                                   ; ...
 
 pa_3:                                   ; ...
                 mov     [ebp+alloc_len], eax
-                mov     eax, [ds:perm_tail] ; perm_tail->next = nasm_malloc(PERMTS_HEADER + alloc_len);
-                mov     ecx, [ebp+alloc_len]
-                add     ecx, 12         ; PERMTS_HEADER = 12
-                push    ecx
-                mov     [ebp+tmp], eax
+                ;mov    eax, [perm_tail]
+                                        ; perm_tail->next = nasm_malloc(PERMTS_HEADER + alloc_len);
+                ;mov    ecx, [ebp+alloc_len]
+                ;add    ecx, 12         ; PERMTS_HEADER = 12
+                ;push   ecx
+                ;mov    [ebp+tmp], eax
+                add     eax, 12
+                push    eax  
                 call    nasm_malloc
                 add     esp, 4
-                mov     ecx, [ebp+tmp]
-                mov     [ecx], eax
-                mov     eax, [ds:perm_tail] ; perm_tail = perm_tail->next;
+                ;mov    ecx, [ebp+tmp]
+                mov     ecx, [perm_tail]
+                mov     [ecx], eax       ; perm_tail->next = ...
+                ;mov    eax, [perm_tail] ; perm_tail = perm_tail->next;
+                ;mov    ecx, [eax]
+                ;mov    [perm_tail], ecx
+                mov     [perm_tail], eax ; perm_tail = perm_tail->next;
+                ;mov    eax, [perm_tail] ; perm_tail->next = NULL;
+                ;mov    ecx, 0
+                ;mov    [eax], ecx
                 mov     ecx, [eax]
-                mov     [ds:perm_tail], ecx
-                mov     eax, [ds:perm_tail] ; perm_tail->next = NULL;
-                mov     ecx, 0
-                mov     [eax], ecx
-                mov     eax, [ds:perm_tail]
+                mov     dword [ecx], 0   ; perm_tail->next = NULL;
+                ;mov    eax, [perm_tail]
                 add     eax, 4
-                mov     ecx, [ebp+alloc_len] ; erm_tail->size = alloc_len;
+                mov     ecx, [ebp+alloc_len] ; perm_tail->size = alloc_len;
                 mov     [eax], ecx
-                mov     eax, [ds:perm_tail] ; perm_tail->usage = 0;
-                add     eax, 8
-                mov     ecx, 0
-                mov     [eax], ecx
+                ;mov    eax, [perm_tail] ; perm_tail->usage = 0;
+                ;add    eax, 8
+                add     eax, 4           ; perm_tail->usage (address)
+                ;mov    ecx, 0
+                ;mov    [eax], ecx
+                mov     dword [eax], 0 
 
 pa_4:                                   ; ...
-                mov     eax, [ds:perm_tail] ; p = perm_tail->data + perm_tail->usage;
+                ;mov    eax, [perm_tail] ; p = perm_tail->data + perm_tail->usage;
+                mov     ecx, [perm_tail]
+                mov     eax, ecx    
                 add     eax, 12         ; perm_tail->data (start address)
-                mov     ecx, [ds:perm_tail]
+                ;mov    ecx, [perm_tail]
                 add     ecx, 8
                 mov     edx, [ecx]      ; perm_tail->usage
                 add     eax, edx
                 mov     [ebp+p], eax
-                mov     eax, [ds:perm_tail]
-                add     eax, 8
-                mov     ecx, [eax]
-                mov     edx, [ebp+len]
-                add     ecx, edx
-                mov     [eax], ecx      ; perm_tail->usage += len;
-                mov     eax, [ebp+p]    ; return p;
+                ;mov    eax, [perm_tail]
+                ;add    eax, 8
+                ;mov    ecx, [eax]
+                ;mov    edx, [ebp+len]
+                ;add    ecx, edx
+                ;mov    [eax], ecx      ; perm_tail->usage += len;
+                add     edx, [ebp+len]
+                mov     [ecx], edx
+                ;mov    eax, [ebp+p]    ; return p;
                 leave
                 retn
-endp            perm_alloc
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: perm_copy
+;
+; Description:
+;
+; C Declaration: static char *perm_copy(const char *string)
+;
+; Input (Stack): [EBP+8] = *string
+;
+; Output [EAX]: start address of the new block
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-proc            perm_copy near          ; ...
+%assign len    -8
+%assign p      -4
+%assign string  8
 
-len             = dword ptr -8
-p               = dword ptr -4
-string          = dword ptr  8
-
-                push    ebp             ; static char *perm_copy(const char *string)
+perm_copy:
+                push    ebp
                 mov     ebp, esp        ; char *p;
                                         ; size_t len;
                 sub     esp, 8
-                nop
+                ;nop
                 mov     eax, [ebp+string] ; if (!string)
                 cmp     eax, 0
                 jz      pcy_1
-                jmp     pcy2
+                ;jmp    pcy2
 ; ---------------------------------------------------------------------------
 
-pcy_1:                                  ; ...
-                mov     eax, 0          ; return NULL;
-                jmp     pcy_3
+;pcy_1:                                 ; ...
+                ;mov    eax, 0          ; return NULL;
+                ;jmp    pcy_3
 ; ---------------------------------------------------------------------------
 
 pcy2:                                   ; ...
-                mov     eax, [ebp+string]
+                ;mov    eax, [ebp+string]
                 push    eax
                 call    strlen
                 add     esp, 4
                 inc     eax
                 mov     [ebp+len], eax  ; len = strlen(string)+1; /* Include final NUL */
-                mov     eax, [ebp+len]
+                ;mov    eax, [ebp+len]
                 push    eax
                 call    perm_alloc
                 add     esp, 4
                 mov     [ebp+p], eax    ; p = perm_alloc(len);
-                mov     eax, [ebp+len]
-                push    eax
-                mov     eax, [ebp+string]
-                push    eax
-                mov     eax, [ebp+p]
+                ;mov    eax, [ebp+len]
+                ;push   eax
+                mov     ecx, [ebp+len]
+                push    ecx    
+                ;mov    eax, [ebp+string]
+                ;push   eax
+                mov     ecx, [ebp+string]
+                push    ecx   
+                ;mov    eax, [ebp+p]
                 push    eax
                 call    memcpy          ; memcpy(p, string, len);
                 add     esp, 12
                 mov     eax, [ebp+p]    ; return p;
 
+pcy_1:
 pcy_3:                                  ; ...
                 leave
                 retn
-endp            perm_copy
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: perm_copy3
+;
+; Description:
+;
+; C Declaration: perm_copy3(const char *s1, const char *s2, const char *s3)
+;
+; Input (Stack): [EBP+8]  = *s1
+;                [EBP+12] = *s2
+;                [EBP+16] = *s3
+;
+; Output [EAX]: start address of the new block
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-proc            perm_copy3 near         ; ...
+%assign l3     -10h
+%assign l2     -0Ch
+%assign l1     -8
+%assign p      -4
+%assign s1      8
+%assign s2      0Ch
+%assign s3      10h
 
-l3              = dword ptr -10h
-l2              = dword ptr -0Ch
-l1              = dword ptr -8
-p               = dword ptr -4
-s1              = dword ptr  8
-s2              = dword ptr  0Ch
-s3              = dword ptr  10h
-
+perm_copy3:
                 push    ebp
-                mov     ebp, esp        ; static char *
-                                        ; perm_copy3(const char *s1, const char *s2, const char *s3)
+                mov     ebp, esp
                 sub     esp, 16
-                nop                     ; char *p;
+                ;nop                    ; char *p;
                 mov     eax, [ebp+s1]
                 push    eax
                 call    strlen
@@ -2800,21 +2856,26 @@ s3              = dword ptr  10h
                 call    strlen
                 add     esp, 4
                 inc     eax
-                mov     [ebp+l3], eax   ; size_t l3 = strlen(s3)+1;  /* Include final NUL */
-                mov     eax, [ebp+l1]
+                mov     [ebp+l3], eax   ; size_t l3 = strlen(s3)+1; /* Include final NUL */
+                ;mov    eax, [ebp+l1]
                 mov     ecx, [ebp+l2]
-                add     eax, ecx
-                mov     ecx, [ebp+l3]
+                ;add    eax, ecx
+                add     ecx, [ebp+l1] 
+                ;mov    ecx, [ebp+l3]
                 add     eax, ecx
                 push    eax
                 call    perm_alloc
                 add     esp, 4
                 mov     [ebp+p], eax    ; p = perm_alloc(l1+l2+l3);
-                mov     eax, [ebp+l1]
-                push    eax
-                mov     eax, [ebp+s1]
-                push    eax
-                mov     eax, [ebp+p]
+                ;mov    eax, [ebp+l1]
+                ;push   eax
+                mov     ecx, [ebp+l1]
+                push    ecx
+                ;mov    eax, [ebp+s1]
+                ;push   eax
+                mov     ecx, [ebp+s1]
+                push    ecx
+                ;mov    eax, [ebp+p]
                 push    eax
                 call    memcpy          ; memcpy(p, s1, l1);
                 add     esp, 12
@@ -2843,45 +2904,52 @@ s3              = dword ptr  10h
                 mov     eax, [ebp+p]
                 leave
                 retn
-endp            perm_copy3
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Attributes: bp-based frame
+; ---------------------------------------------------------------------------
+; Function: local_scope
+;
+; Description:
+;
+; C Declaration: const char *local_scope(const char *label)
+;
+; Input (Stack): [EBP+8] = *label
+;
+; Output [EAX]: label or empty string address
+;
+; Modified Registers: EAX, ECX, (EDX)
+; ---------------------------------------------------------------------------
 
-                public local_scope
-proc            local_scope near
+%assign label   8
 
-label           = dword ptr  8
-
+local_scope:
                 push    ebp
                 mov     ebp, esp        ; const char *local_scope(const char *label)
-                sub     esp, 0
-                nop
+                ;sub    esp, 0
+                ;nop
                 mov     eax, [ebp+label]
                 push    eax
                 call    islocal
                 add     esp, 4
                 cmp     eax, 0          ; return islocal(label) ? prevlabel : "";
-                jz      ls_1
-                jmp     ls_2
+                ;jz     ls_1
+                ;jmp    ls_2
+                jnz     ls_2
 ; ---------------------------------------------------------------------------
 
 ls_1:                                   ; ...
-                mov     eax, offset L_426 ; empty label
+                mov     eax, L_426 ; empty label
                 jmp     ls_3
 ; ---------------------------------------------------------------------------
 
 ls_2:                                   ; ...
-                mov     eax, [ds:prevlabel]
+                mov     eax, [prevlabel]
 
 ls_3:                                   ; ...
                 leave
                 retn
-endp            local_scope
-
-ends            _text
 
 
 ; ===========================================================================
@@ -2968,5 +3036,3 @@ ends            _text
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
 
-
- 
