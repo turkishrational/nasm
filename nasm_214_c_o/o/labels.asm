@@ -2975,7 +2975,7 @@ pa_3:                                   ; ...
                 mov     [eax], ecx
                 mov     eax, [ds:perm_tail]
                 add     eax, 4
-                mov     ecx, [ebp+alloc_len] ; erm_tail->size = alloc_len;
+                mov     ecx, [ebp+alloc_len] ; perm_tail->size = alloc_len;
                 mov     [eax], ecx
                 mov     eax, [ds:perm_tail] ; perm_tail->usage = 0;
                 add     eax, 8

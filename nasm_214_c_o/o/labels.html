@@ -3047,7 +3047,7 @@
 </span><span style="color:black">.text:080018E6                 </span><span style="color:navy">mov     [eax], ecx
 </span><span style="color:black">.text:080018E8                 </span><span style="color:navy">mov     eax, [ds:</span>perm_tail<span style="color:navy">]
 </span><span style="color:black">.text:080018EE                 </span><span style="color:navy">add     eax, </span><span style="color:green">4
-</span><span style="color:black">.text:080018F1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">alloc_len</span><span style="color:navy">] </span>; erm_tail-&gt;size = alloc_len;
+</span><span style="color:black">.text:080018F1                 </span><span style="color:navy">mov     ecx, [ebp+</span><span style="color:green">alloc_len</span><span style="color:navy">] </span>; perm_tail-&gt;size = alloc_len;
 <span style="color:black">.text:080018F4                 </span><span style="color:navy">mov     [eax], ecx
 </span><span style="color:black">.text:080018F6                 </span><span style="color:navy">mov     eax, [ds:</span>perm_tail<span style="color:navy">] </span>; perm_tail-&gt;usage = 0;
 <span style="color:black">.text:080018FC                 </span><span style="color:navy">add     eax, </span><span style="color:green">8
