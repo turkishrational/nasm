@@ -2973,7 +2973,7 @@
 .text:080018E6                 mov     [eax], ecx
 .text:080018E8                 mov     eax, [ds:perm_tail]
 .text:080018EE                 add     eax, 4
-.text:080018F1                 mov     ecx, [ebp+alloc_len] ; erm_tail->size = alloc_len;
+.text:080018F1                 mov     ecx, [ebp+alloc_len] ; perm_tail->size = alloc_len;
 .text:080018F4                 mov     [eax], ecx
 .text:080018F6                 mov     eax, [ds:perm_tail] ; perm_tail->usage = 0;
 .text:080018FC                 add     eax, 8
